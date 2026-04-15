@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>re/start — Project Space</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--text:#1a1a1a;--t2:#555;--t3:#888;--t4:#bbb;--border:#e5e5e5;--blt:#f0f0f0;--bg:#f8f8f6;--card:#fff;--hover:#fafaf8;--purple:#B038FA;--ph:#9A2DE0;--pbg:#f4ecfe;--pglow:rgba(176,56,250,.12);--ptxt:#7c3aed;--green:#22c55e;--gbg:#dcfce7;--orange:#ea580c;--obg:#fff7ed;--red:#ef4444;--rbg:#fef2f2;--blue:#3b82f6;--bbg:#eff6ff;--sky:#0ea5e9;--skybg:#f0f9ff;--warn:#f59e0b;--wbg:#fef3c7;--dark:#1a1125;--r-sm:10px;--r-md:14px;--r-lg:20px;--r-full:9999px;--sh:0 1px 3px rgba(0,0,0,.04),0 4px 12px rgba(0,0,0,.03);--ease:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.34,1.56,.64,1);--f:'Inter',sans-serif;--mo:'JetBrains Mono',monospace}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html{font-size:16px;-webkit-font-smoothing:antialiased}body{font-family:var(--f);background:var(--bg);color:var(--text);min-height:100vh;display:flex;overflow:hidden}::selection{background:var(--pbg)}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#ddd;border-radius:3px}
+
+/* ═══ LEFT PANEL ═══ */
+.lp{width:340px;height:100vh;position:fixed;left:0;top:0;background:var(--dark);display:flex;flex-direction:column;padding:32px 28px;overflow-y:auto;z-index:10}
+.lp::before{content:'';position:absolute;top:-20%;right:-20%;width:80%;height:60%;background:radial-gradient(ellipse at 50% 40%,rgba(176,56,250,.1),transparent 60%);pointer-events:none;animation:aurora 14s ease-in-out infinite alternate}
+@keyframes aurora{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-3%,2%) scale(1.05)}}
+.lp::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.025;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.lp-logo{display:flex;align-items:baseline;font-size:18px;letter-spacing:-.2px;margin-bottom:36px;position:relative;z-index:1}.lp-logo .re{font-weight:300;color:rgba(255,255,255,.35)}.lp-logo .sl{font-weight:700;color:var(--purple)}.lp-logo .st{font-weight:700;color:#fff}
+
+/* Project summary */
+.lp-proj{position:relative;z-index:1;margin-bottom:28px;padding:18px;background:rgba(255,255,255,.04);border-radius:14px;border:1px solid rgba(255,255,255,.06)}
+.lp-proj-name{font-size:14px;font-weight:600;color:#fff;margin-bottom:4px}
+.lp-proj-pkg{font-size:11px;color:rgba(255,255,255,.3);margin-bottom:14px}
+.lp-bar-w{height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;margin-bottom:8px}
+.lp-bar-f{height:100%;background:var(--purple);border-radius:3px;transition:width .6s var(--ease)}
+.lp-bar-row{display:flex;justify-content:space-between;font-size:11px}
+.lp-bar-pct{font-weight:600;color:var(--purple)}
+.lp-bar-label{color:rgba(255,255,255,.25)}
+
+/* Nav */
+.lp-nav{flex:1;position:relative;z-index:1}
+.lp-lbl{font-size:10px;font-weight:600;color:rgba(255,255,255,.15);text-transform:uppercase;letter-spacing:.08em;padding:16px 0 6px}
+.lp-i{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;transition:all .15s;margin-bottom:2px}
+.lp-i:hover{background:rgba(255,255,255,.04)}
+.lp-i.on{background:rgba(176,56,250,.12)}
+.lp-i svg{width:18px;height:18px;color:rgba(255,255,255,.25);flex-shrink:0}.lp-i.on svg{color:var(--purple)}
+.lp-i span{font-size:13px;font-weight:400;color:rgba(255,255,255,.4)}.lp-i.on span{color:#fff;font-weight:500}
+.lp-i .badge{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.25);font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center}.lp-i.on .badge{background:rgba(176,56,250,.2);color:var(--purple)}
+.lp-i.disabled{opacity:.3;pointer-events:none}
+
+.lp-user{position:relative;z-index:1;margin-top:auto;padding-top:20px;border-top:1px solid rgba(255,255,255,.05);display:flex;align-items:center;gap:10px}
+.lp-av{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--purple),#d97bff);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff}
+.lp-uname{font-size:12px;font-weight:500;color:rgba(255,255,255,.6)}.lp-uemail{font-size:10px;color:rgba(255,255,255,.2);font-family:var(--mo)}
+
+/* ═══ RIGHT ═══ */
+.rp{margin-left:340px;flex:1;height:100vh;overflow-y:auto;background:var(--bg)}
+.page{display:none;min-height:100vh}.page.on{display:flex;flex-direction:column}
+.ct{flex:1;padding:36px 48px 80px;max-width:960px}
+
+/* ═══ PROGRESS HERO ═══ */
+.hero{background:var(--dark);border-radius:var(--r-lg);padding:32px 36px;margin-bottom:28px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-40%;right:-10%;width:50%;height:180%;background:radial-gradient(ellipse,rgba(176,56,250,.1),transparent 70%);pointer-events:none}
+.hero::after{content:'/';position:absolute;bottom:-20%;right:2%;font-family:var(--f);font-size:16rem;font-weight:800;color:rgba(176,56,250,.03);line-height:1;pointer-events:none}
+.hero-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;position:relative;z-index:1}
+.hero-left h2{font-size:22px;font-weight:600;color:#fff;letter-spacing:-.3px;margin-bottom:4px}
+.hero-left p{font-size:13px;color:rgba(255,255,255,.4);font-weight:400}
+.hero-pct{font-size:44px;font-weight:700;color:var(--purple);letter-spacing:-2px;line-height:1;text-align:right}
+.hero-pct-label{font-size:10px;font-weight:600;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.06em;margin-top:4px;text-align:right}
+.hero-bar{height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;position:relative;z-index:1}.hero-bar-f{height:100%;background:linear-gradient(90deg,var(--purple),#d97bff);border-radius:3px;width:38%}
+.hero-meta{display:flex;gap:28px;margin-top:18px;position:relative;z-index:1}
+.hs{display:flex;flex-direction:column;gap:2px}
+.hs-v{font-size:14px;font-weight:600;color:#fff}.hs-l{font-size:11px;color:rgba(255,255,255,.35)}
+
+/* Phase stepper */
+.phases{display:flex;align-items:center;gap:0;margin-bottom:28px;padding:20px 24px;background:var(--card);border-radius:var(--r-lg);border:1px solid var(--blt);box-shadow:var(--sh);overflow-x:auto}
+.ph-step{display:flex;align-items:center;gap:8px;flex-shrink:0;padding:0 4px}
+.ph-dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center;flex-shrink:0}.ph-dot svg{width:13px;height:13px;display:none}
+.ph-step.done .ph-dot{border-color:var(--green);background:var(--green)}.ph-step.done .ph-dot svg{display:block;color:#fff}
+.ph-step.active .ph-dot{border-color:var(--purple);background:var(--purple);box-shadow:0 0 0 4px var(--pglow)}.ph-step.active .ph-dot svg{display:block;color:#fff}
+.ph-nm{font-size:11px;font-weight:600;color:var(--t4)}.ph-step.done .ph-nm{color:var(--green)}.ph-step.active .ph-nm{color:var(--purple)}
+.ph-sub{font-size:9px;color:var(--t4)}
+.ph-conn{width:24px;height:2px;background:var(--blt);flex-shrink:0}.ph-conn.done{background:var(--green)}
+
+/* Section */
+.sec-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sec-t{font-size:15px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px}
+.sec-t .ct-badge{font-size:11px;font-weight:600;padding:2px 10px;border-radius:var(--r-full);background:var(--pbg);color:var(--purple)}
+.sec-link{font-size:12px;font-weight:500;color:var(--purple);cursor:pointer;border:none;background:none;font-family:var(--f)}
+
+/* Task cards */
+.task-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:28px}
+.tc{background:var(--card);border:1.5px solid var(--blt);border-radius:var(--r-lg);padding:20px;box-shadow:var(--sh);transition:all .25s;cursor:pointer}
+.tc:hover{border-color:rgba(176,56,250,.15);box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.tc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.tc-pri{width:8px;height:8px;border-radius:50%;margin-top:6px}.tc-pri.high{background:var(--red)}.tc-pri.med{background:var(--warn)}.tc-pri.low{background:var(--green)}
+.tc-badge{padding:3px 10px;border-radius:var(--r-full);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.tc-badge.review{background:var(--wbg);color:#b45309}.tc-badge.action{background:var(--pbg);color:var(--purple)}.tc-badge.feedback{background:var(--bbg);color:var(--blue)}
+.tc-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px;line-height:1.35}
+.tc-desc{font-size:12px;color:var(--t2);line-height:1.5;margin-bottom:14px}
+.tc-foot{display:flex;align-items:center;justify-content:space-between}
+.tc-due{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:500;color:var(--t3)}.tc-due svg{width:13px;height:13px}.tc-due.overdue{color:var(--red)}
+.tc-btn{padding:6px 16px;border-radius:var(--r-sm);border:none;font-family:var(--f);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s}
+.tc-btn.primary{background:var(--purple);color:#fff}.tc-btn.primary:hover{background:var(--ph)}
+.tc-btn.secondary{background:var(--card);color:var(--t2);border:1.5px solid var(--border)}.tc-btn.secondary:hover{border-color:var(--purple);color:var(--purple)}
+
+/* Delegated */
+.deleg{background:var(--card);border:1px solid var(--blt);border-radius:var(--r-lg);box-shadow:var(--sh);margin-bottom:28px;overflow:hidden}
+.deleg-hdr{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;cursor:pointer}.deleg-hdr:hover{background:var(--hover)}
+.dh-l{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--text)}.dh-l svg{width:18px;height:18px;color:var(--t3)}
+.dh-ct{font-size:11px;font-weight:600;padding:2px 10px;border-radius:var(--r-full);background:var(--blt);color:var(--t3)}
+.dh-chev{width:18px;height:18px;color:var(--t3);transition:transform .3s var(--ease)}.deleg.open .dh-chev{transform:rotate(180deg)}
+.deleg-body{max-height:0;overflow:hidden;transition:max-height .4s var(--ease)}.deleg.open .deleg-body{max-height:600px}
+.dt{display:flex;align-items:center;gap:14px;padding:14px 22px;border-top:1px solid var(--blt)}
+.dt-st{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}.dt-st svg{width:14px;height:14px}
+.dt-st.done{background:var(--gbg);color:var(--green)}.dt-st.ip{background:var(--pbg);color:var(--purple)}.dt-st.pend{background:var(--blt);color:var(--t4)}
+.dt-info{flex:1}.dt-nm{font-size:13px;font-weight:500;color:var(--text)}.dt-meta{font-size:11px;color:var(--t3);margin-top:1px}
+.dt-who{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:500;color:var(--t2)}
+.dt-av{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:#fff}
+
+/* ═══ TASK DETAIL (C21) ═══ */
+.td-card{background:var(--card);border:1px solid var(--blt);border-radius:var(--r-lg);padding:24px;box-shadow:var(--sh);margin-bottom:20px}
+.td-top{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.td-title{font-size:20px;font-weight:600;color:var(--text);margin-bottom:8px}
+.td-meta{display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.td-m{font-size:12px;color:var(--t3);display:flex;align-items:center;gap:4px}.td-m svg{width:14px;height:14px}
+.td-m strong{color:var(--text);font-weight:500}
+.td-deliv{padding:20px;background:var(--blt);border-radius:var(--r-md);text-align:center;margin-bottom:20px}
+.td-deliv-icon{width:48px;height:48px;margin:0 auto 12px;border-radius:12px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center}.td-deliv-icon svg{width:24px;height:24px;color:var(--t3)}
+.td-deliv-nm{font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px}.td-deliv-sz{font-size:11px;color:var(--t4)}
+.td-rev{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t3);margin-bottom:16px}
+.td-rev-badge{padding:3px 10px;border-radius:var(--r-full);font-size:11px;font-weight:600;background:var(--pbg);color:var(--ptxt)}
+.td-actions{display:flex;gap:8px;margin-bottom:24px}
+.td-btn{display:flex;align-items:center;gap:6px;padding:0 20px;height:40px;border-radius:var(--r-sm);font-family:var(--f);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+.td-btn svg{width:15px;height:15px}
+.td-btn.approve{background:var(--green);color:#fff}.td-btn.approve:hover{background:#16a34a}
+.td-btn.revise{background:var(--card);color:var(--t2);border:1.5px solid var(--border)}.td-btn.revise:hover{border-color:var(--red);color:var(--red)}
+.comment{display:flex;gap:10px;padding:14px 0;border-bottom:1px solid var(--blt)}.comment:last-child{border:none}
+.c-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#fff;flex-shrink:0}
+.c-body{flex:1}.c-nm{font-size:12px;font-weight:600;color:var(--text)}.c-time{font-size:10px;color:var(--t4);margin-left:6px;font-weight:400}
+.c-text{font-size:13px;color:var(--t2);line-height:1.5;margin-top:4px}
+
+/* ═══ CHAT (C22) ═══ */
+.chat-layout{flex:1;display:flex;overflow:hidden;height:100vh}
+.chat-list{width:280px;border-right:1px solid var(--blt);background:var(--card);display:flex;flex-direction:column;flex-shrink:0}
+.chat-list-hdr{padding:18px 20px;border-bottom:1px solid var(--blt)}.chat-list-hdr h3{font-size:15px;font-weight:600;color:var(--text);margin-bottom:10px}
+.cl-search{width:100%;height:38px;padding:0 12px 0 36px;border:1.5px solid var(--border);border-radius:var(--r-md);font-family:var(--f);font-size:13px;color:var(--text);outline:none;background:var(--bg)}.cl-search:focus{border-color:var(--purple)}
+.cl-search::placeholder{color:var(--t4)}
+.cl-sw{position:relative}.cl-sw svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--t4);pointer-events:none}
+.cl-items{flex:1;overflow-y:auto}
+.cl-it{display:flex;align-items:center;gap:12px;padding:14px 20px;cursor:pointer;transition:background .12s;border-left:3px solid transparent}
+.cl-it:hover{background:var(--hover)}.cl-it.on{background:var(--pbg);border-left-color:var(--purple)}
+.cl-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;flex-shrink:0}
+.cl-info{flex:1;min-width:0}.cl-nm{font-size:13px;font-weight:500;color:var(--text)}.cl-pv{font-size:11px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-meta{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}.cl-tm{font-size:10px;color:var(--t4)}
+.cl-u{width:18px;height:18px;border-radius:50%;background:var(--purple);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:#fff}
+.chat-mn{flex:1;display:flex;flex-direction:column;background:var(--bg)}
+.chat-mn-hdr{padding:14px 24px;border-bottom:1px solid var(--blt);background:rgba(255,255,255,.6);backdrop-filter:blur(10px);display:flex;align-items:center;gap:12px}
+.cm-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;flex-shrink:0}
+.cm-nm{font-size:14px;font-weight:600;color:var(--text)}.cm-role{font-size:11px;color:var(--t3)}
+.cm-status{font-size:11px;color:var(--green);display:flex;align-items:center;gap:4px}.cm-status .od{width:5px;height:5px;border-radius:50%;background:var(--green)}
+.msgs{flex:1;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:16px}
+.mg{display:flex;flex-direction:column;gap:4px}.mg.them{align-items:flex-start}.mg.me{align-items:flex-end}
+.mg-who{font-size:10px;font-weight:600;color:var(--t3);padding:0 4px}
+.mg-b{max-width:400px;padding:12px 16px;border-radius:var(--r-lg);font-size:13px;line-height:1.55;font-weight:400}
+.mg.them .mg-b{background:var(--card);color:var(--text);border-bottom-left-radius:6px;box-shadow:var(--sh)}
+.mg.me .mg-b{background:var(--purple);color:#fff;border-bottom-right-radius:6px}
+.mg-t{font-size:10px;color:var(--t4);padding:0 4px}
+.mg-file{display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(0,0,0,.04);border-radius:var(--r-sm);margin-top:6px;cursor:pointer;transition:background .12s}.mg-file:hover{background:rgba(0,0,0,.07)}
+.mg-file svg{width:18px;height:18px;color:var(--purple);flex-shrink:0}.mf-nm{font-size:12px;font-weight:500;color:var(--text)}.mf-sz{font-size:10px;color:var(--t4)}
+.chat-inp{padding:16px 24px;border-top:1px solid var(--blt);background:var(--card);display:flex;align-items:flex-end;gap:10px}
+.ci-w{flex:1;position:relative}
+.ci-w textarea{width:100%;min-height:42px;max-height:120px;padding:10px 44px 10px 16px;border:1.5px solid var(--border);border-radius:var(--r-md);font-family:var(--f);font-size:13px;color:var(--text);outline:none;resize:none;background:var(--bg);line-height:1.5}.ci-w textarea::placeholder{color:var(--t4)}.ci-w textarea:focus{border-color:var(--purple)}
+.ci-at{position:absolute;right:8px;bottom:6px;width:32px;height:32px;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--t4);border-radius:8px}.ci-at:hover{background:rgba(0,0,0,.04);color:var(--purple)}.ci-at svg{width:18px;height:18px}
+.ci-send{width:42px;height:42px;border-radius:var(--r-md);border:none;background:var(--purple);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}.ci-send:hover{background:var(--ph)}.ci-send svg{width:18px;height:18px}
+
+/* ═══ FILE GALLERY (C23) ═══ */
+.file-tabs{display:flex;gap:4px;margin-bottom:20px}
+.file-tab{padding:6px 16px;border-radius:var(--r-full);font-size:12px;font-weight:500;cursor:pointer;border:1.5px solid transparent;transition:all .2s;background:transparent;color:var(--t3);font-family:var(--f)}
+.file-tab.on{background:var(--pbg);color:var(--purple);border-color:rgba(176,56,250,.15)}
+.file-tab:hover{color:var(--t2)}
+.file-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.file-card{background:var(--card);border:1.5px solid var(--blt);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--sh);transition:all .2s;cursor:pointer}
+.file-card:hover{border-color:rgba(176,56,250,.15);transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.fc-prev{height:100px;background:var(--blt);display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--blt)}
+.fc-prev svg{width:28px;height:28px;color:var(--t4)}
+.fc-prev.img{background:linear-gradient(135deg,#e0e7ff,#fce7f3)}
+.fc-body{padding:14px}
+.fc-nm{font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc-meta{font-size:11px;color:var(--t4);display:flex;justify-content:space-between}
+.fc-dl{font-size:11px;font-weight:500;color:var(--purple);cursor:pointer;border:none;background:none;font-family:var(--f)}
+
+/* Toast, mobile, animations */
+.toast{position:fixed;top:16px;right:16px;padding:12px 18px;border-radius:var(--r-md);background:var(--card);box-shadow:0 12px 40px rgba(0,0,0,.08);border:1px solid var(--blt);display:flex;align-items:center;gap:8px;z-index:1000;transform:translateX(120%);transition:transform .4s var(--spring);font-size:13px;font-weight:500;color:var(--text)}.toast.show{transform:translateX(0)}.toast svg{width:18px;height:18px;color:var(--green);flex-shrink:0}
+.mob-nav{display:none;position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(248,248,246,.88);backdrop-filter:blur(20px);border-bottom:1px solid rgba(0,0,0,.04)}
+.mob-top{display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:52px}
+.mob-logo{display:flex;align-items:baseline;font-size:16px}.mob-logo .re{font-weight:300;color:var(--t3)}.mob-logo .sl{font-weight:700;color:var(--purple)}.mob-logo .st{font-weight:700;color:var(--text)}
+.mob-av{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--purple),#d97bff);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#fff}
+.mob-tabs{display:flex;gap:5px;padding:0 20px 10px;overflow-x:auto;scrollbar-width:none}.mob-tabs::-webkit-scrollbar{display:none}
+.mob-tab{padding:5px 14px;border-radius:var(--r-full);font-size:11px;font-weight:500;cursor:pointer;border:1.5px solid transparent;transition:all .2s;background:transparent;color:var(--t3);font-family:var(--f);white-space:nowrap;flex-shrink:0}.mob-tab.on{background:var(--pbg);color:var(--purple);border-color:rgba(176,56,250,.15)}
+
+@keyframes fu{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:900px){.lp{display:none}.rp{margin-left:0}.mob-nav{display:block}.rp{padding-top:86px}.task-grid{grid-template-columns:1fr}.file-grid{grid-template-columns:1fr 1fr}.chat-list{width:0;display:none}.ct{padding:20px 20px 80px}}
+</style>
+</head>
+<body>
+
+<!-- Mobile nav -->
+<div class="mob-nav"><div class="mob-top"><div class="mob-logo"><span class="re">re</span><span class="sl">/</span><span class="st">start</span></div><div class="mob-av">AK</div></div><div class="mob-tabs" id="mob-tabs"><button class="mob-tab on" onclick="go('dash')">Dashboard</button><button class="mob-tab" onclick="go('task')">Task Detail</button><button class="mob-tab" onclick="go('chat')">Chat</button><button class="mob-tab" onclick="go('files')">Files</button></div></div>
+
+<!-- Left panel -->
+<div class="lp">
+  <div class="lp-logo"><span class="re">re</span><span class="sl">/</span><span class="st">start</span></div>
+  <div class="lp-proj">
+    <div class="lp-proj-name">Kairos Digital</div>
+    <div class="lp-proj-pkg">Growth Package · Started Apr 2, 2026</div>
+    <div class="lp-bar-w"><div class="lp-bar-f" style="width:38%"></div></div>
+    <div class="lp-bar-row"><span class="lp-bar-pct">38% complete</span><span class="lp-bar-label">12 of 32 tasks</span></div>
+  </div>
+  <div class="lp-nav">
+    <div class="lp-lbl">Project</div>
+    <div class="lp-i on" onclick="go('dash')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Dashboard</span></div>
+    <div class="lp-i" onclick="go('task')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Task Detail</span><span class="badge">4</span></div>
+    <div class="lp-i" onclick="go('chat')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Chat</span><span class="badge">2</span></div>
+    <div class="lp-i" onclick="go('files')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>Files</span></div>
+    <div class="lp-lbl">Account</div>
+    <div class="lp-i disabled"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg><span>Notifications</span></div>
+    <div class="lp-i disabled"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4"/></svg><span>Profile</span></div>
+    <div class="lp-i disabled"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>Help</span></div>
+  </div>
+  <div class="lp-user"><div class="lp-av">AK</div><div><div class="lp-uname">Alex Kaplan</div><div class="lp-uemail">alex@kairosdigital.io</div></div></div>
+</div>
+
+<div class="rp">
+
+<!-- C20: DASHBOARD -->
+<div class="page on" id="pg-dash"><div class="ct">
+  <div class="hero">
+    <div class="hero-top"><div class="hero-left"><h2>Your re/start is underway</h2><p>Brand Design phase · Est. completion May 14</p></div><div><div class="hero-pct">38%</div><div class="hero-pct-label">Complete</div></div></div>
+    <div class="hero-bar"><div class="hero-bar-f"></div></div>
+    <div class="hero-meta"><div class="hs"><div class="hs-v">Brand Design</div><div class="hs-l">Current Phase</div></div><div class="hs"><div class="hs-v">12 of 32</div><div class="hs-l">Tasks Complete</div></div><div class="hs"><div class="hs-v">4</div><div class="hs-l">Awaiting Review</div></div></div>
+  </div>
+  <div class="phases">
+    <div class="ph-step done"><div class="ph-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div><div><div class="ph-nm">Setup</div><div class="ph-sub">Complete</div></div></div><div class="ph-conn done"></div>
+    <div class="ph-step active"><div class="ph-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/></svg></div><div><div class="ph-nm">Brand Design</div><div class="ph-sub">In progress</div></div></div><div class="ph-conn"></div>
+    <div class="ph-step"><div class="ph-dot"></div><div><div class="ph-nm">Website</div><div class="ph-sub">Upcoming</div></div></div><div class="ph-conn"></div>
+    <div class="ph-step"><div class="ph-dot"></div><div><div class="ph-nm">CRM</div><div class="ph-sub">Upcoming</div></div></div><div class="ph-conn"></div>
+    <div class="ph-step"><div class="ph-dot"></div><div><div class="ph-nm">Launch</div><div class="ph-sub">Upcoming</div></div></div>
+  </div>
+  <div class="sec-row"><div class="sec-t">Your Tasks <span class="ct-badge">4</span></div><button class="sec-link">View all</button></div>
+  <div class="task-grid">
+    <div class="tc" onclick="go('task')"><div class="tc-top"><div class="tc-pri high"></div><span class="tc-badge review">Review</span></div><div class="tc-title">Review logo concepts</div><div class="tc-desc">3 logo concepts have been uploaded for your review.</div><div class="tc-foot"><div class="tc-due"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Due Apr 12</div><button class="tc-btn primary" onclick="event.stopPropagation();go('task')">Review</button></div></div>
+    <div class="tc"><div class="tc-top"><div class="tc-pri med"></div><span class="tc-badge action">Action</span></div><div class="tc-title">Select brand colors</div><div class="tc-desc">Choose from 3 palette directions for your brand.</div><div class="tc-foot"><div class="tc-due"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Due Apr 14</div><button class="tc-btn secondary">View</button></div></div>
+    <div class="tc"><div class="tc-top"><div class="tc-pri low"></div><span class="tc-badge feedback">Feedback</span></div><div class="tc-title">Provide content for About page</div><div class="tc-desc">We need your team bio, mission statement, and company story.</div><div class="tc-foot"><div class="tc-due"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Due Apr 18</div><button class="tc-btn secondary">Upload</button></div></div>
+    <div class="tc"><div class="tc-top"><div class="tc-pri med"></div><span class="tc-badge review">Review</span></div><div class="tc-title">Approve brand guidelines PDF</div><div class="tc-desc">Final brand guidelines document ready for sign-off.</div><div class="tc-foot"><div class="tc-due overdue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Overdue · Apr 8</div><button class="tc-btn primary">Review</button></div></div>
+  </div>
+  <div class="deleg open" onclick="this.classList.toggle('open')">
+    <div class="deleg-hdr"><div class="dh-l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>Team is working on <span class="dh-ct">5 tasks</span></div><svg class="dh-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></div>
+    <div class="deleg-body">
+      <div class="dt"><div class="dt-st done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="dt-info"><div class="dt-nm">Google Workspace setup</div><div class="dt-meta">Completed Apr 5</div></div><div class="dt-who"><div class="dt-av" style="background:linear-gradient(135deg,var(--sky),#38bdf8)">SR</div>Sara</div></div>
+      <div class="dt"><div class="dt-st done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="dt-info"><div class="dt-nm">DNS configuration</div><div class="dt-meta">Completed Apr 6</div></div><div class="dt-who"><div class="dt-av" style="background:linear-gradient(135deg,var(--sky),#38bdf8)">SR</div>Sara</div></div>
+      <div class="dt"><div class="dt-st ip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/></svg></div><div class="dt-info"><div class="dt-nm">Brand identity design</div><div class="dt-meta">Started Apr 7 · Est. Apr 14</div></div><div class="dt-who"><div class="dt-av" style="background:linear-gradient(135deg,var(--purple),#d97bff)">MK</div>Maria</div></div>
+      <div class="dt"><div class="dt-st ip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/></svg></div><div class="dt-info"><div class="dt-nm">HubSpot CRM configuration</div><div class="dt-meta">Started Apr 8 · Est. Apr 16</div></div><div class="dt-who"><div class="dt-av" style="background:linear-gradient(135deg,var(--warn),#fbbf24)">JD</div>James</div></div>
+      <div class="dt"><div class="dt-st pend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="dt-info"><div class="dt-nm">Social media optimization</div><div class="dt-meta">Starts Apr 12</div></div><div class="dt-who"><div class="dt-av" style="background:linear-gradient(135deg,var(--sky),#38bdf8)">SR</div>Sara</div></div>
+    </div>
+  </div>
+</div></div>
+
+<!-- C21: TASK DETAIL -->
+<div class="page" id="pg-task"><div class="ct">
+  <div style="margin-bottom:20px;font-size:12px;color:var(--t3)"><span style="cursor:pointer" onclick="go('dash')">Dashboard</span> <span style="color:var(--blt)">›</span> <span style="color:var(--text);font-weight:500">Review logo concepts</span></div>
+  <div class="td-card">
+    <div class="td-top"><span class="tc-badge review">Review</span><span style="font-size:11px;padding:3px 10px;border-radius:var(--r-full);background:var(--rbg);color:var(--red);font-weight:600">High Priority</span></div>
+    <div class="td-title">Review logo concepts</div>
+    <div class="td-meta"><div class="td-m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/></svg>Assigned by <strong>Sara Rivera</strong></div><div class="td-m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Due <strong>Apr 12</strong></div><div class="td-m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>Phase: <strong>Brand Design</strong></div></div>
+    <div class="td-deliv"><div class="td-deliv-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="td-deliv-nm">Kairos_Logo_Concepts_v2.pdf</div><div class="td-deliv-sz">2.8 MB · Uploaded Apr 9</div></div>
+    <div class="td-rev"><span>Revision</span><span class="td-rev-badge">2 of 3</span></div>
+    <div class="td-actions"><button class="td-btn approve" onclick="toast('Logo approved!')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Approve</button><button class="td-btn revise" onclick="toast('Revision requested')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>Request Revision</button></div>
+    <div class="sec-row" style="margin-top:24px"><div class="sec-t">Comments <span class="ct-badge">3</span></div></div>
+    <div class="comment"><div class="c-av" style="background:linear-gradient(135deg,var(--sky),#38bdf8)">SR</div><div class="c-body"><div class="c-nm">Sara Rivera <span class="c-time">Apr 9, 10:15 AM</span></div><div class="c-text">Here are the updated concepts based on your feedback. Concept B now has a bolder wordmark weight.</div></div></div>
+    <div class="comment"><div class="c-av" style="background:linear-gradient(135deg,var(--purple),#d97bff)">AK</div><div class="c-body"><div class="c-nm">Alex Kaplan <span class="c-time">Apr 9, 11:02 AM</span></div><div class="c-text">These look great! I'm leaning towards B. Can we see it with a slightly wider letter-spacing?</div></div></div>
+    <div class="comment"><div class="c-av" style="background:linear-gradient(135deg,var(--sky),#38bdf8)">SR</div><div class="c-body"><div class="c-nm">Sara Rivera <span class="c-time">Apr 9, 11:30 AM</span></div><div class="c-text">Absolutely — I'll prepare a variant with wider spacing and upload it by EOD.</div></div></div>
+  </div>
+</div></div>
+
+<!-- C22: CHAT -->
+<div class="page" id="pg-chat">
+  <div class="chat-layout">
+    <div class="chat-list"><div class="chat-list-hdr"><h3>Your Team</h3><div class="cl-sw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input class="cl-search" placeholder="Search..."></div></div><div class="cl-items">
+      <div class="cl-it on"><div class="cl-av" style="background:linear-gradient(135deg,var(--sky),#38bdf8)">SR</div><div class="cl-info"><div class="cl-nm">Sara Rivera</div><div class="cl-pv">I'll prepare a variant with wider spacing...</div></div><div class="cl-meta"><span class="cl-tm">11:30 AM</span><div class="cl-u">1</div></div></div>
+      <div class="cl-it"><div class="cl-av" style="background:linear-gradient(135deg,var(--purple),#d97bff)">MK</div><div class="cl-info"><div class="cl-nm">Maria Kim</div><div class="cl-pv">The homepage wireframe is ready!</div></div><div class="cl-meta"><span class="cl-tm">Yesterday</span></div></div>
+      <div class="cl-it"><div class="cl-av" style="background:linear-gradient(135deg,var(--warn),#fbbf24)">JD</div><div class="cl-info"><div class="cl-nm">James Drake</div><div class="cl-pv">HubSpot pipeline is configured</div></div><div class="cl-meta"><span class="cl-tm">Apr 8</span></div></div>
+    </div></div>
+    <div class="chat-mn"><div class="chat-mn-hdr"><div class="cm-av" style="background:linear-gradient(135deg,var(--sky),#38bdf8)">SR</div><div><div class="cm-nm">Sara Rivera</div><div class="cm-role">Brand Lead</div></div><div style="margin-left:auto"><div class="cm-status"><div class="od"></div>Online</div></div></div>
+      <div class="msgs"><div class="mg them"><div class="mg-who">Sara · 10:15 AM</div><div class="mg-b">Hi Alex! The updated logo concepts are ready. I've refined concept B with a bolder wordmark weight per your feedback.</div><div class="mg-b"><div class="mg-file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><div><div class="mf-nm">Kairos_Logo_Concepts_v2.pdf</div><div class="mf-sz">2.8 MB</div></div></div></div><div class="mg-t">10:15 AM</div></div>
+        <div class="mg me"><div class="mg-b">These look great! I'm leaning towards B. Can we see it with wider letter-spacing?</div><div class="mg-t">11:02 AM · Read ✓</div></div>
+        <div class="mg them"><div class="mg-who">Sara · 11:30 AM</div><div class="mg-b">Absolutely — I'll prepare a variant with wider spacing and upload it by EOD.</div><div class="mg-t">11:30 AM</div></div>
+      </div>
+      <div class="chat-inp"><div class="ci-w"><textarea placeholder="Type a message..." rows="1"></textarea><button class="ci-at"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button></div><button class="ci-send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div>
+    </div>
+  </div>
+</div>
+
+<!-- C23: FILES -->
+<div class="page" id="pg-files"><div class="ct">
+  <div style="margin-bottom:24px"><h1 style="font-size:22px;font-weight:600;letter-spacing:-.3px;margin-bottom:4px">Files</h1><p style="font-size:13px;color:var(--t3)">All deliverables and uploads organized by category.</p></div>
+  <div class="file-tabs"><button class="file-tab on" onclick="ftab(this)">All</button><button class="file-tab" onclick="ftab(this)">Brand</button><button class="file-tab" onclick="ftab(this)">Website</button><button class="file-tab" onclick="ftab(this)">Documents</button><button class="file-tab" onclick="ftab(this)">CRM</button></div>
+  <div class="file-grid">
+    <div class="file-card"><div class="fc-prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="fc-body"><div class="fc-nm">Kairos_Logo_Concepts_v2.pdf</div><div class="fc-meta"><span>2.8 MB · Apr 9</span><button class="fc-dl">Download</button></div></div></div>
+    <div class="file-card"><div class="fc-prev img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div><div class="fc-body"><div class="fc-nm">Brand_Moodboard.jpg</div><div class="fc-meta"><span>5.1 MB · Apr 7</span><button class="fc-dl">Download</button></div></div></div>
+    <div class="file-card"><div class="fc-prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="fc-body"><div class="fc-nm">BDQ_Summary.pdf</div><div class="fc-meta"><span>340 KB · Apr 8</span><button class="fc-dl">Download</button></div></div></div>
+    <div class="file-card"><div class="fc-prev img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div><div class="fc-body"><div class="fc-nm">Color_Palette_Options.png</div><div class="fc-meta"><span>1.2 MB · Apr 9</span><button class="fc-dl">Download</button></div></div></div>
+    <div class="file-card"><div class="fc-prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="fc-body"><div class="fc-nm">Brand_Guidelines_v1.pdf</div><div class="fc-meta"><span>4.2 MB · Apr 8</span><button class="fc-dl">Download</button></div></div></div>
+    <div class="file-card"><div class="fc-prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="fc-body"><div class="fc-nm">Homepage_Wireframe.pdf</div><div class="fc-meta"><span>1.4 MB · Apr 5</span><button class="fc-dl">Download</button></div></div></div>
+  </div>
+</div></div>
+
+</div>
+
+<div class="toast" id="tst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span id="tt">Done</span></div>
+
+<script>
+function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));document.getElementById('pg-'+p).classList.add('on');document.querySelectorAll('.lp-i:not(.disabled)').forEach(i=>i.classList.remove('on'));const map={dash:0,task:1,chat:2,files:3};document.querySelectorAll('.lp-i:not(.disabled)')[map[p]]?.classList.add('on');document.querySelectorAll('.mob-tab').forEach((t,i)=>{t.classList.remove('on');if(i===map[p])t.classList.add('on')});document.querySelector('.rp').scrollTo(0,0)}
+function ftab(el){el.parentElement.querySelectorAll('.file-tab').forEach(t=>t.classList.remove('on'));el.classList.add('on')}
+function toast(m){const t=document.getElementById('tst');document.getElementById('tt').textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
+</script>
+</body>
+</html>

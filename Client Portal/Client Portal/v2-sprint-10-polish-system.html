@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>re/start — Settings & System</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--text:#1a1a1a;--t2:#555;--t3:#888;--t4:#bbb;--border:#e5e5e5;--blt:#f0f0f0;--bg:#f8f8f6;--card:#fff;--hover:#fafaf8;--purple:#B038FA;--ph:#9A2DE0;--pbg:#f4ecfe;--pglow:rgba(176,56,250,.12);--ptxt:#7c3aed;--green:#22c55e;--gbg:#dcfce7;--orange:#ea580c;--obg:#fff7ed;--red:#ef4444;--rbg:#fef2f2;--blue:#3b82f6;--bbg:#eff6ff;--sky:#0ea5e9;--skybg:#f0f9ff;--warn:#f59e0b;--wbg:#fef3c7;--dark:#1a1125;--r-sm:10px;--r-md:14px;--r-lg:20px;--r-full:9999px;--sh:0 1px 3px rgba(0,0,0,.04),0 4px 12px rgba(0,0,0,.03);--ease:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.34,1.56,.64,1);--f:'Inter',sans-serif;--mo:'JetBrains Mono',monospace}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html{font-size:16px;-webkit-font-smoothing:antialiased}body{font-family:var(--f);background:var(--bg);color:var(--text);min-height:100vh;display:flex;overflow:hidden}::selection{background:var(--pbg)}::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#ddd;border-radius:3px}
+
+/* ═══ LEFT PANEL ═══ */
+.lp{width:340px;height:100vh;position:fixed;left:0;top:0;background:var(--dark);display:flex;flex-direction:column;padding:32px 28px;overflow-y:auto;z-index:10}
+.lp::before{content:'';position:absolute;top:-20%;right:-20%;width:80%;height:60%;background:radial-gradient(ellipse at 50% 40%,rgba(176,56,250,.1),transparent 60%);pointer-events:none;animation:aurora 14s ease-in-out infinite alternate}
+@keyframes aurora{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-3%,2%) scale(1.05)}}
+.lp::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.025;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.lp-logo{display:flex;align-items:baseline;font-size:18px;letter-spacing:-.2px;margin-bottom:36px;position:relative;z-index:1}.lp-logo .re{font-weight:300;color:rgba(255,255,255,.35)}.lp-logo .sl{font-weight:700;color:var(--purple)}.lp-logo .st{font-weight:700;color:#fff}
+.lp-proj{position:relative;z-index:1;margin-bottom:28px;padding:18px;background:rgba(255,255,255,.04);border-radius:14px;border:1px solid rgba(255,255,255,.06)}
+.lp-proj-nm{font-size:14px;font-weight:600;color:#fff;margin-bottom:4px}.lp-proj-pkg{font-size:11px;color:rgba(255,255,255,.3);margin-bottom:14px}
+.lp-bar-w{height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;margin-bottom:8px}.lp-bar-f{height:100%;background:var(--purple);border-radius:3px;width:38%}
+.lp-bar-row{display:flex;justify-content:space-between;font-size:11px}.lp-bar-pct{font-weight:600;color:var(--purple)}.lp-bar-lbl{color:rgba(255,255,255,.25)}
+.lp-nav{flex:1;position:relative;z-index:1}
+.lp-lbl{font-size:10px;font-weight:600;color:rgba(255,255,255,.15);text-transform:uppercase;letter-spacing:.08em;padding:16px 0 6px}
+.lp-i{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;transition:all .15s;margin-bottom:2px}.lp-i:hover{background:rgba(255,255,255,.04)}.lp-i.on{background:rgba(176,56,250,.12)}
+.lp-i svg{width:18px;height:18px;color:rgba(255,255,255,.25);flex-shrink:0}.lp-i.on svg{color:var(--purple)}
+.lp-i span{font-size:13px;font-weight:400;color:rgba(255,255,255,.4)}.lp-i.on span{color:#fff;font-weight:500}
+.lp-i .bdg{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.25);font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center}.lp-i.on .bdg{background:rgba(176,56,250,.2);color:var(--purple)}
+.lp-user{position:relative;z-index:1;margin-top:auto;padding-top:20px;border-top:1px solid rgba(255,255,255,.05);display:flex;align-items:center;gap:10px}
+.lp-av{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--purple),#d97bff);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff}
+.lp-un{font-size:12px;font-weight:500;color:rgba(255,255,255,.6)}.lp-ue{font-size:10px;color:rgba(255,255,255,.2);font-family:var(--mo)}
+
+/* ═══ RIGHT ═══ */
+.rp{margin-left:340px;flex:1;height:100vh;overflow-y:auto;background:var(--bg)}
+.page{display:none;min-height:100vh}.page.on{display:block}
+.ct{padding:36px 48px 80px;max-width:860px}
+.pg-t{font-size:22px;font-weight:600;letter-spacing:-.3px;margin-bottom:4px}.pg-s{font-size:13px;color:var(--t3);margin-bottom:28px}
+
+/* ═══ NOTIFICATIONS (C24) ═══ */
+.n-date{font-size:11px;font-weight:600;color:var(--t4);text-transform:uppercase;letter-spacing:.04em;padding:14px 0 8px}
+.n-item{display:flex;gap:12px;padding:14px 16px;background:var(--card);border:1px solid var(--blt);border-radius:var(--r-md);margin-bottom:8px;cursor:pointer;transition:all .15s}.n-item:hover{border-color:rgba(176,56,250,.15);box-shadow:0 2px 8px rgba(0,0,0,.03)}
+.n-item.unread{border-left:3px solid var(--purple);background:rgba(176,56,250,.02)}
+.n-icon{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}.n-icon svg{width:16px;height:16px}
+.n-icon.task{background:var(--pbg);color:var(--purple)}.n-icon.chat{background:var(--bbg);color:var(--blue)}.n-icon.file{background:var(--gbg);color:var(--green)}.n-icon.system{background:var(--blt);color:var(--t3)}
+.n-body{flex:1}.n-text{font-size:13px;color:var(--text);line-height:1.4;font-weight:400}.n-text strong{font-weight:500}
+.n-time{font-size:11px;color:var(--t4);margin-top:3px}
+
+/* ═══ PROFILE (C25) ═══ */
+.p-card{background:var(--card);border:1px solid var(--blt);border-radius:var(--r-lg);padding:24px;margin-bottom:20px;box-shadow:var(--sh)}
+.p-card h3{font-size:15px;font-weight:600;color:var(--text);margin-bottom:4px}.p-card .p-sub{font-size:12px;color:var(--t3);margin-bottom:20px}
+.p-av-row{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.p-av{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--purple),#d97bff);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;color:#fff}
+.p-av-nm{font-size:15px;font-weight:500;color:var(--text)}.p-av-role{font-size:12px;color:var(--t3)}
+.f-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.f-row.full{grid-template-columns:1fr}
+.f-label{font-size:11px;font-weight:500;color:var(--t3);margin-bottom:4px;display:block}
+.f-inp{width:100%;height:44px;padding:0 14px;border:1.5px solid var(--border);border-radius:var(--r-md);font-family:var(--f);font-size:14px;color:var(--text);outline:none;background:var(--card);transition:all .15s}.f-inp:focus{border-color:var(--purple)}.f-inp::placeholder{color:var(--t4)}
+.f-inp.disabled{background:var(--blt);color:var(--t3)}
+.f-sep{height:1px;background:var(--blt);margin:8px 0 20px}
+.f-act{display:flex;gap:8px;justify-content:flex-end}
+.btn-p{display:inline-flex;align-items:center;gap:6px;padding:0 20px;height:40px;border-radius:var(--r-sm);font-family:var(--f);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .2s;background:var(--text);color:#fff}.btn-p:hover{background:#333}
+.btn-s{display:inline-flex;align-items:center;gap:6px;padding:0 20px;height:40px;border-radius:var(--r-sm);font-family:var(--f);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;background:var(--card);color:var(--t2);border:1.5px solid var(--border)}.btn-s:hover{border-color:var(--purple);color:var(--purple)}
+.tgl-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--blt)}.tgl-row:last-child{border:none}
+.tgl-label{font-size:13px;color:var(--text)}.tgl-desc{font-size:11px;color:var(--t3)}
+.tgl{width:40px;height:22px;border-radius:11px;background:var(--border);position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}.tgl.on{background:var(--purple)}.tgl::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.15)}.tgl.on::after{transform:translateX(18px)}
+
+/* ═══ HELP (C26) ═══ */
+.h-search{position:relative;margin-bottom:28px}.h-search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--t4);pointer-events:none}
+.h-search input{width:100%;height:48px;padding:0 16px 0 46px;border:1.5px solid var(--border);border-radius:14px;font-family:var(--f);font-size:15px;color:var(--text);outline:none;background:var(--card);transition:all .15s}.h-search input:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--pglow)}.h-search input::placeholder{color:var(--t4)}
+.faq{background:var(--card);border:1px solid var(--blt);border-radius:var(--r-lg);margin-bottom:8px;overflow:hidden;box-shadow:var(--sh)}
+.faq-q{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;cursor:pointer;font-size:14px;font-weight:500;color:var(--text);transition:background .1s}.faq-q:hover{background:var(--hover)}
+.faq-chev{width:16px;height:16px;color:var(--t4);transition:transform .2s}.faq.open .faq-chev{transform:rotate(180deg)}
+.faq-a{display:none;padding:0 20px 16px;font-size:13px;color:var(--t2);line-height:1.6}.faq.open .faq-a{display:block}
+.h-contact{background:var(--card);border:1px solid var(--blt);border-radius:var(--r-lg);padding:24px;margin-top:28px;text-align:center;box-shadow:var(--sh)}
+.h-contact h3{font-size:15px;font-weight:600;margin-bottom:4px}.h-contact p{font-size:13px;color:var(--t3);margin-bottom:16px}
+
+/* ═══ SURVEY (C27) ═══ */
+.nps{display:flex;gap:6px;margin:16px 0 8px;flex-wrap:wrap}
+.nps-btn{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--border);background:var(--card);font-family:var(--f);font-size:14px;font-weight:600;color:var(--t2);cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center}
+.nps-btn:hover{border-color:var(--purple);color:var(--purple)}
+.nps-btn.on{border-color:var(--purple);background:var(--purple);color:#fff}
+.nps-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--t4);margin-bottom:20px}
+.survey-q{margin-bottom:24px}
+.survey-q label{font-size:14px;font-weight:500;color:var(--text);display:block;margin-bottom:8px}
+.survey-ta{width:100%;min-height:100px;padding:14px;border:1.5px solid var(--border);border-radius:var(--r-md);font-family:var(--f);font-size:14px;color:var(--text);outline:none;resize:vertical;line-height:1.5;background:var(--card)}.survey-ta:focus{border-color:var(--purple)}
+.survey-ta::placeholder{color:var(--t4)}
+
+/* ═══ DATA EXPORT (C28) ═══ */
+.export-card{background:var(--card);border:1px solid var(--blt);border-radius:var(--r-lg);padding:24px;margin-bottom:16px;box-shadow:var(--sh)}
+.export-card h3{font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px}.export-card p{font-size:13px;color:var(--t3);line-height:1.5;margin-bottom:16px}
+.export-card.danger{border-color:rgba(239,68,68,.2)}
+.export-card.danger h3{color:var(--red)}
+
+/* ═══ SYSTEM COMPONENTS (S1-S7) ═══ */
+.sys-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sys-card{background:var(--card);border:1px solid var(--blt);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--sh)}
+.sys-prev{height:140px;display:flex;align-items:center;justify-content:center;background:var(--blt);border-bottom:1px solid var(--blt);position:relative;overflow:hidden}
+.sys-body{padding:16px}.sys-nm{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px}.sys-desc{font-size:11px;color:var(--t3);line-height:1.4}
+/* Skeleton animation */
+.skel{border-radius:6px;background:linear-gradient(90deg,var(--blt) 25%,#e8e8e8 50%,var(--blt) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+/* Connection lost banner */
+.conn-banner{background:var(--red);color:#fff;padding:10px 16px;font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:8px}.conn-banner svg{width:14px;height:14px}
+/* Session timeout */
+.timeout-modal{background:var(--card);border-radius:20px;padding:32px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.1);max-width:320px;width:100%}
+.timeout-modal h4{font-size:16px;font-weight:600;margin-bottom:6px}.timeout-modal p{font-size:13px;color:var(--t3);margin-bottom:20px;line-height:1.5}
+/* Tour tooltip */
+.tour-tip{background:var(--dark);color:#fff;padding:14px 18px;border-radius:12px;max-width:240px;position:relative;box-shadow:0 8px 24px rgba(0,0,0,.15)}
+.tour-tip::after{content:'';position:absolute;top:-6px;left:24px;width:12px;height:12px;background:var(--dark);transform:rotate(45deg)}
+.tour-tip h5{font-size:12px;font-weight:600;margin-bottom:4px}.tour-tip p{font-size:11px;color:rgba(255,255,255,.6);line-height:1.4;margin-bottom:10px}
+.tour-step{font-size:10px;color:rgba(255,255,255,.3)}
+.tour-next{padding:4px 12px;border-radius:6px;border:none;background:var(--purple);color:#fff;font-family:var(--f);font-size:11px;font-weight:600;cursor:pointer;float:right}
+
+/* Toast & mobile */
+.toast{position:fixed;top:16px;right:16px;padding:12px 18px;border-radius:var(--r-md);background:var(--card);box-shadow:0 12px 40px rgba(0,0,0,.08);border:1px solid var(--blt);display:flex;align-items:center;gap:8px;z-index:1000;transform:translateX(120%);transition:transform .4s var(--spring);font-size:13px;font-weight:500;color:var(--text)}.toast.show{transform:translateX(0)}.toast svg{width:18px;height:18px;color:var(--green);flex-shrink:0}
+.mob-nav{display:none;position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(248,248,246,.88);backdrop-filter:blur(20px);border-bottom:1px solid rgba(0,0,0,.04)}
+.mob-top{display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:52px}.mob-logo{display:flex;align-items:baseline;font-size:16px}.mob-logo .re{font-weight:300;color:var(--t3)}.mob-logo .sl{font-weight:700;color:var(--purple)}.mob-logo .st{font-weight:700;color:var(--text)}
+.mob-av{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--purple),#d97bff);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#fff}
+.mob-tabs{display:flex;gap:5px;padding:0 20px 10px;overflow-x:auto;scrollbar-width:none}.mob-tabs::-webkit-scrollbar{display:none}
+.mob-tab{padding:5px 14px;border-radius:var(--r-full);font-size:11px;font-weight:500;cursor:pointer;border:1.5px solid transparent;transition:all .2s;background:transparent;color:var(--t3);font-family:var(--f);white-space:nowrap;flex-shrink:0}.mob-tab.on{background:var(--pbg);color:var(--purple);border-color:rgba(176,56,250,.15)}
+
+@keyframes fu{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:900px){.lp{display:none}.rp{margin-left:0}.mob-nav{display:block}.rp{padding-top:86px}.ct{padding:20px 20px 80px}.sys-grid{grid-template-columns:1fr}.f-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="mob-nav"><div class="mob-top"><div class="mob-logo"><span class="re">re</span><span class="sl">/</span><span class="st">start</span></div><div class="mob-av">AK</div></div><div class="mob-tabs"><button class="mob-tab on" onclick="go('notif')">Notifications</button><button class="mob-tab" onclick="go('profile')">Profile</button><button class="mob-tab" onclick="go('help')">Help</button><button class="mob-tab" onclick="go('survey')">Survey</button><button class="mob-tab" onclick="go('export')">Data Export</button><button class="mob-tab" onclick="go('sys')">System</button></div></div>
+
+<div class="lp">
+  <div class="lp-logo"><span class="re">re</span><span class="sl">/</span><span class="st">start</span></div>
+  <div class="lp-proj"><div class="lp-proj-nm">Kairos Digital</div><div class="lp-proj-pkg">Growth Package</div><div class="lp-bar-w"><div class="lp-bar-f"></div></div><div class="lp-bar-row"><span class="lp-bar-pct">38%</span><span class="lp-bar-lbl">12 of 32 tasks</span></div></div>
+  <div class="lp-nav">
+    <div class="lp-lbl">Project</div>
+    <div class="lp-i" onclick="toast('Dashboard → Sprint 9')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Dashboard</span></div>
+    <div class="lp-i" onclick="toast('Chat → Sprint 9')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Chat</span></div>
+    <div class="lp-i" onclick="toast('Files → Sprint 9')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>Files</span></div>
+    <div class="lp-lbl">Account</div>
+    <div class="lp-i on" id="n-notif" onclick="go('notif')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notifications</span><span class="bdg">5</span></div>
+    <div class="lp-i" id="n-profile" onclick="go('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile & Settings</span></div>
+    <div class="lp-i" id="n-help" onclick="go('help')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>Help</span></div>
+    <div class="lp-i" id="n-survey" onclick="go('survey')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>Satisfaction Survey</span></div>
+    <div class="lp-i" id="n-export" onclick="go('export')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Data Export</span></div>
+    <div class="lp-lbl">Dev Preview</div>
+    <div class="lp-i" id="n-sys" onclick="go('sys')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4"/></svg><span>System Components</span></div>
+  </div>
+  <div class="lp-user"><div class="lp-av">AK</div><div><div class="lp-un">Alex Kaplan</div><div class="lp-ue">alex@kairosdigital.io</div></div></div>
+</div>
+
+<div class="rp">
+
+<!-- C24: NOTIFICATIONS -->
+<div class="page on" id="pg-notif"><div class="ct">
+  <div class="pg-t">Notifications</div><div class="pg-s">Stay updated on your project activity.</div>
+  <div class="n-date">Today</div>
+  <div class="n-item unread"><div class="n-icon task"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="n-body"><div class="n-text"><strong>Sara Rivera</strong> uploaded new logo concepts for your review</div><div class="n-time">12 minutes ago</div></div></div>
+  <div class="n-item unread"><div class="n-icon chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="n-body"><div class="n-text"><strong>Sara Rivera</strong> sent you a message about the logo refinement</div><div class="n-time">35 minutes ago</div></div></div>
+  <div class="n-item unread"><div class="n-icon file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div><div class="n-body"><div class="n-text">New file added to your project: <strong>Color_Palette_Options.png</strong></div><div class="n-time">1 hour ago</div></div></div>
+  <div class="n-date">Yesterday</div>
+  <div class="n-item"><div class="n-icon task"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div><div class="n-body"><div class="n-text">Task <strong>"Approve brand guidelines"</strong> is overdue</div><div class="n-time">Yesterday, 6:00 PM</div></div></div>
+  <div class="n-item"><div class="n-icon system"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></div><div class="n-body"><div class="n-text"><strong>Maria Kim</strong> completed the brand identity design task</div><div class="n-time">Yesterday, 2:30 PM</div></div></div>
+</div></div>
+
+<!-- C25: PROFILE -->
+<div class="page" id="pg-profile"><div class="ct">
+  <div class="pg-t">Profile & Settings</div><div class="pg-s">Manage your personal information and preferences.</div>
+  <div class="p-card"><div class="p-av-row"><div class="p-av">AK</div><div><div class="p-av-nm">Alex Kaplan</div><div class="p-av-role">Client · Kairos Digital · Joined Apr 2026</div></div><div style="margin-left:auto"><button class="btn-s" onclick="toast('Uploading...')">Change Photo</button></div></div>
+    <h3>Personal Information</h3><div class="p-sub">Update your name and contact details.</div>
+    <div class="f-row"><div><label class="f-label">First Name</label><input class="f-inp" value="Alex"></div><div><label class="f-label">Last Name</label><input class="f-inp" value="Kaplan"></div></div>
+    <div class="f-row"><div><label class="f-label">Email</label><input class="f-inp disabled" value="alex@kairosdigital.io" disabled></div><div><label class="f-label">Phone</label><input class="f-inp" value="+971 50 482 1937"></div></div>
+    <div class="f-sep"></div><div class="f-act"><button class="btn-p" onclick="toast('Profile saved!')">Save Changes</button></div>
+  </div>
+  <div class="p-card"><h3>Notification Preferences</h3><div class="p-sub">Choose which notifications you receive.</div>
+    <div class="tgl-row"><div><div class="tgl-label">New task or deliverable</div><div class="tgl-desc">When something needs your review</div></div><div class="tgl on" onclick="this.classList.toggle('on')"></div></div>
+    <div class="tgl-row"><div><div class="tgl-label">Chat messages</div><div class="tgl-desc">Email notifications for new messages</div></div><div class="tgl on" onclick="this.classList.toggle('on')"></div></div>
+    <div class="tgl-row"><div><div class="tgl-label">Project milestones</div><div class="tgl-desc">When a phase completes or changes</div></div><div class="tgl on" onclick="this.classList.toggle('on')"></div></div>
+    <div class="tgl-row"><div><div class="tgl-label">Weekly summary</div><div class="tgl-desc">Monday digest of project activity</div></div><div class="tgl" onclick="this.classList.toggle('on')"></div></div>
+  </div>
+  <div class="p-card"><h3>Authentication</h3><div class="p-sub">Your account uses passwordless OTP login — no password stored.</div><div style="padding:12px 16px;background:var(--gbg);border-radius:var(--r-sm);font-size:12px;font-weight:500;color:var(--green);display:flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Passwordless · OTP via email · Secured with AES-256</div></div>
+</div></div>
+
+<!-- C26: HELP -->
+<div class="page" id="pg-help"><div class="ct">
+  <div class="pg-t">Help & Knowledge Base</div><div class="pg-s">Find answers or reach out to your team.</div>
+  <div class="h-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input placeholder="Search for help..."></div>
+  <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:14px">Frequently Asked Questions</div>
+  <div class="faq open" onclick="this.classList.toggle('open')"><div class="faq-q">How long does the project take?<svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-a">Most projects complete within 3-4 weeks after AI recommendations are confirmed. The exact timeline depends on review turnaround and complexity of deliverables.</div></div>
+  <div class="faq" onclick="this.classList.toggle('open')"><div class="faq-q">Can I change my selections after confirming?<svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-a">Minor adjustments can be made during the design phase. Major changes (like switching brand direction) may require a change request through your team lead.</div></div>
+  <div class="faq" onclick="this.classList.toggle('open')"><div class="faq-q">How do I approve deliverables?<svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-a">When a deliverable is ready for review, you'll see it in your Dashboard under "Your Tasks". Click Review to view, then Approve or Request Revision.</div></div>
+  <div class="faq" onclick="this.classList.toggle('open')"><div class="faq-q">What happens after launch?<svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-a">Your re/start package includes ongoing support for the first year: website maintenance, HubSpot updates, and priority email support.</div></div>
+  <div class="faq" onclick="this.classList.toggle('open')"><div class="faq-q">How is my data protected?<svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-a">All credentials are AES-256 encrypted. We use Supabase with Row-Level Security, TLS 1.3, and auto-purge credentials 30 days after project completion.</div></div>
+  <div class="h-contact"><h3>Still need help?</h3><p>Your project team is here for you.</p><button class="btn-p" onclick="toast('Opening chat...')">Chat with your team</button></div>
+</div></div>
+
+<!-- C27: SURVEY -->
+<div class="page" id="pg-survey"><div class="ct">
+  <div class="pg-t">Satisfaction Survey</div><div class="pg-s">Help us improve by sharing your experience.</div>
+  <div class="p-card">
+    <div class="survey-q"><label>How likely are you to recommend re/start to a friend or colleague?</label><div class="nps"><div class="nps-btn" onclick="nps(this)">0</div><div class="nps-btn" onclick="nps(this)">1</div><div class="nps-btn" onclick="nps(this)">2</div><div class="nps-btn" onclick="nps(this)">3</div><div class="nps-btn" onclick="nps(this)">4</div><div class="nps-btn" onclick="nps(this)">5</div><div class="nps-btn" onclick="nps(this)">6</div><div class="nps-btn" onclick="nps(this)">7</div><div class="nps-btn" onclick="nps(this)">8</div><div class="nps-btn" onclick="nps(this)">9</div><div class="nps-btn" onclick="nps(this)">10</div></div><div class="nps-labels"><span>Not at all likely</span><span>Extremely likely</span></div></div>
+    <div class="survey-q"><label>What did we do well?</label><textarea class="survey-ta" placeholder="Tell us what you loved about the experience..."></textarea></div>
+    <div class="survey-q"><label>What could we improve?</label><textarea class="survey-ta" placeholder="Any suggestions for making the process better..."></textarea></div>
+    <div class="survey-q"><label>Any other feedback? (Optional)</label><textarea class="survey-ta" placeholder="Anything else you'd like to share..."></textarea></div>
+    <div class="f-act"><button class="btn-p" onclick="toast('Thank you for your feedback!')">Submit Survey</button></div>
+  </div>
+</div></div>
+
+<!-- C28: DATA EXPORT -->
+<div class="page" id="pg-export"><div class="ct">
+  <div class="pg-t">Data Export & Privacy</div><div class="pg-s">Manage your data in compliance with GDPR.</div>
+  <div class="export-card"><h3>Export Your Data</h3><p>Download a complete copy of all your data including BDQ responses, tech stack config, AI recommendations, project files, and chat history.</p><button class="btn-s" onclick="toast('Preparing export... You will receive an email with the download link.')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Request Data Export</button></div>
+  <div class="export-card"><h3>Processing Agreement</h3><p>View how we process and store your data, including third-party integrations, data retention policies, and security measures.</p><button class="btn-s">View Processing Agreement ↗</button></div>
+  <div class="export-card danger"><h3>Delete Account</h3><p>Permanently delete your account and all associated data. This action is irreversible. All project files, credentials, and chat history will be destroyed.</p><button class="btn-s" style="border-color:rgba(239,68,68,.3);color:var(--red)" onclick="toast('Please contact support to proceed with deletion.')">Request Account Deletion</button></div>
+</div></div>
+
+<!-- S1-S7: SYSTEM COMPONENTS SHOWCASE -->
+<div class="page" id="pg-sys"><div class="ct">
+  <div class="pg-t">System Components</div><div class="pg-s">7 reusable components used across the portal.</div>
+  <div class="sys-grid">
+    <div class="sys-card"><div class="sys-prev" style="padding:16px;flex-direction:column;align-items:flex-start;gap:4px;background:var(--card)"><div style="padding:10px 16px;background:var(--dark);border-radius:10px;width:100%"><div style="display:flex;align-items:baseline;gap:0;font-size:14px;margin-bottom:8px"><span style="font-weight:300;color:rgba(255,255,255,.4)">re</span><span style="font-weight:700;color:var(--purple)">/</span><span style="font-weight:700;color:#fff">start</span></div><div style="font-size:11px;color:rgba(255,255,255,.5);margin-bottom:4px">Your verification code</div><div style="font-size:28px;font-weight:700;color:#fff;letter-spacing:4px;font-family:var(--mo)">4 8 2 7 1 9</div><div style="font-size:10px;color:rgba(255,255,255,.25);margin-top:8px">Expires in 10 minutes</div></div></div><div class="sys-body"><div class="sys-nm">S1: Email Templates</div><div class="sys-desc">5 branded transactional emails: Invite, OTP, Recs Ready, Task Assigned, Weekly Digest.</div></div></div>
+    <div class="sys-card"><div class="sys-prev" style="padding:20px;flex-direction:column;gap:10px;align-items:stretch"><div class="skel" style="height:14px;width:40%"></div><div class="skel" style="height:10px;width:70%"></div><div class="skel" style="height:10px;width:55%"></div><div style="display:flex;gap:8px;margin-top:8px"><div class="skel" style="height:60px;flex:1;border-radius:10px"></div><div class="skel" style="height:60px;flex:1;border-radius:10px"></div></div></div><div class="sys-body"><div class="sys-nm">S2: Loading Skeletons</div><div class="sys-desc">Animated shimmer placeholders for cards, tables, and content blocks.</div></div></div>
+    <div class="sys-card"><div class="sys-prev" style="flex-direction:column;gap:6px"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--t4)" stroke-width="1.5" stroke-linecap="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><div style="font-size:13px;font-weight:500;color:var(--t3)">No files yet</div><div style="font-size:11px;color:var(--t4)">Files will appear here once uploaded</div></div><div class="sys-body"><div class="sys-nm">S3: Empty States</div><div class="sys-desc">Contextual illustrations for chat, files, tasks, and notifications.</div></div></div>
+    <div class="sys-card"><div class="sys-prev" style="flex-direction:column;gap:8px;background:var(--bg)"><div style="font-size:64px;font-weight:700;color:var(--blt);letter-spacing:-3px">404</div><div style="font-size:13px;color:var(--t4)">Page not found</div></div><div class="sys-body"><div class="sys-nm">S4: 404 Error Page</div><div class="sys-desc">Branded error page with navigation back to dashboard.</div></div></div>
+    <div class="sys-card"><div class="sys-prev" style="background:rgba(0,0,0,.03)"><div class="timeout-modal"><h4>Session Expiring</h4><p>Your session will expire in 2 minutes due to inactivity.</p><div style="display:flex;gap:6px;justify-content:center"><button class="btn-s" style="height:32px;font-size:11px;padding:0 12px">Log Out</button><button class="btn-p" style="height:32px;font-size:11px;padding:0 12px">Stay Logged In</button></div></div></div><div class="sys-body"><div class="sys-nm">S5: Session Timeout</div><div class="sys-desc">Warning modal with countdown before automatic logout.</div></div></div>
+    <div class="sys-card"><div class="sys-prev" style="flex-direction:column;gap:12px;padding:20px"><div class="conn-banner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.56 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>Connection lost · Retrying...</div></div><div class="sys-body"><div class="sys-nm">S6: Connection Lost</div><div class="sys-desc">Persistent banner shown during network interruption with auto-retry.</div></div></div>
+    <div class="sys-card"><div class="sys-prev" style="padding:20px;justify-content:flex-end;align-items:flex-start"><div class="tour-tip"><h5>Your Project Dashboard</h5><p>Track progress, review tasks, and see what your team is working on.</p><div style="display:flex;justify-content:space-between;align-items:center"><div class="tour-step">Step 1 of 5</div><button class="tour-next">Next</button></div></div></div><div class="sys-body"><div class="sys-nm">S7: Guided Tour</div><div class="sys-desc">First-time overlay with step-by-step feature walkthrough tooltips.</div></div></div>
+  </div>
+</div></div>
+
+</div>
+
+<div class="toast" id="tst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span id="tt">Done</span></div>
+
+<script>
+const navMap={notif:'n-notif',profile:'n-profile',help:'n-help',survey:'n-survey',export:'n-export',sys:'n-sys'};
+function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));document.getElementById('pg-'+p).classList.add('on');document.querySelectorAll('.lp-i').forEach(i=>i.classList.remove('on'));if(navMap[p])document.getElementById(navMap[p])?.classList.add('on');document.querySelectorAll('.mob-tab').forEach(t=>t.classList.remove('on'));const tabs=document.querySelectorAll('.mob-tab');const pages=['notif','profile','help','survey','export','sys'];const idx=pages.indexOf(p);if(tabs[idx])tabs[idx].classList.add('on');document.querySelector('.rp').scrollTo(0,0)}
+function nps(el){el.parentElement.querySelectorAll('.nps-btn').forEach(b=>b.classList.remove('on'));el.classList.add('on')}
+function toast(m){const t=document.getElementById('tst');document.getElementById('tt').textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
+</script>
+</body>
+</html>

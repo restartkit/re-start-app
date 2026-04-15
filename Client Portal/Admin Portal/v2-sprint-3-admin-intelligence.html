@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>re/start Admin — Sprint 3: Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--text:#1a1a1a;--t2:#666;--t3:#999;--t4:#bbb;--border:#eee;--blt:#f5f5f5;--bg:#f8f8f6;--card:#fff;--hover:#fafaf8;--accent:#7c5cfc;--abg:#f0ecff;--atxt:#6248d9;--green:#22a861;--gbg:#edf8f1;--orange:#d48c06;--obg:#fff5e0;--red:#d94141;--rbg:#fdf0f0;--blue:#3b7aef;--bbg:#eff3fd;--sw:240px;--f:'Inter',sans-serif;--mo:'JetBrains Mono',monospace}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html{font-size:16px;-webkit-font-smoothing:antialiased}body{font-family:var(--f);background:var(--bg);color:var(--text);min-height:100vh;display:flex;overflow:hidden}::selection{background:var(--abg)}::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#ddd;border-radius:3px}
+
+/* Sidebar */
+.sb{width:var(--sw);height:100vh;position:fixed;left:0;top:0;z-index:100;background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column}
+.sh{padding:20px 16px 12px;display:flex;align-items:center;gap:8px}
+.slogo{display:flex;align-items:baseline;font-size:17px;letter-spacing:-.2px}.slogo .r{font-weight:300;color:var(--t3)}.slogo .x{font-weight:600;color:var(--accent)}.slogo .s{font-weight:600;color:var(--text)}
+.stag{padding:2px 7px;border-radius:4px;background:var(--abg);color:var(--atxt);font-size:10px;font-weight:600;letter-spacing:.03em}
+.sn{flex:1;padding:4px 8px;overflow-y:auto}
+.sl{padding:14px 8px 4px;font-size:11px;font-weight:500;color:var(--t4);letter-spacing:.03em}
+.si{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;cursor:pointer;transition:all .12s;margin-bottom:1px}
+.si:hover{background:var(--hover)}.si.on{background:var(--abg)}
+.si svg{width:16px;height:16px;color:var(--t4);flex-shrink:0}.si.on svg{color:var(--atxt)}
+.si span{font-size:13px;font-weight:400;color:var(--t2)}.si.on span{color:var(--atxt);font-weight:500}
+.ssep{height:1px;background:var(--border);margin:8px 16px}
+.sf{padding:12px 12px;border-top:1px solid var(--border);display:flex;align-items:center;gap:8px;margin-top:auto}
+.sav{width:28px;height:28px;border-radius:8px;background:var(--abg);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--atxt)}
+.sun{font-size:12px;font-weight:500;color:var(--text)}.sur{font-size:10px;color:var(--t4)}
+
+/* Main */
+.mn{margin-left:var(--sw);flex:1;height:100vh;overflow-y:auto;background:var(--bg)}
+.pg{display:none;min-height:100vh}.pg.on{display:block}
+.tb{position:sticky;top:0;z-index:50;height:48px;padding:0 28px;background:rgba(248,248,246,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.tbt{font-size:13px;font-weight:500;color:var(--text)}
+.ct{padding:24px 28px 80px}
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px}
+.ph h1{font-size:22px;font-weight:600;color:var(--text);letter-spacing:-.3px;line-height:1.25}
+.ph .ps{font-size:13px;color:var(--t3);font-weight:400;margin-top:3px}
+.phr{display:flex;gap:6px;padding-top:2px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:0 16px;height:34px;border-radius:8px;font-family:var(--f);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;border:none}
+.btn svg{width:14px;height:14px}
+.bp{background:var(--text);color:#fff}.bp:hover{background:#333}.bs{background:var(--card);color:var(--t2);border:1px solid var(--border)}.bs:hover{border-color:#ddd;color:var(--text)}
+
+/* ═══ ANALYTICS (A9) ═══ */
+.a-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}
+.a-stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px}
+.a-stat-label{font-size:11px;color:var(--t3);font-weight:400;margin-bottom:6px}
+.a-stat-val{font-size:24px;font-weight:600;color:var(--text);letter-spacing:-.5px;line-height:1}
+.a-stat-sub{font-size:11px;margin-top:6px;font-weight:500}
+.a-stat-sub.up{color:var(--green)}.a-stat-sub.dn{color:var(--red)}.a-stat-sub.nt{color:var(--t4)}
+
+.a-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.a-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px}
+.a-card-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.a-card-title .chip{font-size:11px;font-weight:400;color:var(--t3);padding:3px 10px;border:1px solid var(--border);border-radius:6px;cursor:pointer}
+
+/* Bar chart */
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:140px;padding-top:10px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar{border-radius:4px 4px 0 0;width:100%;transition:height .4s ease;min-height:2px}
+.bar-label{font-size:9px;color:var(--t4);font-weight:500}
+
+/* Funnel */
+.funnel{display:flex;flex-direction:column;gap:0}
+.funnel-step{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--blt)}
+.funnel-step:last-child{border:none}
+.funnel-bar-wrap{flex:1;height:6px;background:var(--blt);border-radius:3px;overflow:hidden}
+.funnel-bar{height:100%;border-radius:3px;transition:width .6s ease}
+.funnel-label{font-size:12px;color:var(--t2);font-weight:400;width:120px;flex-shrink:0}
+.funnel-val{font-size:12px;font-weight:500;color:var(--text);width:50px;text-align:right;flex-shrink:0}
+.funnel-pct{font-size:10px;color:var(--t4);width:40px;text-align:right;flex-shrink:0}
+
+/* Donut chart (CSS only) */
+.donut-wrap{display:flex;align-items:center;gap:24px}
+.donut{width:100px;height:100px;border-radius:50%;position:relative;flex-shrink:0}
+.donut-center{position:absolute;inset:20px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;color:var(--text)}
+.donut-legend{display:flex;flex-direction:column;gap:8px}
+.dl-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--t2)}
+.dl-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+
+/* Team workload */
+.wl-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--blt)}.wl-row:last-child{border:none}
+.wl-av{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:#fff;flex-shrink:0}
+.wl-name{font-size:12px;font-weight:500;color:var(--text);width:100px;flex-shrink:0}
+.wl-bar-wrap{flex:1;height:6px;background:var(--blt);border-radius:3px;overflow:hidden}
+.wl-bar{height:100%;border-radius:3px}
+.wl-count{font-size:11px;font-weight:500;color:var(--t2);width:60px;text-align:right;flex-shrink:0}
+
+/* ═══ WEBHOOK LOG (A10) ═══ */
+.log-filters{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.log-chip{height:30px;padding:0 10px;border:1px solid var(--border);border-radius:6px;background:var(--card);font-family:var(--f);font-size:11px;font-weight:400;color:var(--t3);cursor:pointer;transition:all .12s;display:flex;align-items:center;gap:3px}
+.log-chip:hover{border-color:#ddd;color:var(--t2)}.log-chip.on{border-color:var(--accent);color:var(--accent);background:var(--abg)}
+.log-tbl{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.log-tbl thead th{text-align:left;padding:10px 12px;font-size:11px;font-weight:500;color:var(--t4);border-bottom:1px solid var(--border)}
+.log-tbl tbody td{padding:10px 12px;font-size:12px;color:var(--t2);border-bottom:1px solid var(--blt);vertical-align:middle;font-weight:400}
+.log-tbl tbody tr:last-child td{border:none}
+.log-tbl tbody tr:hover{background:var(--hover)}
+.log-status{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:500}
+.log-status.ok{background:var(--gbg);color:var(--green)}.log-status.fail{background:var(--rbg);color:var(--red)}.log-status.retry{background:var(--obg);color:var(--orange)}
+
+/* ═══ EMAIL TEMPLATES (A11) ═══ */
+.email-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.email-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:box-shadow .15s;cursor:pointer}
+.email-card:hover{box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.ec-preview{height:120px;background:var(--blt);display:flex;align-items:center;justify-content:center;position:relative;border-bottom:1px solid var(--border)}
+.ec-preview .ep-icon{width:40px;height:40px;border-radius:10px;background:var(--card);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.ec-preview .ep-icon svg{width:20px;height:20px;color:var(--t3)}
+.ec-body{padding:16px}
+.ec-name{font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px}
+.ec-desc{font-size:11px;color:var(--t3);font-weight:400;margin-bottom:10px;line-height:1.4}
+.ec-actions{display:flex;gap:6px}
+.ec-btn{padding:0 10px;height:28px;border-radius:6px;font-family:var(--f);font-size:11px;font-weight:500;cursor:pointer;transition:all .12s;border:none;display:flex;align-items:center;gap:4px}
+.ec-btn svg{width:12px;height:12px}
+.ec-btn.edit{background:var(--blt);color:var(--t2)}.ec-btn.edit:hover{background:var(--border);color:var(--text)}
+.ec-btn.test{background:var(--abg);color:var(--atxt)}.ec-btn.test:hover{background:rgba(124,92,252,.15)}
+
+/* ═══ AUDIT TRAIL (A12) ═══ */
+.audit-search{display:flex;gap:6px;margin-bottom:12px}
+.audit-sw{position:relative;flex:1;max-width:300px}
+.audit-sw svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--t4);pointer-events:none}
+.audit-sw input{width:100%;height:34px;padding:0 12px 0 32px;border:1px solid var(--border);border-radius:8px;background:var(--card);font-family:var(--f);font-size:12px;color:var(--text);outline:none;transition:all .12s}
+.audit-sw input::placeholder{color:var(--t4)}.audit-sw input:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(124,92,252,.08)}
+.audit-tbl{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.audit-tbl thead th{text-align:left;padding:10px 12px;font-size:11px;font-weight:500;color:var(--t4);border-bottom:1px solid var(--border)}
+.audit-tbl tbody td{padding:10px 12px;font-size:12px;color:var(--t2);border-bottom:1px solid var(--blt);font-weight:400}
+.audit-tbl tbody tr:last-child td{border:none}.audit-tbl tbody tr:hover{background:var(--hover)}
+.audit-action{display:inline-flex;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:500}
+.audit-action.create{background:var(--gbg);color:var(--green)}.audit-action.update{background:var(--bbg);color:var(--blue)}
+.audit-action.delete{background:var(--rbg);color:var(--red)}.audit-action.auth{background:var(--abg);color:var(--atxt)}
+.audit-action.system{background:var(--obg);color:var(--orange)}
+
+/* Toast */
+.toast{position:fixed;top:14px;right:14px;padding:10px 16px;border-radius:8px;background:var(--text);color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.12);display:flex;align-items:center;gap:6px;z-index:1000;transform:translateY(-100px);transition:transform .3s cubic-bezier(.16,1,.3,1);font-size:12px;font-weight:400}
+.toast.show{transform:translateY(0)}.toast svg{width:14px;height:14px;color:#4ade80}
+
+/* Proto nav */
+.pn{position:fixed;bottom:14px;left:50%;transform:translateX(calc(-50% + var(--sw)/2));display:flex;gap:2px;padding:3px;background:var(--text);border-radius:9999px;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,.15)}
+.pn button{font-family:var(--f);font-size:10px;font-weight:500;padding:5px 12px;border:none;border-radius:9999px;background:transparent;color:rgba(255,255,255,.4);cursor:pointer;transition:all .12s;white-space:nowrap}
+.pn button:hover{color:rgba(255,255,255,.7)}.pn button.on{background:#fff;color:var(--text)}
+
+@keyframes fi{from{opacity:0}to{opacity:1}}
+@media(max-width:960px){.sb{display:none}.mn{margin-left:0}.a-stats{grid-template-columns:1fr 1fr}.a-grid{grid-template-columns:1fr}.email-grid{grid-template-columns:1fr}.pn{transform:translateX(-50%)}}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<nav class="sb">
+  <div class="sh"><div class="slogo"><span class="r">re</span><span class="x">/</span><span class="s">start</span></div><span class="stag">Admin</span></div>
+  <div class="sn">
+    <div class="sl">Overview</div>
+    <div class="si" onclick="toast('Dashboard → Sprint 1')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Dashboard</span></div>
+    <div class="sl">Clients</div>
+    <div class="si" onclick="toast('Clients → Sprint 1')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>All Clients</span></div>
+    <div class="sl">Tools</div>
+    <div class="si" onclick="toast('Chat → Sprint 2')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Chat Inbox</span></div>
+    <div class="si" onclick="toast('AI Config → Sprint 2')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg><span>AI Config</span></div>
+    <div class="si" onclick="toast('Team → Sprint 2')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg><span>Team</span></div>
+    <div class="si" onclick="toast('Settings → Sprint 2')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.05 1.4 1.12H21a2 2 0 1 1 0 4h-.09c-.63.07-1.14.52-1.4 1.12z"/></svg><span>Settings</span></div>
+    <div class="sl">Intelligence</div>
+    <div class="si on" id="n-analytics" onclick="go('analytics')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Analytics</span></div>
+    <div class="si" id="n-webhooks" onclick="go('webhooks')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>Webhooks</span></div>
+    <div class="si" id="n-emails" onclick="go('emails')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg><span>Email Templates</span></div>
+    <div class="si" id="n-audit" onclick="go('audit')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Audit Trail</span></div>
+  </div>
+  <div class="ssep"></div>
+  <div class="sf"><div class="sav">JM</div><div><div class="sun">Jordan Mitchell</div><div class="sur">Super Admin</div></div></div>
+</nav>
+
+<div class="mn">
+
+<!-- ═══════ A9: ANALYTICS ═══════ -->
+<div class="pg on" id="pg-analytics">
+  <div class="tb"><span class="tbt">Analytics & Reporting</span></div>
+  <div class="ct">
+    <div class="ph"><div><h1>Analytics</h1><div class="ps">Onboarding metrics, AI performance, and team workload.</div></div><div class="phr"><button class="btn bs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export</button></div></div>
+
+    <div class="a-stats">
+      <div class="a-stat"><div class="a-stat-label">Avg. Onboarding Time</div><div class="a-stat-val">4.2 days</div><div class="a-stat-sub up">↓ 12% vs last month</div></div>
+      <div class="a-stat"><div class="a-stat-label">BDQ Completion Rate</div><div class="a-stat-val">87%</div><div class="a-stat-sub up">↑ 5% vs last month</div></div>
+      <div class="a-stat"><div class="a-stat-label">AI Acceptance Rate</div><div class="a-stat-val">92%</div><div class="a-stat-sub nt">No change</div></div>
+      <div class="a-stat"><div class="a-stat-label">Revenue (MTD)</div><div class="a-stat-val">$19,800</div><div class="a-stat-sub up">↑ $6,600 vs last month</div></div>
+    </div>
+
+    <div class="a-grid">
+      <!-- Bar chart: Clients by month -->
+      <div class="a-card">
+        <div class="a-card-title">Clients by Month <span class="chip">Last 6 months</span></div>
+        <div class="bar-chart">
+          <div class="bar-col"><div class="bar" style="height:35%;background:var(--blt)"></div><div class="bar-label">Nov</div></div>
+          <div class="bar-col"><div class="bar" style="height:50%;background:var(--blt)"></div><div class="bar-label">Dec</div></div>
+          <div class="bar-col"><div class="bar" style="height:40%;background:var(--blt)"></div><div class="bar-label">Jan</div></div>
+          <div class="bar-col"><div class="bar" style="height:65%;background:var(--blt)"></div><div class="bar-label">Feb</div></div>
+          <div class="bar-col"><div class="bar" style="height:55%;background:var(--blt)"></div><div class="bar-label">Mar</div></div>
+          <div class="bar-col"><div class="bar" style="height:85%;background:var(--accent)"></div><div class="bar-label">Apr</div></div>
+        </div>
+      </div>
+
+      <!-- Revenue by package donut -->
+      <div class="a-card">
+        <div class="a-card-title">Revenue by Package</div>
+        <div class="donut-wrap">
+          <div class="donut" style="background:conic-gradient(var(--accent) 0% 45%, var(--blue) 45% 75%, var(--orange) 75% 100%)"><div class="donut-center">$19.8k</div></div>
+          <div class="donut-legend">
+            <div class="dl-item"><div class="dl-dot" style="background:var(--accent)"></div>Growth · $8,910 (45%)</div>
+            <div class="dl-item"><div class="dl-dot" style="background:var(--blue)"></div>Scale · $5,940 (30%)</div>
+            <div class="dl-item"><div class="dl-dot" style="background:var(--orange)"></div>Core · $4,950 (25%)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BDQ Drop-off funnel -->
+      <div class="a-card">
+        <div class="a-card-title">BDQ Drop-off Funnel</div>
+        <div class="funnel">
+          <div class="funnel-step"><div class="funnel-label">Company</div><div class="funnel-bar-wrap"><div class="funnel-bar" style="width:100%;background:var(--accent)"></div></div><div class="funnel-val">100%</div><div class="funnel-pct">12/12</div></div>
+          <div class="funnel-step"><div class="funnel-label">Branding</div><div class="funnel-bar-wrap"><div class="funnel-bar" style="width:92%;background:var(--accent)"></div></div><div class="funnel-val">92%</div><div class="funnel-pct">11/12</div></div>
+          <div class="funnel-step"><div class="funnel-label">Marketing</div><div class="funnel-bar-wrap"><div class="funnel-bar" style="width:83%;background:var(--blue)"></div></div><div class="funnel-val">83%</div><div class="funnel-pct">10/12</div></div>
+          <div class="funnel-step"><div class="funnel-label">Sales</div><div class="funnel-bar-wrap"><div class="funnel-bar" style="width:83%;background:var(--blue)"></div></div><div class="funnel-val">83%</div><div class="funnel-pct">10/12</div></div>
+          <div class="funnel-step"><div class="funnel-label">Submitted</div><div class="funnel-bar-wrap"><div class="funnel-bar" style="width:75%;background:var(--green)"></div></div><div class="funnel-val">75%</div><div class="funnel-pct">9/12</div></div>
+        </div>
+      </div>
+
+      <!-- Team workload -->
+      <div class="a-card">
+        <div class="a-card-title">Team Workload</div>
+        <div>
+          <div class="wl-row"><div class="wl-av" style="background:linear-gradient(135deg,#0ea5e9,#38bdf8)">SR</div><div class="wl-name">Sara R.</div><div class="wl-bar-wrap"><div class="wl-bar" style="width:80%;background:var(--accent)"></div></div><div class="wl-count">4 clients</div></div>
+          <div class="wl-row"><div class="wl-av" style="background:linear-gradient(135deg,var(--accent),#a78bfa)">MK</div><div class="wl-name">Maria K.</div><div class="wl-bar-wrap"><div class="wl-bar" style="width:60%;background:var(--blue)"></div></div><div class="wl-count">3 clients</div></div>
+          <div class="wl-row"><div class="wl-av" style="background:linear-gradient(135deg,var(--orange),#fb923c)">JD</div><div class="wl-name">James D.</div><div class="wl-bar-wrap"><div class="wl-bar" style="width:100%;background:var(--orange)"></div></div><div class="wl-count">5 clients</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ A10: WEBHOOK LOG ═══════ -->
+<div class="pg" id="pg-webhooks">
+  <div class="tb"><span class="tbt">Webhook Event Log</span></div>
+  <div class="ct">
+    <div class="ph"><div><h1>Webhook Events</h1><div class="ps">Automation run history and integration status.</div></div></div>
+    <div class="log-filters">
+      <div class="log-chip on" onclick="this.classList.toggle('on')">All</div>
+      <div class="log-chip" onclick="this.classList.toggle('on')">ClickUp</div>
+      <div class="log-chip" onclick="this.classList.toggle('on')">HubSpot</div>
+      <div class="log-chip" onclick="this.classList.toggle('on')">Google Drive</div>
+      <div class="log-chip" onclick="this.classList.toggle('on')">Resend</div>
+      <div class="log-chip" onclick="this.classList.toggle('on')">Claude AI</div>
+    </div>
+    <table class="log-tbl"><thead><tr><th>Integration</th><th>Event</th><th>Client</th><th>Status</th><th>Response</th><th>Timestamp</th></tr></thead><tbody>
+      <tr><td style="font-weight:500;color:var(--text)">ClickUp</td><td>Project created</td><td>Luna Wellness</td><td><span class="log-status ok">Success</span></td><td style="font-family:var(--mo);font-size:10px;color:var(--t4)">200 OK</td><td style="font-family:var(--mo);font-size:10px;color:var(--t4)">Apr 9, 3:14:22 PM</td></tr>
+      <tr><td style="font-weight:500;color:var(--text)">HubSpot</td><td>Contact created</td><td>Luna Wellness</td><td><span class="log-status ok">Success</span></td><td style="font-family:var(--mo);font-size:10px;color:var(--t4)">201 Created</td><td style="font-family:var(--mo);font-size:10px;color:var(--t4)">Apr 9, 3:14:18 PM</td></tr>
+      <tr><td style="font-weight:500;color:var(--text)">Claude AI</td><td>Recommendations generated</td><td>Novus Studio</td><td><span class="log-status ok">Success</span></td><td style="font-family:var(--mo);font-size:10px;color:var(--t4)">200 OK</td><td style="font-family:var(--mo);font-size:10px;color:var(--t4)">Apr 9, 2:48:01 PM</td></tr>
+      <tr><td style="font-weight:500;color:var(--text)">Google Drive</td><td>Folder created</td><td>Kairos Digital</td><td><span class="log-status fail">Failed</span></td><td style="font-family:var(--mo);font-size:10px;color:var(--red)">403 Forbidden</td><td style="font-family:var(--mo);font-size:10px;color:var(--t4)">Apr 8, 11:43:15 AM</td></tr>
+      <tr><td style="font-weight:500;color:var(--text)">Google Drive</td><td>Folder created (retry)</td><td>Kairos Digital</td><td><span class="log-status retry">Retrying</span></td><td style="font-family:var(--mo);font-size:10px;color:var(--t4)">—</td><td style="font-family:var(--mo);font-size:10px;color:var(--t4)">Apr 8, 11:44:02 AM</td></tr>
+      <tr><td style="font-weight:500;color:var(--text)">Resend</td><td>Invitation email</td><td>Vera Health</td><td><span class="log-status ok">Success</span></td><td style="font-family:var(--mo);font-size:10px;color:var(--t4)">200 OK</td><td style="font-family:var(--mo);font-size:10px;color:var(--t4)">Apr 8, 10:30:44 AM</td></tr>
+      <tr><td style="font-weight:500;color:var(--text)">ClickUp</td><td>Task sync</td><td>Prism Agency</td><td><span class="log-status ok">Success</span></td><td style="font-family:var(--mo);font-size:10px;color:var(--t4)">200 OK</td><td style="font-family:var(--mo);font-size:10px;color:var(--t4)">Apr 8, 9:12:33 AM</td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<!-- ═══════ A11: EMAIL TEMPLATES ═══════ -->
+<div class="pg" id="pg-emails">
+  <div class="tb"><span class="tbt">Email Templates</span></div>
+  <div class="ct">
+    <div class="ph"><div><h1>Email Templates</h1><div class="ps">Manage the 5 transactional email templates sent to clients.</div></div></div>
+    <div class="email-grid">
+      <div class="email-card"><div class="ec-preview"><div class="ep-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg></div></div><div class="ec-body"><div class="ec-name">Invitation Email</div><div class="ec-desc">Sent when a new client is created. Contains the magic link to begin onboarding.</div><div class="ec-actions"><button class="ec-btn edit" onclick="toast('Opening editor...')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Edit</button><button class="ec-btn test" onclick="toast('Test email sent!')">Test Send</button></div></div></div>
+      <div class="email-card"><div class="ec-preview"><div class="ep-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="16" r="1"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div></div><div class="ec-body"><div class="ec-name">OTP Verification</div><div class="ec-desc">6-digit code for passwordless login. 10-minute TTL.</div><div class="ec-actions"><button class="ec-btn edit" onclick="toast('Opening editor...')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Edit</button><button class="ec-btn test" onclick="toast('Test email sent!')">Test Send</button></div></div></div>
+      <div class="email-card"><div class="ec-preview"><div class="ep-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div></div><div class="ec-body"><div class="ec-name">Recommendations Ready</div><div class="ec-desc">Sent when AI processing completes and recommendations are available.</div><div class="ec-actions"><button class="ec-btn edit" onclick="toast('Opening editor...')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Edit</button><button class="ec-btn test" onclick="toast('Test email sent!')">Test Send</button></div></div></div>
+      <div class="email-card"><div class="ec-preview"><div class="ep-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div></div><div class="ec-body"><div class="ec-name">Task Assignment</div><div class="ec-desc">Sent when a new task is assigned to the client for review or action.</div><div class="ec-actions"><button class="ec-btn edit" onclick="toast('Opening editor...')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Edit</button><button class="ec-btn test" onclick="toast('Test email sent!')">Test Send</button></div></div></div>
+      <div class="email-card"><div class="ec-preview"><div class="ep-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div></div><div class="ec-body"><div class="ec-name">Project Complete</div><div class="ec-desc">Sent when all project phases are done. Includes satisfaction survey link.</div><div class="ec-actions"><button class="ec-btn edit" onclick="toast('Opening editor...')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Edit</button><button class="ec-btn test" onclick="toast('Test email sent!')">Test Send</button></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ A12: AUDIT TRAIL ═══════ -->
+<div class="pg" id="pg-audit">
+  <div class="tb"><span class="tbt">Audit Trail</span></div>
+  <div class="ct">
+    <div class="ph"><div><h1>Audit Trail</h1><div class="ps">System-wide activity log with full traceability.</div></div><div class="phr"><button class="btn bs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export CSV</button></div></div>
+    <div class="audit-search">
+      <div class="audit-sw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input placeholder="Search by user, action, or entity..."></div>
+      <div class="log-chip on" onclick="this.classList.toggle('on')">All</div>
+      <div class="log-chip" onclick="this.classList.toggle('on')">Auth</div>
+      <div class="log-chip" onclick="this.classList.toggle('on')">Create</div>
+      <div class="log-chip" onclick="this.classList.toggle('on')">Update</div>
+      <div class="log-chip" onclick="this.classList.toggle('on')">Delete</div>
+    </div>
+    <table class="audit-tbl"><thead><tr><th>User</th><th>Action</th><th>Entity</th><th>Details</th><th>IP</th><th>Timestamp</th></tr></thead><tbody>
+      <tr><td style="font-weight:500;color:var(--text)">Jordan M.</td><td><span class="audit-action create">Create</span></td><td>Client</td><td>Created Vera Health (info@verahealth.co)</td><td style="font-family:var(--mo);font-size:10px;color:var(--t4)">192.168.1.42</td><td style="font-family:var(--mo);font-size:10px;color:var(--t4)">Apr 9, 4:12 PM</td></tr>
+      <tr><td style="font-weight:500;color:var(--text)">System</td><td><span class="audit-action system">System</span></td><td>AI Job</td><td>Recommendations generated for Novus Studio</td><td style="font-family:var(--mo);font-size:10px;color:var(--t4)">—</td><td style="font-family:var(--mo);font-size:10px;color:var(--t4)">Apr 9, 2:48 PM</td></tr>
+      <tr><td style="font-weight:500;color:var(--text)">Alex K.</td><td><span class="audit-action auth">Auth</span></td><td>Session</td><td>Login via OTP (alex@kairosdigital.io)</td><td style="font-family:var(--mo);font-size:10px;color:var(--t4)">86.45.12.198</td><td style="font-family:var(--mo);font-size:10px;color:var(--t4)">Apr 9, 10:22 AM</td></tr>
+      <tr><td style="font-weight:500;color:var(--text)">Alex K.</td><td><span class="audit-action update">Update</span></td><td>BDQ</td><td>Completed Sales section (9/9 questions)</td><td style="font-family:var(--mo);font-size:10px;color:var(--t4)">86.45.12.198</td><td style="font-family:var(--mo);font-size:10px;color:var(--t4)">Apr 9, 10:41 AM</td></tr>
+      <tr><td style="font-weight:500;color:var(--text)">Sara R.</td><td><span class="audit-action update">Update</span></td><td>Task</td><td>Uploaded logo concepts for Kairos Digital</td><td style="font-family:var(--mo);font-size:10px;color:var(--t4)">10.0.2.15</td><td style="font-family:var(--mo);font-size:10px;color:var(--t4)">Apr 8, 3:22 PM</td></tr>
+      <tr><td style="font-weight:500;color:var(--text)">Jordan M.</td><td><span class="audit-action create">Create</span></td><td>Client</td><td>Created Luna Wellness (sara@lunawellness.co)</td><td style="font-family:var(--mo);font-size:10px;color:var(--t4)">192.168.1.42</td><td style="font-family:var(--mo);font-size:10px;color:var(--t4)">Apr 7, 9:30 AM</td></tr>
+      <tr><td style="font-weight:500;color:var(--text)">Jordan M.</td><td><span class="audit-action delete">Delete</span></td><td>Session</td><td>Expired session purged (user: test@demo.com)</td><td style="font-family:var(--mo);font-size:10px;color:var(--t4)">—</td><td style="font-family:var(--mo);font-size:10px;color:var(--t4)">Apr 6, 2:00 AM</td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+</div>
+
+<div class="toast" id="tst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span id="tt">Done</span></div>
+
+<nav class="pn"><button class="on" onclick="go('analytics')">Analytics</button><button onclick="go('webhooks')">Webhooks</button><button onclick="go('emails')">Emails</button><button onclick="go('audit')">Audit Trail</button></nav>
+
+<script>
+function go(p){document.querySelectorAll('.pg').forEach(x=>x.classList.remove('on'));document.getElementById('pg-'+p).classList.add('on');document.querySelectorAll('.si').forEach(s=>s.classList.remove('on'));document.getElementById('n-'+p)?.classList.add('on');document.querySelectorAll('.pn button').forEach(b=>b.classList.remove('on'));document.querySelectorAll('.pn button').forEach(b=>{if(b.textContent.toLowerCase().includes(p.substring(0,4)))b.classList.add('on')});document.querySelector('.mn').scrollTop=0}
+function toast(m){const t=document.getElementById('tst');document.getElementById('tt').textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
+</script>
+</body>
+</html>

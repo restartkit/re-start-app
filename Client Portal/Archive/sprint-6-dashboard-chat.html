@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>re/start Client Portal — Sprint 6: Dashboard & Chat</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --purple:#B038FA;--purple-hover:#9A2DE0;--purple-light:#F3EFFE;--purple-glow:rgba(176,56,250,0.15);
+  --dark:#141414;--dark-90:rgba(20,20,20,0.92);--bg:#F8F6EF;--surface:#FFFFFF;
+  --text:#141414;--text-secondary:#6B6B6B;--text-tertiary:#9A9A9A;
+  --border:#E8E8E8;--border-light:#F0F0F0;
+  --success:#22C55E;--success-light:#DCFCE7;--error:#EF4444;--error-light:#FEF2F2;
+  --warning:#F59E0B;--warning-light:#FEF3C7;
+  --blue:#3B82F6;--blue-light:#EFF6FF;--sky:#0EA5E9;--sky-light:#F0F9FF;
+  --orange:#EA580C;--orange-light:#FFF7ED;
+  --radius-sm:10px;--radius-md:14px;--radius-lg:20px;--radius-xl:28px;--radius-full:9999px;
+  --shadow-card:0 1px 3px rgba(0,0,0,0.04),0 4px 12px rgba(0,0,0,0.03);
+  --shadow-md:0 4px 16px rgba(0,0,0,0.06);--shadow-lg:0 12px 40px rgba(0,0,0,0.08);
+  --shadow-xl:0 24px 60px rgba(0,0,0,0.1);--shadow-purple:0 4px 24px rgba(176,56,250,0.2);
+  --ease-out:cubic-bezier(0.16,1,0.3,1);--ease-spring:cubic-bezier(0.34,1.56,0.64,1);
+  --ease-smooth:cubic-bezier(0.4,0,0.2,1);
+  --font:'Montserrat',-apple-system,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.page{display:none;min-height:100vh;flex-direction:column}.page.active{display:flex}
+
+/* ═══════ TOP BAR ═══════ */
+.top-bar{position:sticky;top:0;z-index:100;background:rgba(248,246,239,0.82);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(0,0,0,0.04);padding:0 40px;height:64px;display:flex;align-items:center;justify-content:space-between}
+.top-bar-logo{display:flex;align-items:center;font-size:20px;letter-spacing:-0.3px}
+.top-bar-logo .re{color:var(--text);font-weight:300}.top-bar-logo .slash{color:var(--purple);font-weight:700}.top-bar-logo .start{color:var(--text);font-weight:700}
+.top-bar-nav{display:flex;gap:4px}
+.nav-tab{padding:7px 18px;border-radius:var(--radius-full);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all 0.25s var(--ease-smooth);background:transparent;color:var(--text-tertiary);font-family:var(--font);position:relative}
+.nav-tab:hover{color:var(--text-secondary);background:rgba(0,0,0,0.02)}
+.nav-tab.active{background:var(--purple-light);color:var(--purple)}
+.nav-tab .tab-badge{position:absolute;top:2px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--error);border:2px solid var(--bg)}
+.top-bar-right{display:flex;align-items:center;gap:14px}
+.notif-btn{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:all 0.2s}
+.notif-btn:hover{border-color:var(--purple);background:var(--purple-light)}
+.notif-btn svg{width:18px;height:18px;color:var(--text-secondary)}
+.notif-btn .notif-dot{position:absolute;top:1px;right:1px;width:8px;height:8px;border-radius:50%;background:var(--error);border:2px solid var(--surface)}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--purple),#D97BFF);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:white}
+
+/* ═══════ DASHBOARD LAYOUT ═══════ */
+.dash-container{flex:1;max-width:1080px;margin:0 auto;width:100%;padding:32px 40px 120px}
+
+/* ═══════ PROGRESS HERO ═══════ */
+.progress-hero{background:var(--dark);border-radius:var(--radius-xl);padding:36px 40px;margin-bottom:28px;position:relative;overflow:hidden;animation:fadeUpIn 0.5s var(--ease-out) both}
+.progress-hero::before{content:'';position:absolute;top:-40%;right:-10%;width:50%;height:180%;background:radial-gradient(ellipse,rgba(176,56,250,0.1),transparent 70%);pointer-events:none}
+.progress-hero::after{content:'/';position:absolute;bottom:-20%;right:2%;font-family:var(--font);font-size:20rem;font-weight:800;color:rgba(176,56,250,0.03);line-height:1;pointer-events:none}
+.hero-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px;position:relative;z-index:1}
+.hero-left h2{font-size:24px;font-weight:700;color:white;letter-spacing:-0.3px;margin-bottom:4px}
+.hero-left p{font-size:13px;color:rgba(255,255,255,0.45);font-weight:500}
+.hero-right{text-align:right}
+.hero-pct{font-size:48px;font-weight:800;color:var(--purple);letter-spacing:-2px;line-height:1}
+.hero-pct-label{font-size:11px;font-weight:600;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:0.06em;margin-top:4px}
+.hero-bar{height:8px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;position:relative;z-index:1}
+.hero-bar-fill{height:100%;background:linear-gradient(90deg,var(--purple),#D97BFF);border-radius:4px;transition:width 1s var(--ease-out)}
+.hero-meta{display:flex;gap:32px;margin-top:20px;position:relative;z-index:1}
+.hero-stat{display:flex;flex-direction:column;gap:2px}
+.hero-stat .hs-val{font-size:15px;font-weight:700;color:white}
+.hero-stat .hs-label{font-size:11px;font-weight:500;color:rgba(255,255,255,0.4)}
+
+/* ═══════ PHASE STEPPER ═══════ */
+.phase-stepper{display:flex;align-items:center;gap:0;margin-bottom:32px;padding:24px 28px;background:var(--surface);border-radius:var(--radius-lg);border:1px solid var(--border-light);box-shadow:var(--shadow-card);overflow-x:auto;animation:fadeUpIn 0.5s var(--ease-out) 0.05s both}
+.ps-step{display:flex;align-items:center;gap:10px;flex-shrink:0;padding:0 4px}
+.ps-dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.3s}
+.ps-dot svg{width:14px;height:14px;display:none}
+.ps-step.done .ps-dot{border-color:var(--success);background:var(--success)}.ps-step.done .ps-dot svg{display:block;color:white}
+.ps-step.active .ps-dot{border-color:var(--purple);background:var(--purple);box-shadow:0 0 0 4px var(--purple-glow)}.ps-step.active .ps-dot svg{display:block;color:white}
+.ps-info{display:flex;flex-direction:column}
+.ps-name{font-size:12px;font-weight:700;color:var(--text-tertiary)}
+.ps-step.done .ps-name{color:var(--success)}.ps-step.active .ps-name{color:var(--purple)}
+.ps-sub{font-size:10px;color:var(--text-tertiary);font-weight:500}
+.ps-connector{width:28px;height:2px;background:var(--border);flex-shrink:0}
+.ps-connector.done{background:var(--success)}
+
+/* ═══════ SECTION HEADERS ═══════ */
+.section-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-title{font-size:16px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
+.section-title .st-count{font-size:12px;font-weight:600;padding:2px 10px;border-radius:var(--radius-full);background:var(--purple-light);color:var(--purple)}
+.section-link{font-size:12px;font-weight:600;color:var(--purple);cursor:pointer;border:none;background:none;font-family:var(--font)}
+.section-link:hover{text-decoration:underline}
+
+/* ═══════ TASK CARDS ═══════ */
+.task-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:36px}
+.task-card{background:var(--surface);border:1.5px solid var(--border-light);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-card);transition:all 0.25s var(--ease-smooth);position:relative}
+.task-card:hover{border-color:rgba(176,56,250,0.15);box-shadow:var(--shadow-md)}
+.task-card .tc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.task-card .tc-priority{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:6px}
+.tc-priority.high{background:var(--error)}.tc-priority.med{background:var(--warning)}.tc-priority.low{background:var(--success)}
+.task-card .tc-badge{padding:3px 10px;border-radius:var(--radius-full);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.03em}
+.tc-badge.review{background:var(--warning-light);color:#B45309}
+.tc-badge.action{background:var(--purple-light);color:var(--purple)}
+.tc-badge.feedback{background:var(--blue-light);color:var(--blue)}
+.task-card .tc-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px;line-height:1.35}
+.task-card .tc-desc{font-size:12px;color:var(--text-secondary);line-height:1.5;margin-bottom:14px}
+.task-card .tc-footer{display:flex;align-items:center;justify-content:space-between}
+.tc-due{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--text-tertiary)}
+.tc-due svg{width:13px;height:13px}
+.tc-due.overdue{color:var(--error)}
+.tc-btn{padding:6px 16px;border-radius:var(--radius-sm);border:none;font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s}
+.tc-btn.primary{background:var(--purple);color:white}.tc-btn.primary:hover{background:var(--purple-hover)}
+.tc-btn.secondary{background:var(--surface);color:var(--text-secondary);border:1.5px solid var(--border)}.tc-btn.secondary:hover{border-color:var(--purple);color:var(--purple)}
+
+/* ═══════ DELEGATED TASKS ═══════ */
+.delegated-section{background:var(--surface);border:1px solid var(--border-light);border-radius:var(--radius-lg);box-shadow:var(--shadow-card);margin-bottom:36px;overflow:hidden}
+.delegated-header{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;cursor:pointer;user-select:none}
+.delegated-header:hover{background:rgba(0,0,0,0.01)}
+.delegated-header .dh-left{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--text)}
+.delegated-header .dh-left svg{width:18px;height:18px;color:var(--text-tertiary)}
+.delegated-header .dh-count{font-size:11px;font-weight:600;padding:2px 10px;border-radius:var(--radius-full);background:var(--border-light);color:var(--text-tertiary)}
+.dh-chevron{width:18px;height:18px;color:var(--text-tertiary);transition:transform 0.3s var(--ease-out)}
+.delegated-section.open .dh-chevron{transform:rotate(180deg)}
+.delegated-body{max-height:0;overflow:hidden;transition:max-height 0.4s var(--ease-out)}
+.delegated-section.open .delegated-body{max-height:600px}
+.del-task{display:flex;align-items:center;gap:14px;padding:14px 24px;border-top:1px solid var(--border-light)}
+.del-task .dt-status{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.del-task .dt-status svg{width:14px;height:14px}
+.dt-status.in-progress{background:var(--purple-light);color:var(--purple)}
+.dt-status.done{background:var(--success-light);color:var(--success)}
+.dt-status.pending{background:var(--border-light);color:var(--text-tertiary)}
+.del-task .dt-info{flex:1}
+.del-task .dt-name{font-size:13px;font-weight:600;color:var(--text)}
+.del-task .dt-meta{font-size:11px;color:var(--text-tertiary);font-weight:500;margin-top:1px}
+.del-task .dt-assigned{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--text-secondary)}
+.dt-avatar{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--sky),#38BDF8);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:white}
+
+/* ═══════ QUICK LINKS ═══════ */
+.quick-links{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:36px}
+.ql-card{background:var(--surface);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all 0.2s var(--ease-smooth);box-shadow:var(--shadow-card)}
+.ql-card:hover{border-color:rgba(176,56,250,0.2);transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.ql-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ql-icon svg{width:18px;height:18px}
+.ql-label{font-size:12px;font-weight:600;color:var(--text)}
+
+/* ═══════ CHAT PAGE ═══════ */
+.chat-layout{flex:1;display:flex;overflow:hidden;height:calc(100vh - 64px)}
+.chat-sidebar{width:300px;border-right:1px solid var(--border-light);background:var(--surface);display:flex;flex-direction:column;flex-shrink:0}
+.chat-sidebar-header{padding:20px;border-bottom:1px solid var(--border-light)}
+.chat-sidebar-header h3{font-size:16px;font-weight:700;color:var(--text);margin-bottom:12px}
+.chat-search{width:100%;height:40px;padding:0 14px 0 38px;border:1.5px solid var(--border);border-radius:var(--radius-md);font-family:var(--font);font-size:13px;color:var(--text);outline:none;background:var(--bg);transition:all 0.2s}
+.chat-search:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-glow)}
+.chat-search-wrap{position:relative}
+.chat-search-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--text-tertiary)}
+.chat-list{flex:1;overflow-y:auto}
+.chat-item{display:flex;align-items:center;gap:12px;padding:14px 20px;cursor:pointer;transition:background 0.15s;border-left:3px solid transparent}
+.chat-item:hover{background:rgba(0,0,0,0.02)}
+.chat-item.active{background:var(--purple-light);border-left-color:var(--purple)}
+.chat-item .ci-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:white;flex-shrink:0}
+.chat-item .ci-info{flex:1;min-width:0}
+.chat-item .ci-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px}
+.chat-item .ci-preview{font-size:11.5px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-item .ci-meta{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.chat-item .ci-time{font-size:10px;font-weight:500;color:var(--text-tertiary)}
+.ci-unread{width:18px;height:18px;border-radius:50%;background:var(--purple);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:white}
+
+/* Chat Main */
+.chat-main{flex:1;display:flex;flex-direction:column;background:var(--bg)}
+.chat-main-header{padding:16px 24px;border-bottom:1px solid var(--border-light);background:rgba(255,255,255,0.6);backdrop-filter:blur(10px);display:flex;align-items:center;gap:14px}
+.cm-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:white;flex-shrink:0}
+.cm-info .cm-name{font-size:14px;font-weight:700;color:var(--text)}
+.cm-info .cm-status{font-size:11px;color:var(--success);font-weight:500;display:flex;align-items:center;gap:4px}
+.cm-info .cm-status .online-dot{width:6px;height:6px;border-radius:50%;background:var(--success)}
+
+.chat-messages{flex:1;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:16px}
+.msg-group{display:flex;flex-direction:column;gap:6px}
+.msg-group.them{align-items:flex-start}.msg-group.me{align-items:flex-end}
+.msg-sender{font-size:11px;font-weight:600;color:var(--text-tertiary);margin-bottom:2px;padding:0 4px}
+.msg-bubble{max-width:420px;padding:12px 16px;border-radius:var(--radius-lg);font-size:13.5px;line-height:1.55;font-weight:500;position:relative;animation:msgIn 0.3s var(--ease-out) both}
+.msg-group.them .msg-bubble{background:var(--surface);color:var(--text);border-bottom-left-radius:6px;box-shadow:var(--shadow-card)}
+.msg-group.me .msg-bubble{background:var(--purple);color:white;border-bottom-right-radius:6px}
+.msg-time{font-size:10px;color:var(--text-tertiary);padding:0 4px;font-weight:500}
+.msg-group.me .msg-time{text-align:right}
+
+.msg-file{display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(0,0,0,0.04);border-radius:var(--radius-md);margin-top:6px;cursor:pointer;transition:background 0.15s}
+.msg-file:hover{background:rgba(0,0,0,0.07)}
+.msg-file svg{width:20px;height:20px;color:var(--purple);flex-shrink:0}
+.msg-file .mf-info{flex:1}
+.msg-file .mf-name{font-size:12px;font-weight:600;color:var(--text)}
+.msg-file .mf-size{font-size:10px;color:var(--text-tertiary)}
+
+.msg-date-divider{text-align:center;padding:8px 0;font-size:11px;font-weight:600;color:var(--text-tertiary)}
+
+.typing-indicator{display:flex;align-items:center;gap:8px;padding:0 4px;font-size:12px;color:var(--text-tertiary);font-weight:500}
+.typing-dots{display:flex;gap:3px}.typing-dots span{width:6px;height:6px;border-radius:50%;background:var(--text-tertiary);animation:typingBounce 1.4s infinite}
+.typing-dots span:nth-child(2){animation-delay:0.2s}.typing-dots span:nth-child(3){animation-delay:0.4s}
+
+/* Chat Input */
+.chat-input-bar{padding:16px 24px;border-top:1px solid var(--border-light);background:var(--surface);display:flex;align-items:flex-end;gap:10px}
+.chat-input-wrap{flex:1;position:relative}
+.chat-input{width:100%;min-height:44px;max-height:120px;padding:11px 44px 11px 16px;border:1.5px solid var(--border);border-radius:var(--radius-md);font-family:var(--font);font-size:13.5px;color:var(--text);outline:none;resize:none;background:var(--bg);transition:border-color 0.2s;line-height:1.5}
+.chat-input::placeholder{color:var(--text-tertiary)}
+.chat-input:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-glow)}
+.attach-btn{position:absolute;right:8px;bottom:7px;width:32px;height:32px;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-tertiary);border-radius:8px;transition:all 0.15s}
+.attach-btn:hover{background:rgba(0,0,0,0.04);color:var(--purple)}
+.attach-btn svg{width:18px;height:18px}
+.send-btn{width:44px;height:44px;border-radius:var(--radius-md);border:none;background:var(--purple);color:white;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;flex-shrink:0}
+.send-btn:hover{background:var(--purple-hover);transform:scale(1.05)}
+.send-btn:active{transform:scale(0.95)}
+.send-btn svg{width:18px;height:18px}
+
+/* ═══════ FLOATING CHAT BUTTON ═══════ */
+.chat-fab{position:fixed;bottom:24px;right:24px;width:56px;height:56px;border-radius:50%;background:var(--purple);color:white;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-purple),0 4px 12px rgba(0,0,0,0.15);transition:all 0.3s var(--ease-spring);z-index:500}
+.chat-fab:hover{transform:scale(1.1);box-shadow:0 8px 30px rgba(176,56,250,0.4)}
+.chat-fab svg{width:24px;height:24px}
+.chat-fab .fab-badge{position:absolute;top:-2px;right:-2px;width:20px;height:20px;border-radius:50%;background:var(--error);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white;border:2.5px solid var(--bg)}
+
+/* ═══════ SLIDE-OUT CHAT PANEL ═══════ */
+.chat-panel-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.3);z-index:600}
+.chat-panel-overlay.visible{display:block}
+.chat-panel{position:fixed;top:0;right:-420px;width:420px;height:100vh;background:var(--surface);z-index:700;display:flex;flex-direction:column;box-shadow:-8px 0 40px rgba(0,0,0,0.12);transition:right 0.4s var(--ease-out)}
+.chat-panel.open{right:0}
+.chat-panel-header{padding:16px 20px;border-bottom:1px solid var(--border-light);display:flex;align-items:center;gap:12px}
+.chat-panel-header .cp-close{width:32px;height:32px;border-radius:8px;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-tertiary);transition:all 0.15s}
+.chat-panel-header .cp-close:hover{background:var(--border-light);color:var(--text)}
+.chat-panel-header .cp-close svg{width:18px;height:18px}
+.chat-panel-header .cp-title{font-size:15px;font-weight:700;color:var(--text);flex:1}
+.chat-panel .chat-messages{flex:1;padding:16px}
+.chat-panel .chat-input-bar{padding:12px 16px}
+
+/* ═══════ TOAST ═══════ */
+.toast{position:fixed;top:80px;right:24px;padding:12px 18px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-lg);border:1px solid var(--border);display:flex;align-items:center;gap:8px;z-index:1000;transform:translateX(120%);transition:transform 0.4s var(--ease-spring);font-size:13px;font-weight:500;color:var(--text)}
+.toast.show{transform:translateX(0)}.toast svg{width:18px;height:18px;color:var(--success);flex-shrink:0}
+
+/* ═══════ PROTO NAV ═══════ */
+.proto-nav{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:3px;padding:4px;background:var(--dark-90);border-radius:var(--radius-full);z-index:999;backdrop-filter:blur(20px);box-shadow:var(--shadow-xl)}
+.proto-nav button{font-family:var(--font);font-size:11px;font-weight:600;padding:6px 16px;border:none;border-radius:var(--radius-full);background:transparent;color:rgba(255,255,255,0.5);cursor:pointer;transition:all 0.25s;white-space:nowrap}
+.proto-nav button:hover{color:rgba(255,255,255,0.8)}
+.proto-nav button.active{background:var(--purple);color:#FFF}
+
+/* ═══════ ANIMATIONS ═══════ */
+@keyframes fadeUpIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px) scale(0.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes typingBounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}
+.task-card:nth-child(1){animation:fadeUpIn 0.4s var(--ease-out) 0.1s both}
+.task-card:nth-child(2){animation:fadeUpIn 0.4s var(--ease-out) 0.15s both}
+.task-card:nth-child(3){animation:fadeUpIn 0.4s var(--ease-out) 0.2s both}
+.task-card:nth-child(4){animation:fadeUpIn 0.4s var(--ease-out) 0.25s both}
+
+@media(max-width:900px){
+  .top-bar{padding:0 16px}.dash-container{padding:24px 16px 120px}
+  .task-grid{grid-template-columns:1fr}.quick-links{grid-template-columns:1fr 1fr}
+  .hero-meta{gap:20px;flex-wrap:wrap}.chat-sidebar{display:none}.chat-panel{width:100%}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     PAGE 1: DASHBOARD
+     ═══════════════════════════════════════════ -->
+<div class="page active" id="page-dashboard">
+  <div class="top-bar">
+    <div class="top-bar-logo"><span class="re">re</span><span class="slash">/</span><span class="start">start</span></div>
+    <div class="top-bar-nav">
+      <button class="nav-tab active">Dashboard</button>
+      <button class="nav-tab" onclick="navigateTo('chat')">Messages<div class="tab-badge"></div></button>
+    </div>
+    <div class="top-bar-right">
+      <button class="notif-btn" onclick="showToast('Notifications panel coming soon')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><div class="notif-dot"></div></button>
+      <div class="avatar">AK</div>
+    </div>
+  </div>
+
+  <div class="dash-container">
+    <!-- Progress Hero -->
+    <div class="progress-hero">
+      <div class="hero-top">
+        <div class="hero-left">
+          <h2>Kairos Digital</h2>
+          <p>Growth Package · Project started Apr 2, 2026</p>
+        </div>
+        <div class="hero-right">
+          <div class="hero-pct">38%</div>
+          <div class="hero-pct-label">Complete</div>
+        </div>
+      </div>
+      <div class="hero-bar"><div class="hero-bar-fill" style="width:38%"></div></div>
+      <div class="hero-meta">
+        <div class="hero-stat"><span class="hs-val">Brand Design</span><span class="hs-label">Current Phase</span></div>
+        <div class="hero-stat"><span class="hs-val">May 14, 2026</span><span class="hs-label">Est. Completion</span></div>
+        <div class="hero-stat"><span class="hs-val">12 of 32</span><span class="hs-label">Tasks Complete</span></div>
+        <div class="hero-stat"><span class="hs-val">4</span><span class="hs-label">Awaiting Your Review</span></div>
+      </div>
+    </div>
+
+    <!-- Phase Stepper -->
+    <div class="phase-stepper">
+      <div class="ps-step done">
+        <div class="ps-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="ps-info"><div class="ps-name">Setup</div><div class="ps-sub">Completed</div></div>
+      </div>
+      <div class="ps-connector done"></div>
+      <div class="ps-step active">
+        <div class="ps-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/></svg></div>
+        <div class="ps-info"><div class="ps-name">Brand Design</div><div class="ps-sub">In progress</div></div>
+      </div>
+      <div class="ps-connector"></div>
+      <div class="ps-step">
+        <div class="ps-dot"></div>
+        <div class="ps-info"><div class="ps-name">Website Build</div><div class="ps-sub">Upcoming</div></div>
+      </div>
+      <div class="ps-connector"></div>
+      <div class="ps-step">
+        <div class="ps-dot"></div>
+        <div class="ps-info"><div class="ps-name">CRM & Automation</div><div class="ps-sub">Upcoming</div></div>
+      </div>
+      <div class="ps-connector"></div>
+      <div class="ps-step">
+        <div class="ps-dot"></div>
+        <div class="ps-info"><div class="ps-name">Testing</div><div class="ps-sub">Upcoming</div></div>
+      </div>
+      <div class="ps-connector"></div>
+      <div class="ps-step">
+        <div class="ps-dot"></div>
+        <div class="ps-info"><div class="ps-name">Launch</div><div class="ps-sub">Upcoming</div></div>
+      </div>
+    </div>
+
+    <!-- Your Tasks -->
+    <div class="section-row" style="animation:fadeUpIn 0.4s var(--ease-out) 0.08s both">
+      <div class="section-title">Your Tasks <span class="st-count">4</span></div>
+      <button class="section-link">View all tasks</button>
+    </div>
+
+    <div class="task-grid">
+      <div class="task-card">
+        <div class="tc-top"><div class="tc-priority high"></div><span class="tc-badge review">Review</span></div>
+        <div class="tc-title">Review logo concepts</div>
+        <div class="tc-desc">3 logo concepts have been uploaded for your review. Select your preferred direction or provide feedback.</div>
+        <div class="tc-footer">
+          <div class="tc-due overdue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Overdue</div>
+          <button class="tc-btn primary" onclick="showToast('Opening logo review...')">Review Now</button>
+        </div>
+      </div>
+
+      <div class="task-card">
+        <div class="tc-top"><div class="tc-priority med"></div><span class="tc-badge action">Action</span></div>
+        <div class="tc-title">Approve color palette</div>
+        <div class="tc-desc">Based on your Brand Style selection, we've refined the palette. Please approve or request changes.</div>
+        <div class="tc-footer">
+          <div class="tc-due"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Due Apr 12</div>
+          <button class="tc-btn primary" onclick="approveTask(this)">Approve</button>
+        </div>
+      </div>
+
+      <div class="task-card">
+        <div class="tc-top"><div class="tc-priority med"></div><span class="tc-badge feedback">Feedback</span></div>
+        <div class="tc-title">Homepage wireframe feedback</div>
+        <div class="tc-desc">The initial homepage wireframe is ready for your input. Add comments directly on the design.</div>
+        <div class="tc-footer">
+          <div class="tc-due"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Due Apr 15</div>
+          <button class="tc-btn secondary" onclick="showToast('Opening wireframe...')">View Design</button>
+        </div>
+      </div>
+
+      <div class="task-card">
+        <div class="tc-top"><div class="tc-priority low"></div><span class="tc-badge action">Action</span></div>
+        <div class="tc-title">Upload team headshots</div>
+        <div class="tc-desc">We need professional headshots for the About page. Upload them here or share a Drive link.</div>
+        <div class="tc-footer">
+          <div class="tc-due"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Due Apr 18</div>
+          <button class="tc-btn secondary" onclick="showToast('Opening upload...')">Upload</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delegated Tasks -->
+    <div class="delegated-section open" id="delegated" style="animation:fadeUpIn 0.4s var(--ease-out) 0.3s both">
+      <div class="delegated-header" onclick="toggleDelegated()">
+        <div class="dh-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
+          Team is working on
+          <span class="dh-count">6 tasks</span>
+        </div>
+        <svg class="dh-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="delegated-body">
+        <div class="del-task">
+          <div class="dt-status done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <div class="dt-info"><div class="dt-name">Google Workspace setup</div><div class="dt-meta">Completed Apr 5</div></div>
+          <div class="dt-assigned"><div class="dt-avatar">SR</div>Sara</div>
+        </div>
+        <div class="del-task">
+          <div class="dt-status done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <div class="dt-info"><div class="dt-name">DNS configuration</div><div class="dt-meta">Completed Apr 6</div></div>
+          <div class="dt-assigned"><div class="dt-avatar">SR</div>Sara</div>
+        </div>
+        <div class="del-task">
+          <div class="dt-status in-progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/></svg></div>
+          <div class="dt-info"><div class="dt-name">Brand identity design</div><div class="dt-meta">Started Apr 7 · Est. Apr 14</div></div>
+          <div class="dt-assigned"><div class="dt-avatar" style="background:linear-gradient(135deg,var(--purple),#D97BFF)">MK</div>Maria</div>
+        </div>
+        <div class="del-task">
+          <div class="dt-status in-progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/></svg></div>
+          <div class="dt-info"><div class="dt-name">HubSpot CRM configuration</div><div class="dt-meta">Started Apr 8 · Est. Apr 16</div></div>
+          <div class="dt-assigned"><div class="dt-avatar" style="background:linear-gradient(135deg,var(--warning),#FBBF24)">JD</div>James</div>
+        </div>
+        <div class="del-task">
+          <div class="dt-status pending"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <div class="dt-info"><div class="dt-name">Social media profile optimization</div><div class="dt-meta">Starts Apr 12</div></div>
+          <div class="dt-assigned"><div class="dt-avatar">SR</div>Sara</div>
+        </div>
+        <div class="del-task">
+          <div class="dt-status pending"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <div class="dt-info"><div class="dt-name">SEO foundation setup</div><div class="dt-meta">Starts Apr 14</div></div>
+          <div class="dt-assigned"><div class="dt-avatar" style="background:linear-gradient(135deg,var(--warning),#FBBF24)">JD</div>James</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="section-row" style="animation:fadeUpIn 0.4s var(--ease-out) 0.35s both">
+      <div class="section-title">Quick Links</div>
+    </div>
+    <div class="quick-links" style="animation:fadeUpIn 0.4s var(--ease-out) 0.4s both">
+      <div class="ql-card" onclick="showToast('Opening BDQ summary...')"><div class="ql-icon" style="background:var(--purple-light)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--purple)"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><span class="ql-label">BDQ Summary</span></div>
+      <div class="ql-card" onclick="showToast('Opening recommendations...')"><div class="ql-icon" style="background:var(--warning-light)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--warning)"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div><span class="ql-label">AI Selections</span></div>
+      <div class="ql-card" onclick="showToast('Opening files...')"><div class="ql-icon" style="background:var(--sky-light)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--sky)"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div><span class="ql-label">Uploaded Files</span></div>
+      <div class="ql-card" onclick="navigateTo('chat')"><div class="ql-icon" style="background:var(--success-light)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--success)"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><span class="ql-label">Chat with Team</span></div>
+    </div>
+  </div>
+
+  <!-- Floating Chat FAB -->
+  <button class="chat-fab" onclick="openChatPanel()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <div class="fab-badge">2</div>
+  </button>
+
+  <!-- Slide-out Chat Panel -->
+  <div class="chat-panel-overlay" id="chat-panel-overlay" onclick="closeChatPanel()"></div>
+  <div class="chat-panel" id="chat-panel">
+    <div class="chat-panel-header">
+      <button class="cp-close" onclick="closeChatPanel()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      <span class="cp-title">re/start Team</span>
+      <div style="margin-left:auto;font-size:11px;color:var(--success);font-weight:500;display:flex;align-items:center;gap:4px"><div class="online-dot" style="width:6px;height:6px;border-radius:50%;background:var(--success)"></div>Online</div>
+    </div>
+    <div class="chat-messages" style="background:var(--bg)">
+      <div class="msg-group them">
+        <div class="msg-sender">Sara · re/start</div>
+        <div class="msg-bubble">Hi Alex! The logo concepts are ready for your review. Let me know which direction you prefer. 🎨</div>
+        <div class="msg-time">10:24 AM</div>
+      </div>
+      <div class="msg-group me">
+        <div class="msg-bubble">Thanks Sara! I'll take a look today.</div>
+        <div class="msg-time">10:41 AM</div>
+      </div>
+      <div class="typing-indicator"><div class="typing-dots"><span></span><span></span><span></span></div>Sara is typing...</div>
+    </div>
+    <div class="chat-input-bar">
+      <div class="chat-input-wrap">
+        <textarea class="chat-input" placeholder="Type a message..." rows="1" onkeydown="handleChatPanel(event)"></textarea>
+        <button class="attach-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
+      </div>
+      <button class="send-btn" onclick="sendPanelMessage()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     PAGE 2: FULL CHAT
+     ═══════════════════════════════════════════ -->
+<div class="page" id="page-chat">
+  <div class="top-bar">
+    <div class="top-bar-logo"><span class="re">re</span><span class="slash">/</span><span class="start">start</span></div>
+    <div class="top-bar-nav">
+      <button class="nav-tab" onclick="navigateTo('dashboard')">Dashboard</button>
+      <button class="nav-tab active">Messages</button>
+    </div>
+    <div class="top-bar-right">
+      <button class="notif-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
+      <div class="avatar">AK</div>
+    </div>
+  </div>
+
+  <div class="chat-layout">
+    <!-- Sidebar -->
+    <div class="chat-sidebar">
+      <div class="chat-sidebar-header">
+        <h3>Messages</h3>
+        <div class="chat-search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" class="chat-search" placeholder="Search messages...">
+        </div>
+      </div>
+      <div class="chat-list">
+        <div class="chat-item active">
+          <div class="ci-avatar" style="background:linear-gradient(135deg,var(--sky),#38BDF8)">SR</div>
+          <div class="ci-info"><div class="ci-name">Sara · Brand Lead</div><div class="ci-preview">The logo concepts are ready for your review...</div></div>
+          <div class="ci-meta"><span class="ci-time">10:24 AM</span><div class="ci-unread">2</div></div>
+        </div>
+        <div class="chat-item" onclick="showToast('Switching conversation...')">
+          <div class="ci-avatar" style="background:linear-gradient(135deg,var(--purple),#D97BFF)">MK</div>
+          <div class="ci-info"><div class="ci-name">Maria · Designer</div><div class="ci-preview">I've updated the homepage layout based on...</div></div>
+          <div class="ci-meta"><span class="ci-time">Yesterday</span></div>
+        </div>
+        <div class="chat-item" onclick="showToast('Switching conversation...')">
+          <div class="ci-avatar" style="background:linear-gradient(135deg,var(--warning),#FBBF24)">JD</div>
+          <div class="ci-info"><div class="ci-name">James · CRM Specialist</div><div class="ci-preview">HubSpot pipeline is configured! Let me walk...</div></div>
+          <div class="ci-meta"><span class="ci-time">Apr 6</span></div>
+        </div>
+        <div class="chat-item" onclick="showToast('Switching conversation...')">
+          <div class="ci-avatar" style="background:linear-gradient(135deg,var(--dark),#444)">TP</div>
+          <div class="ci-info"><div class="ci-name">Team · General</div><div class="ci-preview">Welcome to your re/start project!</div></div>
+          <div class="ci-meta"><span class="ci-time">Apr 2</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Chat -->
+    <div class="chat-main">
+      <div class="chat-main-header">
+        <div class="cm-avatar" style="background:linear-gradient(135deg,var(--sky),#38BDF8)">SR</div>
+        <div class="cm-info">
+          <div class="cm-name">Sara · Brand Lead</div>
+          <div class="cm-status"><div class="online-dot"></div>Online</div>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chat-messages">
+        <div class="msg-date-divider">Today</div>
+
+        <div class="msg-group them">
+          <div class="msg-sender">Sara · 9:15 AM</div>
+          <div class="msg-bubble">Good morning Alex! Quick update on your project — we've completed the DNS configuration and your Google Workspace is all set up. ✅</div>
+        </div>
+
+        <div class="msg-group them">
+          <div class="msg-sender">Sara · 10:24 AM</div>
+          <div class="msg-bubble">The logo concepts are ready! I've uploaded 3 directions based on your "Digital Clarity" brand style selection. Take a look and let me know which resonates most.</div>
+          <div class="msg-bubble">
+            <div class="msg-file" onclick="showToast('Opening file...')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <div class="mf-info"><div class="mf-name">Kairos_Logo_Concepts_v1.pdf</div><div class="mf-size">2.4 MB · PDF</div></div>
+            </div>
+          </div>
+          <div class="msg-time">10:24 AM</div>
+        </div>
+
+        <div class="msg-group me">
+          <div class="msg-bubble">Thanks Sara! I'll take a look today and get back to you with feedback.</div>
+          <div class="msg-time">10:41 AM · Read ✓</div>
+        </div>
+
+        <div class="msg-group me">
+          <div class="msg-bubble">Actually quick question — can we also explore a version of concept B but with a slightly bolder weight on the wordmark?</div>
+          <div class="msg-time">10:43 AM · Read ✓</div>
+        </div>
+
+        <div class="typing-indicator">
+          <div class="typing-dots"><span></span><span></span><span></span></div>
+          Sara is typing...
+        </div>
+      </div>
+
+      <div class="chat-input-bar">
+        <div class="chat-input-wrap">
+          <textarea class="chat-input" id="main-chat-input" placeholder="Type a message..." rows="1" onkeydown="handleMainChat(event)"></textarea>
+          <button class="attach-btn" onclick="showToast('File picker opening...')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
+        </div>
+        <button class="send-btn" onclick="sendMainMessage()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════ TOAST ═══════ -->
+<div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span id="toast-text">Saved</span></div>
+
+<!-- ═══════ PROTO NAV ═══════ -->
+<nav class="proto-nav">
+  <button class="active" onclick="navigateTo('dashboard')">19 · Dashboard</button>
+  <button onclick="navigateTo('chat')">20 · Chat</button>
+</nav>
+
+
+<script>
+// ═══════ NAVIGATION ═══════
+function navigateTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(`page-${page}`).classList.add('active');
+  document.querySelectorAll('.proto-nav button').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.proto-nav button').forEach(b => {
+    if (b.textContent.toLowerCase().includes(page)) b.classList.add('active');
+  });
+  window.scrollTo(0,0);
+  if(page==='chat'){
+    const msgs=document.getElementById('chat-messages');
+    setTimeout(()=>{msgs.scrollTop=msgs.scrollHeight},100);
+  }
+}
+
+// ═══════ DELEGATED TOGGLE ═══════
+function toggleDelegated(){
+  document.getElementById('delegated').classList.toggle('open');
+}
+
+// ═══════ APPROVE TASK ═══════
+function approveTask(btn){
+  const card=btn.closest('.task-card');
+  btn.textContent='Approved ✓';
+  btn.style.background='var(--success)';
+  btn.style.pointerEvents='none';
+  card.style.opacity='0.6';
+  showToast('Color palette approved!');
+}
+
+// ═══════ CHAT PANEL ═══════
+function openChatPanel(){
+  document.getElementById('chat-panel-overlay').classList.add('visible');
+  document.getElementById('chat-panel').classList.add('open');
+}
+function closeChatPanel(){
+  document.getElementById('chat-panel-overlay').classList.remove('visible');
+  document.getElementById('chat-panel').classList.remove('open');
+}
+
+// ═══════ SEND MESSAGE ═══════
+function sendMainMessage(){
+  const input=document.getElementById('main-chat-input');
+  const text=input.value.trim();
+  if(!text)return;
+  const msgs=document.getElementById('chat-messages');
+  const typing=msgs.querySelector('.typing-indicator');
+  const group=document.createElement('div');
+  group.className='msg-group me';
+  group.innerHTML=`<div class="msg-bubble">${text}</div><div class="msg-time">Just now</div>`;
+  msgs.insertBefore(group,typing);
+  input.value='';
+  msgs.scrollTop=msgs.scrollHeight;
+}
+function handleMainChat(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMainMessage()}}
+function sendPanelMessage(){
+  const panel=document.getElementById('chat-panel');
+  const input=panel.querySelector('.chat-input');
+  const text=input.value.trim();
+  if(!text)return;
+  const msgs=panel.querySelector('.chat-messages');
+  const typing=msgs.querySelector('.typing-indicator');
+  const group=document.createElement('div');
+  group.className='msg-group me';
+  group.innerHTML=`<div class="msg-bubble">${text}</div><div class="msg-time">Just now</div>`;
+  msgs.insertBefore(group,typing);
+  input.value='';
+  msgs.scrollTop=msgs.scrollHeight;
+}
+function handleChatPanel(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendPanelMessage()}}
+
+// ═══════ TOAST ═══════
+function showToast(msg){const t=document.getElementById('toast');document.getElementById('toast-text').textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
+
+// Auto scroll chat
+setTimeout(()=>{const m=document.getElementById('chat-messages');if(m)m.scrollTop=m.scrollHeight},200);
+</script>
+</body>
+</html>

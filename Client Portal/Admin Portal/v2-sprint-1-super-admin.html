@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>re/start — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --text-primary: #1a1a1a;
+  --text-secondary: #666;
+  --text-tertiary: #999;
+  --text-muted: #bbb;
+  --border: #eee;
+  --border-light: #f5f5f5;
+  --bg-page: #f8f8f6;
+  --bg-card: #fff;
+  --bg-hover: #fafaf8;
+  --accent: #7c5cfc;
+  --accent-bg: #f0ecff;
+  --accent-text: #6248d9;
+  --green: #22a861;
+  --green-bg: #edf8f1;
+  --orange: #d48c06;
+  --orange-bg: #fef6e0;
+  --red: #d94141;
+  --red-bg: #fdf0f0;
+  --blue: #3b7aef;
+  --blue-bg: #eef3fd;
+  --sidebar-bg: #fff;
+  --sidebar-w: 240px;
+  --font: 'Inter', -apple-system, sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{font-family:var(--font);background:var(--bg-page);color:var(--text-primary);min-height:100vh;display:flex;overflow:hidden}
+::selection{background:var(--accent-bg)}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#ddd;border-radius:3px}::-webkit-scrollbar-thumb:hover{background:#ccc}
+
+/* ═══════════════════════ SIDEBAR ═══════════════════════ */
+.sidebar{
+  width:var(--sidebar-w);height:100vh;position:fixed;left:0;top:0;z-index:100;
+  background:var(--sidebar-bg);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+}
+.s-head{padding:20px 16px 12px;display:flex;align-items:center;gap:8px}
+.s-logo{display:flex;align-items:baseline;font-size:17px;letter-spacing:-.2px}
+.s-logo .re{font-weight:300;color:var(--text-tertiary)}.s-logo .sl{font-weight:600;color:var(--accent)}.s-logo .st{font-weight:600;color:var(--text-primary)}
+.s-tag{padding:2px 7px;border-radius:4px;background:var(--accent-bg);color:var(--accent-text);font-size:10px;font-weight:600;letter-spacing:.03em}
+
+.s-nav{flex:1;padding:4px 8px;overflow-y:auto}
+.s-label{padding:16px 8px 4px;font-size:11px;font-weight:500;color:var(--text-muted);letter-spacing:.03em}
+.s-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;cursor:pointer;transition:all .12s;margin-bottom:1px}
+.s-item:hover{background:var(--bg-hover)}
+.s-item.active{background:var(--accent-bg)}
+.s-item svg{width:16px;height:16px;color:var(--text-muted);flex-shrink:0}
+.s-item.active svg{color:var(--accent-text)}
+.s-item span{font-size:13px;font-weight:400;color:var(--text-secondary)}
+.s-item.active span{color:var(--accent-text);font-weight:500}
+.s-count{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;background:var(--border-light);color:var(--text-tertiary)}
+.s-item.active .s-count{background:rgba(124,92,252,.12);color:var(--accent-text)}
+
+.s-sep{height:1px;background:var(--border);margin:8px 16px}
+
+.s-footer{padding:12px 12px;border-top:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.s-av{width:28px;height:28px;border-radius:8px;background:var(--accent-bg);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--accent-text)}
+.s-uname{font-size:12px;font-weight:500;color:var(--text-primary)}
+.s-urole{font-size:10px;color:var(--text-muted);font-weight:400}
+
+/* ═══════════════════════ MAIN ═══════════════════════ */
+.main{margin-left:var(--sidebar-w);flex:1;height:100vh;overflow-y:auto;background:var(--bg-page)}
+.page{display:none;min-height:100vh}.page.active{display:block}
+
+/* Topbar */
+.topbar{
+  position:sticky;top:0;z-index:50;height:48px;padding:0 28px;
+  background:rgba(248,248,246,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;
+}
+.tb-left{display:flex;align-items:center;gap:12px}
+.tb-title{font-size:13px;font-weight:500;color:var(--text-primary)}
+.tb-crumbs{display:flex;align-items:center;gap:4px;font-size:13px}
+.tb-crumbs .cr{color:var(--text-muted);font-weight:400;cursor:pointer;transition:color .12s}.tb-crumbs .cr:hover{color:var(--accent)}
+.tb-crumbs .sep{color:var(--border);font-size:12px}.tb-crumbs .cur{color:var(--text-primary);font-weight:500}
+.tb-right{display:flex;align-items:center;gap:4px}
+.tb-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:var(--bg-card);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-muted);transition:all .12s;position:relative}
+.tb-btn:hover{border-color:#ddd;color:var(--text-secondary)}.tb-btn svg{width:15px;height:15px}
+.tb-btn .dot{position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:50%;background:var(--red)}
+
+.content{padding:24px 28px 80px}
+
+/* ═══════════════════════ PAGE HEADER ═══════════════════════ */
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px}
+.ph h1{font-size:22px;font-weight:600;color:var(--text-primary);letter-spacing:-.3px;line-height:1.25}
+.ph .ph-sub{font-size:13px;color:var(--text-tertiary);font-weight:400;margin-top:3px}
+.ph-right{display:flex;gap:6px;padding-top:2px}
+
+/* ═══════════════════════ BUTTONS ═══════════════════════ */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:0 16px;height:34px;border-radius:8px;font-family:var(--font);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;border:none}
+.btn svg{width:14px;height:14px}
+.btn-primary{background:var(--text-primary);color:#fff}
+.btn-primary:hover{background:#333;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.btn-secondary{background:var(--bg-card);color:var(--text-secondary);border:1px solid var(--border)}
+.btn-secondary:hover{border-color:#ddd;color:var(--text-primary)}
+
+/* ═══════════════════════ STAT CARDS ═══════════════════════ */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:32px}
+.stat{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:20px;transition:box-shadow .2s}
+.stat:hover{box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.stat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.stat-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.stat-icon svg{width:16px;height:16px}
+.stat-icon.purple{background:var(--accent-bg);color:var(--accent)}
+.stat-icon.orange{background:var(--orange-bg);color:var(--orange)}
+.stat-icon.blue{background:var(--blue-bg);color:var(--blue)}
+.stat-icon.green{background:var(--green-bg);color:var(--green)}
+/* Mini sparkline */
+.spark{display:flex;align-items:flex-end;gap:2px;height:20px}
+.spark i{display:block;width:3px;border-radius:1px}
+.stat-val{font-size:28px;font-weight:600;color:var(--text-primary);letter-spacing:-1px;line-height:1;margin-bottom:4px}
+.stat-label{font-size:12px;font-weight:400;color:var(--text-tertiary);margin-bottom:10px}
+.stat-change{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:500}
+.stat-change.up{color:var(--green)}.stat-change.neutral{color:var(--text-muted)}
+.stat-change svg{width:10px;height:10px}
+
+/* ═══════════════════════ SECTION ═══════════════════════ */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-title{font-size:14px;font-weight:500;color:var(--text-primary)}
+.sec-link{font-size:12px;font-weight:400;color:var(--text-muted);cursor:pointer;border:none;background:none;font-family:var(--font);transition:color .12s}
+.sec-link:hover{color:var(--accent)}
+
+/* ═══════════════════════ FEED ═══════════════════════ */
+.feed{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.fi{display:flex;align-items:flex-start;gap:10px;padding:13px 16px;border-bottom:1px solid var(--border-light)}
+.fi:last-child{border:none}.fi:hover{background:var(--bg-hover)}
+.fi-dot{width:6px;height:6px;border-radius:50%;margin-top:6px;flex-shrink:0}
+.fi-dot.purple{background:var(--accent)}.fi-dot.blue{background:var(--blue)}.fi-dot.orange{background:var(--orange)}.fi-dot.green{background:var(--green)}.fi-dot.red{background:var(--red)}
+.fi-text{font-size:13px;color:var(--text-secondary);line-height:1.45;flex:1;font-weight:400}
+.fi-text strong{color:var(--text-primary);font-weight:500}
+.fi-time{font-size:11px;color:var(--text-muted);font-weight:400;white-space:nowrap}
+
+/* ═══════════════════════ TABLE ═══════════════════════ */
+.tbar{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.search-w{position:relative;flex:1;max-width:260px}
+.search-w svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--text-muted);pointer-events:none}
+.search-w input{width:100%;height:34px;padding:0 12px 0 32px;border:1px solid var(--border);border-radius:8px;background:var(--bg-card);font-family:var(--font);font-size:13px;font-weight:400;color:var(--text-primary);outline:none;transition:all .12s}
+.search-w input::placeholder{color:var(--text-muted)}.search-w input:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(124,92,252,.08)}
+.chip{height:34px;padding:0 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg-card);font-family:var(--font);font-size:12px;font-weight:400;color:var(--text-tertiary);cursor:pointer;transition:all .12s;display:flex;align-items:center;gap:4px}
+.chip svg{width:13px;height:13px}.chip:hover{border-color:#ddd;color:var(--text-secondary)}.chip.on{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+
+.tbl{width:100%;border-collapse:collapse;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.tbl thead th{text-align:left;padding:10px 14px;font-size:11px;font-weight:500;color:var(--text-muted);border-bottom:1px solid var(--border)}
+.tbl tbody td{padding:12px 14px;font-size:13px;color:var(--text-secondary);border-bottom:1px solid var(--border-light);vertical-align:middle;font-weight:400}
+.tbl tbody tr{transition:background .06s;cursor:pointer}.tbl tbody tr:hover{background:var(--bg-hover)}.tbl tbody tr:last-child td{border:none}
+.cl-cell{display:flex;align-items:center;gap:10px}
+.cl-av{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#fff;flex-shrink:0}
+.cl-name{font-weight:500;color:var(--text-primary);font-size:13px}.cl-email{font-size:11px;color:var(--text-muted);font-family:var(--mono)}
+.status{display:inline-flex;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:500}
+.status.inv{background:var(--accent-bg);color:var(--accent-text)}.status.onb{background:var(--orange-bg);color:var(--orange)}.status.rev{background:var(--blue-bg);color:var(--blue)}.status.act{background:var(--green-bg);color:var(--green)}.status.done{background:var(--border-light);color:var(--text-muted)}
+.pkg{padding:2px 6px;border-radius:4px;font-size:10px;font-weight:500}
+.pkg.co{background:var(--blue-bg);color:var(--blue)}.pkg.gr{background:var(--accent-bg);color:var(--accent-text)}.pkg.sc{background:var(--orange-bg);color:var(--orange)}
+.row-acts{display:flex;gap:1px}
+.row-btn{width:28px;height:28px;border-radius:6px;border:none;background:transparent;cursor:pointer;color:var(--text-muted);display:flex;align-items:center;justify-content:center;transition:all .1s}
+.row-btn:hover{background:var(--border-light);color:var(--text-secondary)}.row-btn svg{width:14px;height:14px}
+
+/* ═══════════════════════ FORM ═══════════════════════ */
+.form-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:28px;max-width:560px}
+.form-card h3{font-size:15px;font-weight:500;color:var(--text-primary);margin-bottom:3px}
+.form-card .f-sub{font-size:12px;color:var(--text-tertiary);margin-bottom:22px;font-weight:400}
+.f-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}.f-row.full{grid-template-columns:1fr}
+.fg label{display:block;font-size:11px;font-weight:500;color:var(--text-tertiary);margin-bottom:4px}
+.fg input,.fg select{width:100%;height:38px;padding:0 12px;border:1px solid var(--border);border-radius:8px;font-family:var(--font);font-size:13px;font-weight:400;color:var(--text-primary);outline:none;transition:all .12s;background:var(--bg-card);appearance:none}
+.fg input::placeholder{color:var(--text-muted)}.fg input:focus,.fg select:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(124,92,252,.08)}
+.fg select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23bbb' stroke-width='2.5' stroke-linecap='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;cursor:pointer}
+.f-sep{height:1px;background:var(--border-light);margin:6px 0 18px}.f-actions{display:flex;gap:6px;justify-content:flex-end}
+
+/* ═══════════════════════ DETAIL ═══════════════════════ */
+.det-hdr{display:flex;align-items:center;gap:14px;margin-bottom:24px;padding:20px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px}
+.det-av{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#a78bfa);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;color:#fff;flex-shrink:0}
+.det-info h2{font-size:17px;font-weight:500;color:var(--text-primary);letter-spacing:-.2px}
+.det-meta{display:flex;gap:6px;margin-top:5px;align-items:center;flex-wrap:wrap}
+.det-actions{margin-left:auto;display:flex;gap:6px}
+
+.tab-bar{display:flex;gap:0;margin-bottom:18px;border-bottom:1px solid var(--border)}
+.tab-btn{padding:8px 14px;border:none;background:none;font-family:var(--font);font-size:12px;font-weight:400;color:var(--text-muted);cursor:pointer;transition:all .12s;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab-btn:hover{color:var(--text-secondary)}.tab-btn.active{color:var(--text-primary);font-weight:500;border-bottom-color:var(--text-primary)}
+.tab-pane{display:none}.tab-pane.active{display:block;animation:fadeIn .15s ease}
+.det-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.d-f{padding:12px 14px;background:var(--bg-page);border-radius:8px}.d-f.full{grid-column:1/-1}
+.d-fl{font-size:10px;font-weight:500;color:var(--text-muted);margin-bottom:3px}
+.d-fv{font-size:13px;font-weight:400;color:var(--text-primary);line-height:1.4}.d-fv.mono{font-family:var(--mono);color:var(--text-secondary);font-size:12px}
+
+/* Toast */
+.toast{position:fixed;top:14px;right:14px;padding:10px 16px;border-radius:8px;background:var(--text-primary);color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.12);display:flex;align-items:center;gap:6px;z-index:1000;transform:translateY(-100px);transition:transform .3s cubic-bezier(.16,1,.3,1);font-size:12px;font-weight:400}
+.toast.show{transform:translateY(0)}.toast svg{width:14px;height:14px;color:#4ade80}
+
+/* Proto nav */
+.pnav{position:fixed;bottom:14px;left:50%;transform:translateX(calc(-50% + var(--sidebar-w)/2));display:flex;gap:2px;padding:3px;background:var(--text-primary);border-radius:9999px;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,.15)}
+.pnav button{font-family:var(--font);font-size:10px;font-weight:500;padding:5px 12px;border:none;border-radius:9999px;background:transparent;color:rgba(255,255,255,.4);cursor:pointer;transition:all .12s;white-space:nowrap}
+.pnav button:hover{color:rgba(255,255,255,.7)}.pnav button.on{background:#fff;color:var(--text-primary)}
+
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.stat:nth-child(1){animation:slideUp .3s ease .02s both}.stat:nth-child(2){animation:slideUp .3s ease .05s both}.stat:nth-child(3){animation:slideUp .3s ease .08s both}.stat:nth-child(4){animation:slideUp .3s ease .11s both}
+
+@media(max-width:960px){.sidebar{display:none}.main{margin-left:0}.stats{grid-template-columns:1fr 1fr}.pnav{transform:translateX(-50%)}}
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="s-head"><div class="s-logo"><span class="re">re</span><span class="sl">/</span><span class="st">start</span></div><span class="s-tag">Admin</span></div>
+  <div class="s-nav">
+    <div class="s-label">Overview</div>
+    <div class="s-item active" id="n-d" onclick="go('d')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Dashboard</span></div>
+    <div class="s-label">Clients</div>
+    <div class="s-item" id="n-c" onclick="go('c')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>All Clients</span><span class="s-count">12</span></div>
+    <div class="s-item" id="n-a" onclick="go('a')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg><span>Add Client</span></div>
+    <div class="s-label">Tools</div>
+    <div class="s-item" onclick="toast('Chat Inbox — Sprint 2')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Chat Inbox</span><span class="s-count">3</span></div>
+    <div class="s-item" onclick="toast('AI Config — Sprint 2')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg><span>AI Config</span></div>
+    <div class="s-item" onclick="toast('Team — Sprint 2')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg><span>Team</span></div>
+    <div class="s-item" onclick="toast('Analytics — Sprint 3')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Analytics</span></div>
+    <div class="s-item" onclick="toast('Settings — Sprint 2')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.05 1.4 1.12H21a2 2 0 1 1 0 4h-.09c-.63.07-1.14.52-1.4 1.12z"/></svg><span>Settings</span></div>
+  </div>
+  <div class="s-sep"></div>
+  <div class="s-footer"><div class="s-av">JM</div><div><div class="s-uname">Jordan Mitchell</div><div class="s-urole">Super Admin</div></div></div>
+</nav>
+
+<div class="main">
+<!-- DASHBOARD -->
+<div class="page active" id="pg-d">
+  <div class="topbar"><div class="tb-left"><span class="tb-title">Dashboard</span></div><div class="tb-right"><button class="tb-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button><button class="tb-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><div class="dot"></div></button></div></div>
+  <div class="content">
+    <div class="ph"><div><h1>Good evening, Jordan</h1><div class="ph-sub">Here's what's happening across your clients.</div></div><div class="ph-right"><button class="btn btn-primary" onclick="go('a')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Client</button></div></div>
+
+    <div class="stats">
+      <div class="stat"><div class="stat-top"><div class="stat-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="spark"><i style="height:5px;background:#eee"></i><i style="height:9px;background:#eee"></i><i style="height:7px;background:#eee"></i><i style="height:13px;background:#eee"></i><i style="height:11px;background:#eee"></i><i style="height:17px;background:#eee"></i><i style="height:20px;background:var(--accent)"></i></div></div><div class="stat-val">12</div><div class="stat-label">Total Clients</div><div class="stat-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="18 15 12 9 6 15"/></svg>+3 this month</div></div>
+      <div class="stat"><div class="stat-top"><div class="stat-icon orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="spark"><i style="height:10px;background:#eee"></i><i style="height:7px;background:#eee"></i><i style="height:14px;background:#eee"></i><i style="height:9px;background:#eee"></i><i style="height:17px;background:var(--orange)"></i></div></div><div class="stat-val">4</div><div class="stat-label">Active Onboardings</div><div class="stat-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="18 15 12 9 6 15"/></svg>+2 this week</div></div>
+      <div class="stat"><div class="stat-top"><div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div></div><div class="stat-val">2</div><div class="stat-label">Pending AI Reviews</div><div class="stat-change neutral">No change</div></div>
+      <div class="stat"><div class="stat-top"><div class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="spark"><i style="height:4px;background:#eee"></i><i style="height:8px;background:#eee"></i><i style="height:6px;background:#eee"></i><i style="height:12px;background:#eee"></i><i style="height:10px;background:#eee"></i><i style="height:15px;background:#eee"></i><i style="height:20px;background:var(--green)"></i></div></div><div class="stat-val">6</div><div class="stat-label">Completed</div><div class="stat-change up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="18 15 12 9 6 15"/></svg>+1 this month</div></div>
+    </div>
+
+    <div class="sec-hdr" style="animation:slideUp .3s ease .12s both"><div class="sec-title">Recent Activity</div><button class="sec-link">View all</button></div>
+    <div class="feed" style="animation:slideUp .3s ease .15s both">
+      <div class="fi"><div class="fi-dot purple"></div><div class="fi-text"><strong>Alex K.</strong> completed the Brand Discovery Questionnaire</div><div class="fi-time">12m ago</div></div>
+      <div class="fi"><div class="fi-dot orange"></div><div class="fi-text">AI recommendations generated for <strong>Novus Studio</strong></div><div class="fi-time">1h ago</div></div>
+      <div class="fi"><div class="fi-dot blue"></div><div class="fi-text"><strong>Kairos Digital</strong> approved logo concept B</div><div class="fi-time">2h ago</div></div>
+      <div class="fi"><div class="fi-dot green"></div><div class="fi-text">New message from <strong>Prism Agency</strong></div><div class="fi-time">3h ago</div></div>
+      <div class="fi"><div class="fi-dot purple"></div><div class="fi-text"><strong>Luna Wellness</strong> started onboarding</div><div class="fi-time">5h ago</div></div>
+      <div class="fi"><div class="fi-dot red"></div><div class="fi-text"><strong>Apex Consulting</strong> — task overdue: homepage wireframe</div><div class="fi-time">Yesterday</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CLIENTS -->
+<div class="page" id="pg-c">
+  <div class="topbar"><div class="tb-left"><span class="tb-title">All Clients</span></div><div class="tb-right"><button class="tb-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button><button class="tb-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><div class="dot"></div></button></div></div>
+  <div class="content">
+    <div class="ph"><div><h1>All Clients</h1><div class="ph-sub">12 clients · 4 currently onboarding</div></div><div class="ph-right"><button class="btn btn-secondary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export</button><button class="btn btn-primary" onclick="go('a')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Client</button></div></div>
+    <div class="tbar"><div class="search-w"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input placeholder="Search clients..."></div><button class="chip" onclick="this.classList.toggle('on')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>Status</button><button class="chip" onclick="this.classList.toggle('on')">Region</button><button class="chip" onclick="this.classList.toggle('on')">Package</button></div>
+    <table class="tbl"><thead><tr><th>Client</th><th>Status</th><th>Package</th><th>Region</th><th>Created</th><th style="width:70px"></th></tr></thead><tbody>
+      <tr onclick="go('dt')"><td><div class="cl-cell"><div class="cl-av" style="background:linear-gradient(135deg,var(--accent),#a78bfa)">AK</div><div><div class="cl-name">Alex Kaplan</div><div class="cl-email">alex@kairosdigital.io</div></div></div></td><td><span class="status rev">In Review</span></td><td><span class="pkg gr">Growth</span></td><td style="font-size:12px;color:var(--text-tertiary)">MENA</td><td style="font-size:12px;color:var(--text-muted);font-family:var(--mono)">Apr 2</td><td><div class="row-acts"><button class="row-btn" onclick="event.stopPropagation();toast('Viewing portal...')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="row-btn" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg></button></div></td></tr>
+      <tr><td><div class="cl-cell"><div class="cl-av" style="background:linear-gradient(135deg,#0ea5e9,#38bdf8)">NS</div><div><div class="cl-name">Novus Studio</div><div class="cl-email">mark@novusstudio.co</div></div></div></td><td><span class="status act">Active</span></td><td><span class="pkg sc">Scale</span></td><td style="font-size:12px;color:var(--text-tertiary)">EUR</td><td style="font-size:12px;color:var(--text-muted);font-family:var(--mono)">Mar 18</td><td><div class="row-acts"><button class="row-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="row-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg></button></div></td></tr>
+      <tr><td><div class="cl-cell"><div class="cl-av" style="background:linear-gradient(135deg,var(--green),#4ade80)">PA</div><div><div class="cl-name">Prism Agency</div><div class="cl-email">hello@prismagency.com</div></div></div></td><td><span class="status act">Active</span></td><td><span class="pkg gr">Growth</span></td><td style="font-size:12px;color:var(--text-tertiary)">NAM</td><td style="font-size:12px;color:var(--text-muted);font-family:var(--mono)">Mar 5</td><td><div class="row-acts"><button class="row-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="row-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg></button></div></td></tr>
+      <tr><td><div class="cl-cell"><div class="cl-av" style="background:linear-gradient(135deg,var(--orange),#fb923c)">LW</div><div><div class="cl-name">Luna Wellness</div><div class="cl-email">sara@lunawellness.co</div></div></div></td><td><span class="status onb">Onboarding</span></td><td><span class="pkg co">Core</span></td><td style="font-size:12px;color:var(--text-tertiary)">LATAM</td><td style="font-size:12px;color:var(--text-muted);font-family:var(--mono)">Apr 7</td><td><div class="row-acts"><button class="row-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="row-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg></button></div></td></tr>
+      <tr><td><div class="cl-cell"><div class="cl-av" style="background:linear-gradient(135deg,#6366f1,#818cf8)">VH</div><div><div class="cl-name">Vera Health</div><div class="cl-email">info@verahealth.co</div></div></div></td><td><span class="status inv">Invited</span></td><td><span class="pkg co">Core</span></td><td style="font-size:12px;color:var(--text-tertiary)">EUR</td><td style="font-size:12px;color:var(--text-muted);font-family:var(--mono)">Apr 8</td><td><div class="row-acts"><button class="row-btn" onclick="event.stopPropagation();toast('Invite resent!')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button><button class="row-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg></button></div></td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<!-- ADD CLIENT -->
+<div class="page" id="pg-a">
+  <div class="topbar"><div class="tb-left"><div class="tb-crumbs"><span class="cr" onclick="go('c')">Clients</span><span class="sep">›</span><span class="cur">Add New</span></div></div><div class="tb-right"></div></div>
+  <div class="content">
+    <div class="ph"><div><h1>Add Client</h1><div class="ph-sub">Create a client account and send an invitation email.</div></div></div>
+    <div class="form-card" style="animation:slideUp .3s ease both"><h3>Client Information</h3><div class="f-sub">All fields marked with * are required.</div>
+      <div class="f-row"><div class="fg"><label>First Name *</label><input placeholder="Alex"></div><div class="fg"><label>Last Name *</label><input placeholder="Kaplan"></div></div>
+      <div class="f-row"><div class="fg"><label>Email *</label><input placeholder="alex@company.com"></div><div class="fg"><label>Mobile *</label><input placeholder="+971 50 123 4567"></div></div>
+      <div class="f-sep"></div>
+      <div class="f-row"><div class="fg"><label>Region *</label><select><option disabled selected>Select region</option><option>NAM</option><option>LATAM</option><option>EUR</option><option>CIS</option><option>APAC</option><option>CAR</option><option>MENA</option></select></div><div class="fg"><label>Package *</label><select><option disabled selected>Select package</option><option>Core</option><option>Growth</option><option>Scale</option></select></div></div>
+      <div class="f-row full"><div class="fg"><label>Company Name (optional)</label><input placeholder="Collected during onboarding if blank"></div></div>
+      <div class="f-sep"></div>
+      <div class="f-actions"><button class="btn btn-secondary" onclick="go('c')">Cancel</button><button class="btn btn-primary" onclick="toast('Client created! Invite sent.');setTimeout(()=>go('c'),1e3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Create & Send Invite</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL -->
+<div class="page" id="pg-dt">
+  <div class="topbar"><div class="tb-left"><div class="tb-crumbs"><span class="cr" onclick="go('c')">Clients</span><span class="sep">›</span><span class="cur">Alex Kaplan</span></div></div><div class="tb-right"></div></div>
+  <div class="content">
+    <div class="det-hdr" style="animation:slideUp .3s ease both"><div class="det-av">AK</div><div class="det-info"><h2>Alex Kaplan · Kairos Digital</h2><div class="det-meta"><span class="status rev">In Review</span><span class="pkg gr">Growth</span><span style="font-size:12px;color:var(--text-muted)">MENA · Apr 2, 2026</span></div></div><div class="det-actions"><button class="btn btn-secondary" onclick="toast('Viewing portal...')">View Portal</button><button class="btn btn-secondary" onclick="toast('Resending...')">Resend Invite</button></div></div>
+    <div class="tab-bar" style="animation:slideUp .3s ease .03s both"><button class="tab-btn active" onclick="stab('prof',this)">Profile</button><button class="tab-btn" onclick="stab('bdq',this)">BDQ</button><button class="tab-btn" onclick="stab('tech',this)">Tech</button><button class="tab-btn" onclick="stab('cred',this)">Credentials</button><button class="tab-btn" onclick="stab('recs',this)">AI Recs</button><button class="tab-btn" onclick="stab('proj',this)">Project</button><button class="tab-btn" onclick="stab('chat',this)">Chat</button><button class="tab-btn" onclick="stab('log',this)">Activity</button></div>
+
+    <div class="tab-pane active" id="tp-prof"><div class="det-grid"><div class="d-f"><div class="d-fl">First Name</div><div class="d-fv">Alex</div></div><div class="d-f"><div class="d-fl">Last Name</div><div class="d-fv">Kaplan</div></div><div class="d-f"><div class="d-fl">Email</div><div class="d-fv mono">alex@kairosdigital.io</div></div><div class="d-f"><div class="d-fl">Mobile</div><div class="d-fv mono">+971 50 482 1937</div></div><div class="d-f"><div class="d-fl">Company</div><div class="d-fv">Kairos Digital Solutions Ltd.</div></div><div class="d-f"><div class="d-fl">Industry</div><div class="d-fv">Digital Marketing & Consulting</div></div><div class="d-f"><div class="d-fl">Package</div><div class="d-fv">Growth</div></div><div class="d-f"><div class="d-fl">Region</div><div class="d-fv">MENA</div></div><div class="d-f"><div class="d-fl">Status</div><div class="d-fv">In Review — AI Recommendations</div></div><div class="d-f"><div class="d-fl">Onboarding</div><div class="d-fv">100% — Submitted Apr 8</div></div></div></div>
+
+    <div class="tab-pane" id="tp-bdq"><div class="sec-hdr"><div class="sec-title">Company</div></div><div class="det-grid" style="margin-bottom:20px"><div class="d-f"><div class="d-fl">Legal Name</div><div class="d-fv">Kairos Digital Solutions Ltd.</div></div><div class="d-f"><div class="d-fl">Founded</div><div class="d-fv">2021</div></div><div class="d-f full"><div class="d-fl">Description</div><div class="d-fv">We help SMBs in the Middle East build digital-first brands that generate leads and close deals consistently.</div></div></div><div class="sec-hdr"><div class="sec-title">Branding</div></div><div class="det-grid"><div class="d-f full"><div class="d-fl">Personality</div><div class="d-fv">Bold · Trustworthy · Innovative · Minimal · Professional</div></div><div class="d-f"><div class="d-fl">Font Preference</div><div class="d-fv">Sans-Serif</div></div><div class="d-f"><div class="d-fl">Tagline</div><div class="d-fv">Growth, Engineered.</div></div></div></div>
+
+    <div class="tab-pane" id="tp-tech"><div class="det-grid"><div class="d-f"><div class="d-fl">Domain</div><div class="d-fv">kairosdigital.io</div></div><div class="d-f"><div class="d-fl">Registrar</div><div class="d-fv">Namecheap</div></div><div class="d-f"><div class="d-fl">Email Platform</div><div class="d-fv">Google Workspace</div></div><div class="d-f"><div class="d-fl">HubSpot</div><div class="d-fv">Sales Professional</div></div><div class="d-f full"><div class="d-fl">Email Addresses</div><div class="d-fv mono">alex@ · info@ · hello@ · support@ · sales@</div></div><div class="d-f"><div class="d-fl">AskElephant</div><div class="d-fv">Yes (+$49/mo)</div></div><div class="d-f"><div class="d-fl">ManyChat</div><div class="d-fv" style="color:var(--text-muted)">No</div></div></div></div>
+
+    <div class="tab-pane" id="tp-cred"><div class="det-grid"><div class="d-f"><div class="d-fl">Instagram</div><div class="d-fv">@kairosdigital · <span style="letter-spacing:1.5px;color:var(--text-muted)">••••••••</span></div></div><div class="d-f"><div class="d-fl">LinkedIn</div><div class="d-fv">linkedin.com/kairos · <span style="letter-spacing:1.5px;color:var(--text-muted)">••••••••</span></div></div><div class="d-f"><div class="d-fl">Domain Registrar</div><div class="d-fv">Namecheap · <span style="letter-spacing:1.5px;color:var(--text-muted)">••••••••</span></div></div><div class="d-f"><div class="d-fl">Existing CRM</div><div class="d-fv">HubSpot · <span style="letter-spacing:1.5px;color:var(--text-muted)">••••••••</span></div></div></div><div style="margin-top:10px;padding:10px 14px;background:var(--green-bg);border-radius:8px;font-size:11px;font-weight:500;color:var(--green);display:flex;align-items:center;gap:5px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>AES-256 encrypted · Auto-purge 30 days post-completion</div></div>
+
+    <div class="tab-pane" id="tp-recs"><div class="det-grid"><div class="d-f"><div class="d-fl">Brand Style</div><div class="d-fv">Digital Clarity</div></div><div class="d-f"><div class="d-fl">Sitemap</div><div class="d-fv">Audience-Segmented (8 pages)</div></div><div class="d-f"><div class="d-fl">UI/UX Template</div><div class="d-fv">Clean Editorial</div></div><div class="d-f"><div class="d-fl">HubSpot Workflow</div><div class="d-fv">Growth Engine (6-stage)</div></div></div></div>
+
+    <div class="tab-pane" id="tp-proj"><div class="det-grid"><div class="d-f"><div class="d-fl">Current Phase</div><div class="d-fv">Brand Design</div></div><div class="d-f"><div class="d-fl">Progress</div><div class="d-fv">38% · 12 of 32 tasks</div></div><div class="d-f"><div class="d-fl">ClickUp</div><div class="d-fv"><a style="color:var(--accent);text-decoration:none;font-weight:500" href="#">Open in ClickUp ↗</a></div></div><div class="d-f"><div class="d-fl">Est. Completion</div><div class="d-fv">May 14, 2026</div></div></div></div>
+
+    <div class="tab-pane" id="tp-chat"><div style="padding:40px;text-align:center;color:var(--text-muted)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="margin-bottom:8px"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><div style="font-size:13px;font-weight:500;color:var(--text-tertiary);margin-bottom:3px">4 messages</div><div style="font-size:12px">Last: 2 hours ago</div><button class="btn btn-primary" style="margin-top:14px" onclick="toast('Opening chat...')">Open Conversation</button></div></div>
+
+    <div class="tab-pane" id="tp-log"><div class="feed"><div class="fi"><div class="fi-dot orange"></div><div class="fi-text">AI recommendations generated</div><div class="fi-time">Apr 9, 3:14 PM</div></div><div class="fi"><div class="fi-dot purple"></div><div class="fi-text">Onboarding submitted — all sections complete</div><div class="fi-time">Apr 8, 11:42 AM</div></div><div class="fi"><div class="fi-dot blue"></div><div class="fi-text">Google Drive folder created automatically</div><div class="fi-time">Apr 8, 11:43 AM</div></div><div class="fi"><div class="fi-dot blue"></div><div class="fi-text">ClickUp project created from Growth template</div><div class="fi-time">Apr 8, 11:43 AM</div></div><div class="fi"><div class="fi-dot green"></div><div class="fi-text">First login — onboarding started</div><div class="fi-time">Apr 2, 9:15 AM</div></div><div class="fi"><div class="fi-dot purple"></div><div class="fi-text">Account created · Invitation sent</div><div class="fi-time">Apr 2, 8:30 AM</div></div></div></div>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="tst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span id="tt">Done</span></div>
+
+<nav class="pnav"><button class="on" onclick="go('d')">Dashboard</button><button onclick="go('c')">Clients</button><button onclick="go('a')">Add Client</button><button onclick="go('dt')">Detail</button></nav>
+
+<script>
+function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('pg-'+p).classList.add('active');document.querySelectorAll('.s-item').forEach(s=>s.classList.remove('active'));({d:'n-d',c:'n-c',a:'n-a',dt:'n-c'})[p]&&document.getElementById(({d:'n-d',c:'n-c',a:'n-a',dt:'n-c'})[p])?.classList.add('active');document.querySelectorAll('.pnav button').forEach(b=>b.classList.remove('on'));document.querySelectorAll('.pnav button').forEach(b=>{const t=b.textContent.toLowerCase();if((p==='d'&&t.includes('dash'))||(p==='c'&&t==='clients')||(p==='a'&&t.includes('add'))||(p==='dt'&&t.includes('detail')))b.classList.add('on')});document.querySelector('.main').scrollTop=0}
+function stab(id,btn){document.querySelectorAll('.tab-pane').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.tab-btn').forEach(t=>t.classList.remove('active'));document.getElementById('tp-'+id).classList.add('active');btn.classList.add('active')}
+function toast(m){const t=document.getElementById('tst');document.getElementById('tt').textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
+</script>
+</body>
+</html>

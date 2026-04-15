@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>re/start Admin — Sprint 7</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --purple:#B038FA;--purple-hover:#9A2DE0;--purple-light:#F3EFFE;--purple-glow:rgba(176,56,250,0.15);
+  --dark:#141414;--dark-surface:#1C1C1E;--dark-elevated:#2C2C2E;--dark-border:#3A3A3C;
+  --bg:#F8F6EF;--surface:#FFFFFF;--text:#141414;--text-secondary:#6B6B6B;--text-tertiary:#9A9A9A;
+  --border:#E8E8E8;--border-light:#F0F0F0;
+  --success:#22C55E;--success-light:#DCFCE7;--error:#EF4444;--error-light:#FEF2F2;
+  --warning:#F59E0B;--warning-light:#FEF3C7;--blue:#3B82F6;--blue-light:#EFF6FF;
+  --sky:#0EA5E9;--orange:#EA580C;
+  --radius-sm:10px;--radius-md:14px;--radius-lg:20px;--radius-xl:28px;--radius-full:9999px;
+  --shadow-card:0 1px 3px rgba(0,0,0,0.04),0 4px 12px rgba(0,0,0,0.03);
+  --shadow-md:0 4px 16px rgba(0,0,0,0.06);--shadow-lg:0 12px 40px rgba(0,0,0,0.08);
+  --ease-out:cubic-bezier(0.16,1,0.3,1);--ease-spring:cubic-bezier(0.34,1.56,0.64,1);
+  --ease-smooth:cubic-bezier(0.4,0,0.2,1);
+  --font:'Montserrat',-apple-system,sans-serif;
+  --sidebar-w:260px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;display:flex}
+
+/* ═══════ SIDEBAR ═══════ */
+.sidebar{width:var(--sidebar-w);background:var(--dark);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;overflow-y:auto}
+.sidebar-logo{padding:24px 24px 20px;display:flex;align-items:center;gap:2px;font-size:22px;letter-spacing:-0.3px;border-bottom:1px solid var(--dark-border)}
+.sidebar-logo .re{color:rgba(255,255,255,0.6);font-weight:300}.sidebar-logo .slash{color:var(--purple);font-weight:700}.sidebar-logo .start{color:white;font-weight:700}
+.sidebar-logo .admin-tag{margin-left:8px;padding:2px 8px;border-radius:var(--radius-full);background:var(--dark-elevated);font-size:9px;font-weight:700;color:var(--purple);text-transform:uppercase;letter-spacing:0.06em}
+.sidebar-section{padding:20px 16px 8px}
+.sidebar-section-label{font-size:10px;font-weight:700;color:rgba(255,255,255,0.25);text-transform:uppercase;letter-spacing:0.08em;padding:0 8px;margin-bottom:8px}
+.sidebar-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-sm);cursor:pointer;transition:all 0.15s;margin-bottom:2px;position:relative}
+.sidebar-item:hover{background:var(--dark-elevated)}
+.sidebar-item.active{background:var(--purple);color:white}
+.sidebar-item svg{width:18px;height:18px;color:rgba(255,255,255,0.4);flex-shrink:0}
+.sidebar-item.active svg{color:white}
+.sidebar-item span{font-size:13px;font-weight:600;color:rgba(255,255,255,0.6)}
+.sidebar-item.active span{color:white}
+.sidebar-item .si-badge{margin-left:auto;min-width:20px;height:20px;border-radius:10px;background:var(--error);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white;padding:0 6px}
+.sidebar-footer{margin-top:auto;padding:16px;border-top:1px solid var(--dark-border);display:flex;align-items:center;gap:10px}
+.sf-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--purple),#D97BFF);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:white;flex-shrink:0}
+.sf-info{flex:1;min-width:0}
+.sf-name{font-size:12px;font-weight:600;color:rgba(255,255,255,0.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sf-role{font-size:10px;color:rgba(255,255,255,0.3);font-weight:500}
+
+/* ═══════ MAIN CONTENT ═══════ */
+.main{margin-left:var(--sidebar-w);flex:1;min-height:100vh;display:flex;flex-direction:column}
+.page{display:none;flex:1;flex-direction:column}.page.active{display:flex}
+
+/* ═══════ ADMIN TOP BAR ═══════ */
+.admin-top{padding:20px 36px 0;display:flex;align-items:flex-start;justify-content:space-between}
+.admin-top h1{font-size:24px;font-weight:700;color:var(--text);letter-spacing:-0.3px}
+.admin-top .at-sub{font-size:13px;color:var(--text-tertiary);font-weight:500;margin-top:2px}
+.at-actions{display:flex;gap:10px}
+.btn-admin{display:flex;align-items:center;gap:8px;padding:0 20px;height:40px;border-radius:var(--radius-md);font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;border:none}
+.btn-admin.primary{background:var(--purple);color:white}.btn-admin.primary:hover{background:var(--purple-hover);box-shadow:var(--shadow-md)}
+.btn-admin.secondary{background:var(--surface);color:var(--text-secondary);border:1.5px solid var(--border)}.btn-admin.secondary:hover{border-color:var(--purple);color:var(--purple)}
+.btn-admin svg{width:16px;height:16px}
+
+.admin-content{padding:24px 36px 60px;flex:1}
+
+/* ═══════ STAT CARDS ═══════ */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:32px}
+.stat-card{background:var(--surface);border:1px solid var(--border-light);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-card);transition:all 0.2s}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.stat-card .sc-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.stat-card .sc-icon svg{width:20px;height:20px}
+.stat-card .sc-value{font-size:28px;font-weight:800;color:var(--text);letter-spacing:-1px;margin-bottom:2px}
+.stat-card .sc-label{font-size:12px;font-weight:600;color:var(--text-tertiary)}
+.stat-card .sc-change{font-size:11px;font-weight:600;margin-top:8px;display:flex;align-items:center;gap:3px}
+.sc-change.up{color:var(--success)}.sc-change.down{color:var(--error)}
+
+/* ═══════ SECTION HEADERS ═══════ */
+.sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.sec-title{font-size:16px;font-weight:700;color:var(--text)}
+
+/* ═══════ ACTIVITY FEED ═══════ */
+.activity-feed{background:var(--surface);border:1px solid var(--border-light);border-radius:var(--radius-lg);box-shadow:var(--shadow-card);overflow:hidden}
+.af-item{display:flex;align-items:flex-start;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border-light);transition:background 0.1s}
+.af-item:last-child{border:none}.af-item:hover{background:rgba(0,0,0,0.01)}
+.af-dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex-shrink:0}
+.af-dot.onboarding{background:var(--purple)}.af-dot.task{background:var(--blue)}.af-dot.ai{background:var(--warning)}.af-dot.chat{background:var(--success)}
+.af-content{flex:1}
+.af-text{font-size:13px;color:var(--text);line-height:1.45}.af-text strong{font-weight:600}
+.af-time{font-size:11px;color:var(--text-tertiary);margin-top:2px;font-weight:500}
+
+/* ═══════ DATA TABLE ═══════ */
+.table-controls{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.search-box{position:relative;flex:1;max-width:320px}
+.search-box svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--text-tertiary)}
+.search-box input{width:100%;height:40px;padding:0 14px 0 40px;border:1.5px solid var(--border);border-radius:var(--radius-md);font-family:var(--font);font-size:13px;color:var(--text);outline:none;background:var(--surface);transition:all 0.2s}
+.search-box input:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-glow)}
+.filter-btn{display:flex;align-items:center;gap:6px;padding:0 14px;height:40px;border:1.5px solid var(--border);border-radius:var(--radius-md);font-family:var(--font);font-size:12px;font-weight:600;color:var(--text-secondary);cursor:pointer;background:var(--surface);transition:all 0.2s}
+.filter-btn:hover{border-color:var(--purple);color:var(--purple)}
+.filter-btn svg{width:15px;height:15px}
+.filter-btn.active{border-color:var(--purple);background:var(--purple-light);color:var(--purple)}
+
+.data-table{width:100%;background:var(--surface);border:1px solid var(--border-light);border-radius:var(--radius-lg);box-shadow:var(--shadow-card);overflow:hidden;border-collapse:separate;border-spacing:0}
+.data-table thead th{text-align:left;padding:12px 16px;font-size:11px;font-weight:700;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.04em;border-bottom:1.5px solid var(--border);background:rgba(0,0,0,0.01)}
+.data-table tbody td{padding:14px 16px;font-size:13px;color:var(--text);border-bottom:1px solid var(--border-light);vertical-align:middle}
+.data-table tbody tr{transition:background 0.1s;cursor:pointer}
+.data-table tbody tr:hover{background:rgba(176,56,250,0.02)}
+.data-table tbody tr:last-child td{border:none}
+.client-name-cell{display:flex;align-items:center;gap:10px}
+.cn-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white;flex-shrink:0}
+.cn-info{display:flex;flex-direction:column}
+.cn-name{font-weight:600;color:var(--text)}.cn-email{font-size:11px;color:var(--text-tertiary)}
+.status-pill{padding:4px 12px;border-radius:var(--radius-full);font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:4px}
+.status-pill.invited{background:#EDE9FE;color:#7C3AED}
+.status-pill.onboarding{background:var(--warning-light);color:#B45309}
+.status-pill.review{background:var(--blue-light);color:var(--blue)}
+.status-pill.active{background:var(--success-light);color:#16A34A}
+.status-pill.completed{background:var(--border-light);color:var(--text-tertiary)}
+.region-pill{padding:3px 10px;border-radius:var(--radius-full);font-size:10px;font-weight:700;background:var(--border-light);color:var(--text-secondary)}
+.package-pill{padding:3px 10px;border-radius:var(--radius-full);font-size:10px;font-weight:700}
+.package-pill.core{background:#DBEAFE;color:#1E40AF}
+.package-pill.growth{background:var(--purple-light);color:var(--purple)}
+.package-pill.scale{background:var(--warning-light);color:#92400E}
+.table-actions{display:flex;gap:4px}
+.ta-btn{width:32px;height:32px;border-radius:8px;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-tertiary);transition:all 0.15s}
+.ta-btn:hover{background:var(--purple-light);color:var(--purple)}
+.ta-btn svg{width:16px;height:16px}
+
+/* ═══════ ADD CLIENT FORM ═══════ */
+.form-card{background:var(--surface);border:1px solid var(--border-light);border-radius:var(--radius-lg);padding:32px;box-shadow:var(--shadow-card);max-width:640px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.form-row.full{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group label{font-size:11px;font-weight:700;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.03em}
+.form-input{height:44px;padding:0 14px;border:1.5px solid var(--border);border-radius:var(--radius-md);font-family:var(--font);font-size:13px;font-weight:500;color:var(--text);outline:none;background:var(--surface);transition:all 0.2s}
+.form-input:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-glow)}
+.form-select{height:44px;padding:0 14px;border:1.5px solid var(--border);border-radius:var(--radius-md);font-family:var(--font);font-size:13px;font-weight:500;color:var(--text);outline:none;background:var(--surface);appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239A9A9A' stroke-width='2.5' stroke-linecap='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;cursor:pointer;transition:all 0.2s}
+.form-select:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-glow)}
+.form-divider{height:1px;background:var(--border-light);margin:8px 0 24px}
+.form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+
+/* ═══════ CLIENT DETAIL — TABS ═══════ */
+.detail-header{display:flex;align-items:center;gap:20px;margin-bottom:24px}
+.detail-avatar{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:white;flex-shrink:0}
+.detail-info h2{font-size:20px;font-weight:700;color:var(--text);margin-bottom:2px}
+.detail-meta{display:flex;gap:8px;align-items:center}
+.detail-back{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--text-tertiary);cursor:pointer;border:none;background:none;font-family:var(--font);margin-bottom:16px;padding:0;transition:color 0.2s}
+.detail-back:hover{color:var(--purple)}.detail-back svg{width:16px;height:16px}
+.tab-bar{display:flex;gap:2px;margin-bottom:24px;border-bottom:2px solid var(--border-light);padding-bottom:0;overflow-x:auto}
+.tab-btn{padding:10px 16px;border:none;background:none;font-family:var(--font);font-size:12px;font-weight:600;color:var(--text-tertiary);cursor:pointer;transition:all 0.2s;border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tab-btn:hover{color:var(--text-secondary)}
+.tab-btn.active{color:var(--purple);border-bottom-color:var(--purple)}
+.tab-content{display:none;animation:fadeUpIn 0.3s var(--ease-out) both}
+.tab-content.active{display:block}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.detail-field{padding:14px 16px;background:var(--bg);border-radius:var(--radius-md)}
+.detail-field.full{grid-column:1/-1}
+.df-label{font-size:10px;font-weight:700;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:3px}
+.df-value{font-size:13px;font-weight:500;color:var(--text);line-height:1.4}
+
+/* ═══════ TOAST ═══════ */
+.toast{position:fixed;top:24px;right:24px;padding:12px 18px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-lg);border:1px solid var(--border);display:flex;align-items:center;gap:8px;z-index:1000;transform:translateX(120%);transition:transform 0.4s var(--ease-spring);font-size:13px;font-weight:500;color:var(--text)}
+.toast.show{transform:translateX(0)}.toast svg{width:18px;height:18px;color:var(--success);flex-shrink:0}
+
+/* ═══════ ANIMATIONS ═══════ */
+@keyframes fadeUpIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.stat-card:nth-child(1){animation:fadeUpIn 0.4s var(--ease-out) 0.05s both}
+.stat-card:nth-child(2){animation:fadeUpIn 0.4s var(--ease-out) 0.1s both}
+.stat-card:nth-child(3){animation:fadeUpIn 0.4s var(--ease-out) 0.15s both}
+.stat-card:nth-child(4){animation:fadeUpIn 0.4s var(--ease-out) 0.2s both}
+
+/* ═══════ PROTO NAV ═══════ */
+.proto-nav{position:fixed;bottom:16px;left:50%;transform:translateX(calc(-50% + var(--sidebar-w)/2));display:flex;gap:3px;padding:4px;background:var(--dark-surface);border-radius:var(--radius-full);z-index:999;box-shadow:0 4px 20px rgba(0,0,0,0.25)}
+.proto-nav button{font-family:var(--font);font-size:10px;font-weight:600;padding:6px 12px;border:none;border-radius:var(--radius-full);background:transparent;color:rgba(255,255,255,0.5);cursor:pointer;transition:all 0.25s;white-space:nowrap}
+.proto-nav button:hover{color:rgba(255,255,255,0.8)}
+.proto-nav button.active{background:var(--purple);color:#FFF}
+
+@media(max-width:900px){
+  .sidebar{display:none}.main{margin-left:0}
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .admin-top,.admin-content{padding-left:16px;padding-right:16px}
+  .form-row{grid-template-columns:1fr}
+  .detail-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════ SIDEBAR ═══════ -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <span class="re">re</span><span class="slash">/</span><span class="start">start</span>
+    <span class="admin-tag">Admin</span>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Overview</div>
+    <div class="sidebar-item active" onclick="navAdmin('dashboard')" id="si-dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      <span>Dashboard</span>
+    </div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Clients</div>
+    <div class="sidebar-item" onclick="navAdmin('clients')" id="si-clients">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>All Clients</span>
+      <div class="si-badge">12</div>
+    </div>
+    <div class="sidebar-item" onclick="navAdmin('add-client')" id="si-add-client">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+      <span>Add Client</span>
+    </div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Tools</div>
+    <div class="sidebar-item" onclick="showToast('Chat inbox loading...')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>Chat Inbox</span>
+      <div class="si-badge">3</div>
+    </div>
+    <div class="sidebar-item" onclick="showToast('AI config loading...')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      <span>AI Config</span>
+    </div>
+    <div class="sidebar-item" onclick="showToast('Team management loading...')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
+      <span>Team</span>
+    </div>
+    <div class="sidebar-item" onclick="showToast('Settings loading...')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Settings</span>
+    </div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="sf-avatar">JM</div>
+    <div class="sf-info"><div class="sf-name">Jordan Mitchell</div><div class="sf-role">Super Admin</div></div>
+  </div>
+</nav>
+
+<div class="main">
+
+<!-- ═══════════════════════════════════════════
+     PAGE 1: ADMIN DASHBOARD
+     ═══════════════════════════════════════════ -->
+<div class="page active" id="page-dashboard">
+  <div class="admin-top">
+    <div><h1>Dashboard</h1><div class="at-sub">Welcome back, Jordan. Here's what's happening.</div></div>
+    <div class="at-actions">
+      <button class="btn-admin primary" onclick="navAdmin('add-client')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Client</button>
+    </div>
+  </div>
+  <div class="admin-content">
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="sc-icon" style="background:var(--purple-light)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--purple)"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+        <div class="sc-value">12</div>
+        <div class="sc-label">Total Clients</div>
+        <div class="sc-change up"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="18 15 12 9 6 15"/></svg>+3 this month</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-icon" style="background:var(--warning-light)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--warning)"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <div class="sc-value">4</div>
+        <div class="sc-label">Active Onboardings</div>
+        <div class="sc-change up"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="18 15 12 9 6 15"/></svg>+2 this week</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-icon" style="background:var(--blue-light)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--blue)"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+        <div class="sc-value">2</div>
+        <div class="sc-label">Pending AI Reviews</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-icon" style="background:var(--success-light)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--success)"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="sc-value">6</div>
+        <div class="sc-label">Completed Projects</div>
+      </div>
+    </div>
+
+    <div class="sec-header"><div class="sec-title">Recent Activity</div></div>
+    <div class="activity-feed" style="animation:fadeUpIn 0.4s var(--ease-out) 0.25s both">
+      <div class="af-item"><div class="af-dot onboarding"></div><div class="af-content"><div class="af-text"><strong>Alex K.</strong> completed the Brand Discovery Questionnaire</div><div class="af-time">12 minutes ago</div></div></div>
+      <div class="af-item"><div class="af-dot ai"></div><div class="af-content"><div class="af-text">AI recommendations generated for <strong>Novus Studio</strong></div><div class="af-time">1 hour ago</div></div></div>
+      <div class="af-item"><div class="af-dot task"></div><div class="af-content"><div class="af-text"><strong>Kairos Digital</strong> approved logo concept B</div><div class="af-time">2 hours ago</div></div></div>
+      <div class="af-item"><div class="af-dot chat"></div><div class="af-content"><div class="af-text">New message from <strong>Prism Agency</strong> in project chat</div><div class="af-time">3 hours ago</div></div></div>
+      <div class="af-item"><div class="af-dot onboarding"></div><div class="af-content"><div class="af-text"><strong>Luna Wellness</strong> started onboarding — invited via email</div><div class="af-time">5 hours ago</div></div></div>
+      <div class="af-item"><div class="af-dot task"></div><div class="af-content"><div class="af-text"><strong>Apex Consulting</strong> uploaded team headshots</div><div class="af-time">Yesterday</div></div></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     PAGE 2: CLIENT LIST
+     ═══════════════════════════════════════════ -->
+<div class="page" id="page-clients">
+  <div class="admin-top">
+    <div><h1>All Clients</h1><div class="at-sub">12 clients · 4 currently onboarding</div></div>
+    <div class="at-actions">
+      <button class="btn-admin secondary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export</button>
+      <button class="btn-admin primary" onclick="navAdmin('add-client')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Client</button>
+    </div>
+  </div>
+  <div class="admin-content">
+    <div class="table-controls">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Search clients...">
+      </div>
+      <button class="filter-btn" onclick="this.classList.toggle('active')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>Status</button>
+      <button class="filter-btn" onclick="this.classList.toggle('active')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/></svg>Region</button>
+      <button class="filter-btn" onclick="this.classList.toggle('active')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Package</button>
+    </div>
+
+    <table class="data-table">
+      <thead><tr><th>Client</th><th>Status</th><th>Package</th><th>Region</th><th>Created</th><th></th></tr></thead>
+      <tbody>
+        <tr onclick="navAdmin('detail')"><td><div class="client-name-cell"><div class="cn-avatar" style="background:linear-gradient(135deg,var(--purple),#D97BFF)">AK</div><div class="cn-info"><div class="cn-name">Alex K.</div><div class="cn-email">alex@kairosdigital.io</div></div></div></td><td><span class="status-pill review">In Review</span></td><td><span class="package-pill growth">Growth</span></td><td><span class="region-pill">MENA</span></td><td style="font-size:12px;color:var(--text-tertiary)">Apr 2, 2026</td><td><div class="table-actions"><button class="ta-btn" onclick="event.stopPropagation();showToast('Viewing portal...')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="ta-btn" onclick="event.stopPropagation();showToast('More options...')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg></button></div></td></tr>
+        <tr><td><div class="client-name-cell"><div class="cn-avatar" style="background:linear-gradient(135deg,var(--sky),#38BDF8)">NS</div><div class="cn-info"><div class="cn-name">Novus Studio</div><div class="cn-email">mark@novusstudio.co</div></div></div></td><td><span class="status-pill active">Active</span></td><td><span class="package-pill scale">Scale</span></td><td><span class="region-pill">EUR</span></td><td style="font-size:12px;color:var(--text-tertiary)">Mar 18, 2026</td><td><div class="table-actions"><button class="ta-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="ta-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg></button></div></td></tr>
+        <tr><td><div class="client-name-cell"><div class="cn-avatar" style="background:linear-gradient(135deg,var(--success),#4ADE80)">PA</div><div class="cn-info"><div class="cn-name">Prism Agency</div><div class="cn-email">hello@prismagency.com</div></div></div></td><td><span class="status-pill active">Active</span></td><td><span class="package-pill growth">Growth</span></td><td><span class="region-pill">NAM</span></td><td style="font-size:12px;color:var(--text-tertiary)">Mar 5, 2026</td><td><div class="table-actions"><button class="ta-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="ta-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg></button></div></td></tr>
+        <tr><td><div class="client-name-cell"><div class="cn-avatar" style="background:linear-gradient(135deg,var(--warning),#FBBF24)">LW</div><div class="cn-info"><div class="cn-name">Luna Wellness</div><div class="cn-email">sara@lunawellness.co</div></div></div></td><td><span class="status-pill onboarding">Onboarding</span></td><td><span class="package-pill core">Core</span></td><td><span class="region-pill">LATAM</span></td><td style="font-size:12px;color:var(--text-tertiary)">Apr 7, 2026</td><td><div class="table-actions"><button class="ta-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="ta-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg></button></div></td></tr>
+        <tr><td><div class="client-name-cell"><div class="cn-avatar" style="background:linear-gradient(135deg,var(--error),#F87171)">AC</div><div class="cn-info"><div class="cn-name">Apex Consulting</div><div class="cn-email">team@apexconsult.io</div></div></div></td><td><span class="status-pill completed">Completed</span></td><td><span class="package-pill scale">Scale</span></td><td><span class="region-pill">APAC</span></td><td style="font-size:12px;color:var(--text-tertiary)">Jan 12, 2026</td><td><div class="table-actions"><button class="ta-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="ta-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg></button></div></td></tr>
+        <tr><td><div class="client-name-cell"><div class="cn-avatar" style="background:linear-gradient(135deg,#6366F1,#818CF8)">VH</div><div class="cn-info"><div class="cn-name">Vera Health</div><div class="cn-email">info@verahealth.co</div></div></div></td><td><span class="status-pill invited">Invited</span></td><td><span class="package-pill core">Core</span></td><td><span class="region-pill">EUR</span></td><td style="font-size:12px;color:var(--text-tertiary)">Apr 8, 2026</td><td><div class="table-actions"><button class="ta-btn" onclick="event.stopPropagation();showToast('Invite resent!')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button><button class="ta-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg></button></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     PAGE 3: ADD CLIENT
+     ═══════════════════════════════════════════ -->
+<div class="page" id="page-add-client">
+  <div class="admin-top">
+    <div><h1>Add New Client</h1><div class="at-sub">Create a client account and send an invitation email.</div></div>
+  </div>
+  <div class="admin-content">
+    <div class="form-card" style="animation:fadeUpIn 0.4s var(--ease-out) both">
+      <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px">Client Information</div>
+      <div style="font-size:12px;color:var(--text-tertiary);margin-bottom:20px">All fields marked with * are required.</div>
+
+      <div class="form-row">
+        <div class="form-group"><label>First Name *</label><input type="text" class="form-input" placeholder="Alex"></div>
+        <div class="form-group"><label>Last Name *</label><input type="text" class="form-input" placeholder="Kaplan"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Email Address *</label><input type="email" class="form-input" placeholder="alex@company.com"></div>
+        <div class="form-group"><label>Mobile Number *</label><input type="tel" class="form-input" placeholder="+971 50 123 4567"></div>
+      </div>
+
+      <div class="form-divider"></div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Region *</label>
+          <select class="form-select">
+            <option value="" disabled selected>Select region</option>
+            <option>NAM</option><option>LATAM</option><option>EUR</option><option>CIS</option><option>APAC</option><option>CAR</option><option>MENA</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Package *</label>
+          <select class="form-select">
+            <option value="" disabled selected>Select package</option>
+            <option>Core</option><option>Growth</option><option>Scale</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group"><label>Company Name (optional)</label><input type="text" class="form-input" placeholder="Will be collected during onboarding if left blank"></div>
+      </div>
+
+      <div class="form-divider"></div>
+
+      <div class="form-actions">
+        <button class="btn-admin secondary" onclick="navAdmin('clients')">Cancel</button>
+        <button class="btn-admin primary" onclick="handleAddClient()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          Create & Send Invite
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     PAGE 4: CLIENT DETAIL
+     ═══════════════════════════════════════════ -->
+<div class="page" id="page-detail">
+  <div class="admin-content" style="padding-top:28px">
+    <button class="detail-back" onclick="navAdmin('clients')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Back to All Clients
+    </button>
+
+    <div class="detail-header" style="animation:fadeUpIn 0.4s var(--ease-out) both">
+      <div class="detail-avatar" style="background:linear-gradient(135deg,var(--purple),#D97BFF)">AK</div>
+      <div>
+        <h2>Alex K. · Kairos Digital</h2>
+        <div class="detail-meta">
+          <span class="status-pill review">In Review</span>
+          <span class="package-pill growth">Growth</span>
+          <span class="region-pill">MENA</span>
+          <span style="font-size:12px;color:var(--text-tertiary)">Joined Apr 2, 2026</span>
+        </div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:8px">
+        <button class="btn-admin secondary" onclick="showToast('Resending invite...')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>Resend Invite</button>
+        <button class="btn-admin secondary" onclick="showToast('Viewing as client...')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>View Portal</button>
+      </div>
+    </div>
+
+    <div class="tab-bar" style="animation:fadeUpIn 0.4s var(--ease-out) 0.05s both">
+      <button class="tab-btn active" onclick="switchTab('profile')">Profile</button>
+      <button class="tab-btn" onclick="switchTab('bdq')">BDQ Responses</button>
+      <button class="tab-btn" onclick="switchTab('tech')">Tech Config</button>
+      <button class="tab-btn" onclick="switchTab('creds')">Credentials</button>
+      <button class="tab-btn" onclick="switchTab('recs')">AI Recommendations</button>
+      <button class="tab-btn" onclick="switchTab('project')">Project Space</button>
+      <button class="tab-btn" onclick="switchTab('chat')">Chat History</button>
+      <button class="tab-btn" onclick="switchTab('activity')">Activity Log</button>
+    </div>
+
+    <!-- Tab: Profile -->
+    <div class="tab-content active" id="tab-profile">
+      <div class="detail-grid">
+        <div class="detail-field"><div class="df-label">First Name</div><div class="df-value">Alex</div></div>
+        <div class="detail-field"><div class="df-label">Last Name</div><div class="df-value">Kaplan</div></div>
+        <div class="detail-field"><div class="df-label">Email</div><div class="df-value">alex@kairosdigital.io</div></div>
+        <div class="detail-field"><div class="df-label">Mobile</div><div class="df-value">+971 50 482 1937</div></div>
+        <div class="detail-field"><div class="df-label">Company</div><div class="df-value">Kairos Digital Solutions Ltd.</div></div>
+        <div class="detail-field"><div class="df-label">Industry</div><div class="df-value">Digital Marketing & Consulting</div></div>
+        <div class="detail-field"><div class="df-label">Package</div><div class="df-value">Growth</div></div>
+        <div class="detail-field"><div class="df-label">Region</div><div class="df-value">MENA</div></div>
+        <div class="detail-field"><div class="df-label">Status</div><div class="df-value">In Review — AI Recommendations</div></div>
+        <div class="detail-field"><div class="df-label">Onboarding Progress</div><div class="df-value">100% — Submitted Apr 8</div></div>
+      </div>
+    </div>
+
+    <!-- Tab: BDQ -->
+    <div class="tab-content" id="tab-bdq">
+      <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:16px">Company Information</div>
+      <div class="detail-grid" style="margin-bottom:24px">
+        <div class="detail-field"><div class="df-label">Legal Name</div><div class="df-value">Kairos Digital Solutions Ltd.</div></div>
+        <div class="detail-field"><div class="df-label">Trading Name</div><div class="df-value">Kairos Digital</div></div>
+        <div class="detail-field"><div class="df-label">Founded</div><div class="df-value">2021</div></div>
+        <div class="detail-field"><div class="df-label">HQ</div><div class="df-value">Dubai, UAE</div></div>
+        <div class="detail-field full"><div class="df-label">One-Sentence Description</div><div class="df-value">We help SMBs in the Middle East build digital-first brands that generate leads and close deals consistently.</div></div>
+      </div>
+      <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:16px">Branding</div>
+      <div class="detail-grid">
+        <div class="detail-field full"><div class="df-label">Brand Personality</div><div class="df-value">Bold · Trustworthy · Innovative · Minimal · Professional</div></div>
+        <div class="detail-field"><div class="df-label">Font Preference</div><div class="df-value">Sans-Serif</div></div>
+        <div class="detail-field"><div class="df-label">Tagline</div><div class="df-value">Growth, Engineered.</div></div>
+      </div>
+    </div>
+
+    <!-- Tab: Tech -->
+    <div class="tab-content" id="tab-tech">
+      <div class="detail-grid">
+        <div class="detail-field"><div class="df-label">Domain</div><div class="df-value">kairosdigital.io (Namecheap)</div></div>
+        <div class="detail-field"><div class="df-label">Email Platform</div><div class="df-value">Google Workspace</div></div>
+        <div class="detail-field full"><div class="df-label">Email Addresses</div><div class="df-value">alex@ · info@ · hello@ · support@ · sales@</div></div>
+        <div class="detail-field"><div class="df-label">HubSpot Product</div><div class="df-value">Sales Professional</div></div>
+        <div class="detail-field"><div class="df-label">Add-ons</div><div class="df-value">AskElephant (+$49/mo)</div></div>
+      </div>
+    </div>
+
+    <!-- Tab: Credentials -->
+    <div class="tab-content" id="tab-creds">
+      <div class="detail-grid">
+        <div class="detail-field"><div class="df-label">Instagram</div><div class="df-value">@kairosdigital · ••••••••</div></div>
+        <div class="detail-field"><div class="df-label">LinkedIn</div><div class="df-value">linkedin.com/company/kairos · ••••••••</div></div>
+        <div class="detail-field"><div class="df-label">Domain Registrar</div><div class="df-value">Namecheap · ••••••••</div></div>
+        <div class="detail-field"><div class="df-label">Existing CRM</div><div class="df-value">HubSpot (free) · ••••••••</div></div>
+      </div>
+      <div style="margin-top:16px;padding:14px 18px;background:var(--success-light);border-radius:var(--radius-md);font-size:12px;color:#16A34A;font-weight:600;display:flex;align-items:center;gap:8px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        All credentials encrypted with AES-256 · Auto-purge scheduled for 30 days post-completion
+      </div>
+    </div>
+
+    <!-- Tab: Recommendations -->
+    <div class="tab-content" id="tab-recs">
+      <div class="detail-grid">
+        <div class="detail-field"><div class="df-label">Brand Style</div><div class="df-value">Digital Clarity — Dark base, cyan accents, Satoshi + General Sans</div></div>
+        <div class="detail-field"><div class="df-label">Website Sitemap</div><div class="df-value">Audience-Segmented — 8 pages, persona-based routing</div></div>
+        <div class="detail-field"><div class="df-label">UI/UX Template</div><div class="df-value">Clean Editorial — Whitespace, asymmetric, fade transitions</div></div>
+        <div class="detail-field"><div class="df-label">HubSpot Workflows</div><div class="df-value">Growth Engine — 6-stage pipeline, lead scoring, 5 sequences</div></div>
+      </div>
+    </div>
+
+    <!-- Tab: Project -->
+    <div class="tab-content" id="tab-project">
+      <div class="detail-grid">
+        <div class="detail-field"><div class="df-label">Current Phase</div><div class="df-value">Brand Design</div></div>
+        <div class="detail-field"><div class="df-label">Progress</div><div class="df-value">38% · 12 of 32 tasks complete</div></div>
+        <div class="detail-field"><div class="df-label">ClickUp Project</div><div class="df-value" style="color:var(--purple);cursor:pointer">Open in ClickUp ↗</div></div>
+        <div class="detail-field"><div class="df-label">Est. Completion</div><div class="df-value">May 14, 2026</div></div>
+      </div>
+    </div>
+
+    <!-- Tab: Chat -->
+    <div class="tab-content" id="tab-chat">
+      <div style="padding:40px;text-align:center;color:var(--text-tertiary);font-size:13px">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="color:var(--border);margin-bottom:12px"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <div style="font-weight:600;color:var(--text-secondary);margin-bottom:4px">4 messages in conversation</div>
+        <div>Last message: 2 hours ago</div>
+        <button class="btn-admin primary" style="margin-top:16px" onclick="showToast('Opening chat...')">Open Conversation</button>
+      </div>
+    </div>
+
+    <!-- Tab: Activity -->
+    <div class="tab-content" id="tab-activity">
+      <div class="activity-feed">
+        <div class="af-item"><div class="af-dot ai"></div><div class="af-content"><div class="af-text">AI recommendations generated — 4 categories ready</div><div class="af-time">Apr 9, 2026 · 3:14 PM</div></div></div>
+        <div class="af-item"><div class="af-dot onboarding"></div><div class="af-content"><div class="af-text">Onboarding submitted — all sections complete</div><div class="af-time">Apr 8, 2026 · 11:42 AM</div></div></div>
+        <div class="af-item"><div class="af-dot task"></div><div class="af-content"><div class="af-text">Google Drive folder created automatically</div><div class="af-time">Apr 8, 2026 · 11:43 AM</div></div></div>
+        <div class="af-item"><div class="af-dot task"></div><div class="af-content"><div class="af-text">ClickUp project created from Growth template</div><div class="af-time">Apr 8, 2026 · 11:43 AM</div></div></div>
+        <div class="af-item"><div class="af-dot onboarding"></div><div class="af-content"><div class="af-text">First login — onboarding started</div><div class="af-time">Apr 2, 2026 · 9:15 AM</div></div></div>
+        <div class="af-item"><div class="af-dot onboarding"></div><div class="af-content"><div class="af-text">Account created · Invitation sent to alex@kairosdigital.io</div><div class="af-time">Apr 2, 2026 · 8:30 AM</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end .main -->
+
+<!-- ═══════ TOAST ═══════ -->
+<div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span id="toast-text">Done</span></div>
+
+<!-- ═══════ PROTO NAV ═══════ -->
+<nav class="proto-nav">
+  <button class="active" onclick="navAdmin('dashboard')">Dashboard</button>
+  <button onclick="navAdmin('clients')">Client List</button>
+  <button onclick="navAdmin('add-client')">Add Client</button>
+  <button onclick="navAdmin('detail')">Client Detail</button>
+</nav>
+
+<script>
+// ═══════ ADMIN NAV ═══════
+function navAdmin(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(`page-${page}`).classList.add('active');
+  document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
+  const si = document.getElementById(`si-${page}`);
+  if(si) si.classList.add('active');
+  document.querySelectorAll('.proto-nav button').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.proto-nav button').forEach(b => {
+    const txt = b.textContent.toLowerCase();
+    if(page==='dashboard'&&txt.includes('dash')) b.classList.add('active');
+    if(page==='clients'&&txt.includes('list')) b.classList.add('active');
+    if(page==='add-client'&&txt.includes('add')) b.classList.add('active');
+    if(page==='detail'&&txt.includes('detail')) b.classList.add('active');
+  });
+  window.scrollTo(0,0);
+}
+
+// ═══════ TAB SWITCHING ═══════
+function switchTab(id) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`tab-${id}`).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ═══════ ADD CLIENT ═══════
+function handleAddClient(){
+  showToast('Client created! Invitation email sent.');
+  setTimeout(()=>navAdmin('clients'),1200);
+}
+
+// ═══════ TOAST ═══════
+function showToast(msg){const t=document.getElementById('toast');document.getElementById('toast-text').textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
+</script>
+</body>
+</html>

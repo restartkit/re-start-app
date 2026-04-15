@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>re/start — Onboarding</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --text:#1a1a1a;--t2:#555;--t3:#888;--t4:#bbb;
+  --border:#e5e5e5;--blt:#f0f0f0;--bg:#f8f8f6;--card:#fff;--hover:#fafaf8;
+  --purple:#B038FA;--ph:#9A2DE0;--pbg:#f4ecfe;--pglow:rgba(176,56,250,.12);--ptxt:#7c3aed;
+  --green:#22c55e;--gbg:#dcfce7;--orange:#f59e0b;--obg:#fef3c7;
+  --red:#ef4444;--rbg:#fef2f2;--blue:#3b82f6;--bbg:#eff6ff;
+  --sky:#0ea5e9;--skybg:#f0f9ff;
+  --dark:#1a1125;--dark2:#231630;--dark3:#0d0812;
+  --r-sm:10px;--r-md:14px;--r-lg:20px;--r-full:9999px;
+  --sh-card:0 1px 3px rgba(0,0,0,.04),0 4px 12px rgba(0,0,0,.03);
+  --ease:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.34,1.56,.64,1);
+  --f:'Inter',sans-serif;--mo:'JetBrains Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html{font-size:16px;-webkit-font-smoothing:antialiased}body{font-family:var(--f);background:var(--bg);color:var(--text);min-height:100vh;display:flex;overflow:hidden}::selection{background:var(--pbg)}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#ddd;border-radius:3px}
+
+/* ═══════════════════════════════════════════════════
+   LEFT PANEL — Dark sidebar with aurora, nav, progress
+   Mirrors the auth screen hero aesthetic
+   ═══════════════════════════════════════════════════ */
+.left-panel{
+  width:340px;height:100vh;position:fixed;left:0;top:0;
+  background:var(--dark);display:flex;flex-direction:column;
+  padding:32px 28px;overflow-y:auto;flex-shrink:0;z-index:10;
+}
+.left-panel::before{
+  content:'';position:absolute;top:-20%;right:-20%;width:80%;height:60%;
+  background:radial-gradient(ellipse at 50% 40%,rgba(176,56,250,.1),transparent 60%);
+  pointer-events:none;animation:aurora 14s ease-in-out infinite alternate;
+}
+@keyframes aurora{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-3%,2%) scale(1.05)}}
+.left-panel::after{
+  content:'';position:absolute;inset:0;pointer-events:none;opacity:.025;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.lp-logo{display:flex;align-items:baseline;font-size:18px;letter-spacing:-.2px;margin-bottom:40px;position:relative;z-index:1}
+.lp-logo .re{font-weight:300;color:rgba(255,255,255,.35)}.lp-logo .sl{font-weight:700;color:var(--purple)}.lp-logo .st{font-weight:700;color:#fff}
+
+/* Progress ring */
+.lp-progress{display:flex;align-items:center;gap:14px;margin-bottom:32px;position:relative;z-index:1}
+.prog-ring{width:52px;height:52px;position:relative;flex-shrink:0}
+.prog-ring svg{width:52px;height:52px;transform:rotate(-90deg)}
+.prog-ring circle{fill:none;stroke-width:4;stroke-linecap:round}
+.prog-ring .bg{stroke:rgba(255,255,255,.06)}
+.prog-ring .fill{stroke:var(--purple);transition:stroke-dashoffset .6s var(--ease)}
+.prog-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#fff}
+.prog-label{font-size:13px;font-weight:500;color:rgba(255,255,255,.6)}
+.prog-label strong{color:#fff;font-weight:600}
+
+/* Section nav */
+.lp-nav{flex:1;position:relative;z-index:1}
+.lp-item{display:flex;gap:12px;padding:12px 0;cursor:pointer;transition:opacity .15s;position:relative}
+.lp-item:not(:last-child)::after{content:'';position:absolute;left:14px;top:42px;bottom:-2px;width:1.5px;background:rgba(255,255,255,.06)}
+.lp-item.done::after{background:rgba(34,197,94,.3)}
+.lp-num{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0;transition:all .2s}
+.lp-num.upcoming{background:rgba(255,255,255,.04);color:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.06)}
+.lp-num.active{background:var(--purple);color:#fff;box-shadow:0 0 16px rgba(176,56,250,.3)}
+.lp-num.done{background:rgba(34,197,94,.15);color:var(--green)}
+.lp-info{flex:1;min-width:0}
+.lp-name{font-size:13px;font-weight:500;color:rgba(255,255,255,.35);transition:color .15s}
+.lp-item.active .lp-name{color:#fff}
+.lp-item.done .lp-name{color:rgba(255,255,255,.5)}
+.lp-desc{font-size:11px;color:rgba(255,255,255,.15);line-height:1.4;margin-top:3px;max-height:0;overflow:hidden;transition:max-height .3s var(--ease),opacity .2s;opacity:0}
+.lp-item.active .lp-desc{max-height:60px;opacity:1;color:rgba(255,255,255,.3)}
+.lp-est{font-size:10px;color:rgba(255,255,255,.12);margin-top:4px;display:flex;align-items:center;gap:3px}
+.lp-item.active .lp-est{color:rgba(255,255,255,.2)}
+
+.lp-user{position:relative;z-index:1;margin-top:auto;padding-top:20px;border-top:1px solid rgba(255,255,255,.05);display:flex;align-items:center;gap:10px}
+.lp-av{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--purple),#d97bff);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff}
+.lp-uname{font-size:12px;font-weight:500;color:rgba(255,255,255,.6)}
+.lp-uemail{font-size:10px;color:rgba(255,255,255,.2);font-family:var(--mo)}
+
+/* ═══════════════════════════════════════════════════
+   RIGHT PANEL — Questions area, full remaining width
+   ═══════════════════════════════════════════════════ */
+.right-panel{margin-left:340px;flex:1;height:100vh;overflow-y:auto;background:var(--bg)}
+.page{display:none;min-height:100vh}.page.on{display:block}
+
+.content{padding:36px 48px 140px;max-width:860px}
+
+/* Section header */
+.sec-hdr{margin-bottom:32px;animation:fu .5s var(--ease) both}
+.sec-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:var(--r-full);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:12px}
+.sec-badge svg{width:12px;height:12px}
+.sec-badge.company{background:var(--bbg);color:var(--blue)}.sec-badge.branding{background:var(--pbg);color:var(--purple)}.sec-badge.marketing{background:var(--obg);color:#b45309}.sec-badge.sales{background:var(--gbg);color:#16a34a}.sec-badge.tech{background:var(--skybg);color:var(--sky)}.sec-badge.cred{background:var(--rbg);color:var(--red)}.sec-badge.review{background:var(--pbg);color:var(--purple)}
+.sec-hdr h1{font-size:26px;font-weight:600;color:var(--text);letter-spacing:-.4px;margin-bottom:6px}
+.sec-hdr p{font-size:14px;color:var(--t2);line-height:1.55}
+.q-count{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--t3);margin-top:8px}.q-count svg{width:14px;height:14px}
+
+/* Question card */
+.q{background:var(--card);border:1px solid var(--blt);border-radius:var(--r-lg);padding:28px;margin-bottom:18px;box-shadow:var(--sh-card);transition:box-shadow .3s,border-color .3s}
+.q:focus-within{border-color:rgba(176,56,250,.18);box-shadow:0 2px 12px rgba(176,56,250,.06)}
+.q-num{font-size:11px;font-weight:600;color:var(--purple);letter-spacing:.05em;margin-bottom:8px}
+.q-label{font-size:15px;font-weight:600;color:var(--text);margin-bottom:4px;line-height:1.4}
+.q-label .req{display:inline-block;width:5px;height:5px;background:var(--red);border-radius:50%;margin-left:4px;vertical-align:super}
+.q-hint{font-size:12.5px;color:var(--t3);margin-bottom:16px;line-height:1.45}
+
+/* Inputs */
+.inp{width:100%;border:1.5px solid var(--border);border-radius:var(--r-md);font-family:var(--f);font-size:14px;font-weight:500;color:var(--text);background:var(--card);outline:none;transition:all .2s;padding:14px 16px;height:48px}
+.inp::placeholder{color:var(--t3);font-weight:400}.inp:hover{border-color:#d0d0d0}.inp:focus{border-color:var(--purple);box-shadow:0 0 0 3.5px var(--pglow)}
+.inp-s{max-width:200px}
+.txa{width:100%;min-height:100px;border:1.5px solid var(--border);border-radius:var(--r-md);font-family:var(--f);font-size:14px;font-weight:500;color:var(--text);background:var(--card);outline:none;resize:vertical;line-height:1.55;padding:14px 16px;transition:all .2s}
+.txa:focus{border-color:var(--purple);box-shadow:0 0 0 3.5px var(--pglow)}
+.txa::placeholder{color:var(--t3);font-weight:400}
+.char-ct{text-align:right;font-size:11px;font-weight:500;color:var(--t3);margin-top:6px}
+select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23bbb' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;cursor:pointer}
+.inp-row{display:flex;gap:10px}.inp-row .inp{flex:1}
+.f-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.f-row.full{grid-template-columns:1fr}
+.f-label{font-size:11px;font-weight:500;color:var(--t3);margin-bottom:4px;display:block}
+
+/* MCQ */
+.mcq{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mcq.c3{grid-template-columns:1fr 1fr 1fr}
+.mcq-o{display:flex;align-items:center;gap:10px;padding:12px 16px;border:1.5px solid var(--border);border-radius:var(--r-md);cursor:pointer;transition:all .2s;user-select:none;font-size:13.5px;font-weight:500;color:var(--text)}
+.mcq-o:hover{border-color:#d0d0d0;background:rgba(0,0,0,.01)}
+.mcq-o.on{border-color:var(--purple);background:var(--pbg);color:var(--purple);font-weight:600}
+.mcq-r,.mcq-c{width:20px;height:20px;border:2px solid var(--border);border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.mcq-c{border-radius:6px}
+.mcq-o.on .mcq-r,.mcq-o.on .mcq-c{border-color:var(--purple);background:var(--purple)}
+.mcq-o.on .mcq-r::after{content:'';width:6px;height:6px;border-radius:50%;background:#fff}
+.mcq-o.on .mcq-c::after{content:'';width:10px;height:10px;border-radius:2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* Toggle */
+.tgl-row{display:flex;align-items:center;gap:12px;margin-top:10px}
+.tgl-track{width:48px;height:28px;border-radius:14px;background:var(--border);cursor:pointer;position:relative;transition:background .25s;flex-shrink:0}
+.tgl-track.on{background:var(--purple)}
+.tgl-thumb{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.15);transition:transform .25s var(--spring)}
+.tgl-track.on .tgl-thumb{transform:translateX(20px)}
+.tgl-label{font-size:14px;font-weight:500;color:var(--text)}
+.cond{max-height:0;overflow:hidden;opacity:0;transition:max-height .4s var(--ease),opacity .25s,margin .25s;margin-top:0}
+.cond.vis{max-height:500px;opacity:1;margin-top:14px}
+
+/* Info comparison card */
+.info-card{padding:16px 18px;background:var(--bbg);border-radius:var(--r-sm);margin-top:14px;border-left:3px solid var(--blue)}
+.info-card.purple{background:var(--pbg);border-left-color:var(--purple)}
+.info-card.green{background:var(--gbg);border-left-color:var(--green)}
+.info-card-t{font-size:12px;font-weight:600;color:var(--blue);margin-bottom:6px;display:flex;align-items:center;gap:4px}
+.info-card.purple .info-card-t{color:var(--purple)}.info-card.green .info-card-t{color:var(--green)}
+.info-card-t svg{width:14px;height:14px}
+.info-card-b{font-size:12px;color:var(--t2);line-height:1.55}
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.compare-item{padding:12px;background:rgba(255,255,255,.5);border-radius:8px}
+.compare-item h5{font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px}
+.compare-item p{font-size:11px;color:var(--t3);line-height:1.4}
+.compare-item ul{list-style:none;padding:0;margin-top:6px}
+.compare-item ul li{font-size:11px;color:var(--t2);padding:2px 0;display:flex;align-items:center;gap:4px}
+.compare-item ul li::before{content:'✓';font-size:10px;color:var(--green);font-weight:700}
+
+/* Add-on card */
+.addon-card{padding:18px;border:1.5px solid var(--border);border-radius:var(--r-lg);margin-top:12px;transition:border-color .2s}
+.addon-card.active{border-color:var(--purple);background:rgba(176,56,250,.02)}
+.addon-hdr{display:flex;align-items:center;justify-content:space-between}
+.addon-name{font-size:14px;font-weight:600;color:var(--text)}
+.addon-price{font-size:12px;font-weight:500;color:var(--purple)}
+.addon-desc{font-size:12px;color:var(--t3);line-height:1.5;margin-top:6px}
+
+/* Credential groups */
+.cred-g{background:var(--card);border:1px solid var(--blt);border-radius:var(--r-lg);padding:24px;margin-bottom:16px;box-shadow:var(--sh-card)}
+.cred-g-t{font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.cred-g-t svg{width:18px;height:18px;color:var(--t3)}
+.cred-g-s{font-size:12px;color:var(--t3);margin-bottom:16px}
+.cred-entry{padding:16px;background:var(--bg);border-radius:var(--r-sm);margin-bottom:10px;position:relative}
+.cred-entry-num{font-size:10px;font-weight:600;color:var(--t4);margin-bottom:10px}
+.cred-remove{position:absolute;top:12px;right:12px;width:24px;height:24px;border-radius:6px;border:none;background:transparent;cursor:pointer;color:var(--t4);display:flex;align-items:center;justify-content:center;transition:all .12s}
+.cred-remove:hover{background:var(--rbg);color:var(--red)}
+.cred-remove svg{width:14px;height:14px}
+.add-btn{display:flex;align-items:center;gap:6px;padding:10px 16px;border:2px dashed var(--border);border-radius:var(--r-sm);cursor:pointer;font-family:var(--f);font-size:12px;font-weight:500;color:var(--t3);background:transparent;transition:all .15s;width:100%;justify-content:center}
+.add-btn:hover{border-color:var(--purple);color:var(--purple);background:var(--pbg)}
+.add-btn svg{width:14px;height:14px}
+.enc-notice{display:flex;align-items:center;gap:6px;padding:14px 16px;background:var(--gbg);border-radius:var(--r-sm);font-size:12px;font-weight:500;color:var(--green);margin-top:20px}
+.enc-notice svg{width:16px;height:16px;flex-shrink:0}
+
+/* Review accordion */
+.rev{background:var(--card);border:1px solid var(--blt);border-radius:var(--r-lg);margin-bottom:12px;overflow:hidden;box-shadow:var(--sh-card)}
+.rev-hdr{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;cursor:pointer;transition:background .1s}.rev-hdr:hover{background:var(--hover)}
+.rev-hdr-l{display:flex;align-items:center;gap:8px}
+.rev-chk{width:22px;height:22px;border-radius:6px;background:var(--green);display:flex;align-items:center;justify-content:center}.rev-chk svg{width:13px;height:13px;color:#fff}
+.rev-title{font-size:14px;font-weight:500;color:var(--text)}.rev-ct{font-size:12px;color:var(--t3)}
+.rev-chev{width:16px;height:16px;color:var(--t3);transition:transform .2s}.rev.open .rev-chev{transform:rotate(180deg)}
+.rev-body{display:none;padding:0 22px 16px;border-top:1px solid var(--blt)}.rev.open .rev-body{display:block}
+.rev-item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--blt);font-size:13px}.rev-item:last-of-type{border:none}
+.rev-item-l{color:var(--t3)}.rev-item-v{color:var(--text);text-align:right;max-width:60%}
+.rev-edit{font-size:11px;color:var(--purple);cursor:pointer;font-weight:500;margin-top:8px;display:inline-block}
+
+/* Bottom bar */
+.bbar{position:fixed;bottom:0;left:340px;right:0;z-index:90;background:rgba(255,255,255,.88);backdrop-filter:blur(20px);border-top:1px solid rgba(0,0,0,.06);padding:14px 48px;display:flex;align-items:center;justify-content:space-between}
+.bbar-l{display:flex;align-items:center;gap:12px}
+.bbar-prog-t{font-size:13px;font-weight:500;color:var(--t2)}
+.bbar-r{display:flex;gap:10px}
+.bn{display:flex;align-items:center;gap:8px;padding:0 24px;height:44px;border-radius:var(--r-md);font-family:var(--f);font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;border:none}
+.bn svg{width:16px;height:16px}
+.bn-back{background:var(--card);color:var(--t2);border:1.5px solid var(--border)}.bn-back:hover{border-color:var(--purple);color:var(--purple)}
+.bn-next{background:var(--purple);color:#fff}.bn-next:hover{background:var(--ph);box-shadow:0 4px 24px rgba(176,56,250,.2);transform:translateY(-1px)}
+.bn-submit{background:var(--text);color:#fff}.bn-submit:hover{background:#333}
+
+/* Tag input system */
+.tag-area{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border:1.5px solid var(--border);border-radius:var(--r-md);min-height:48px;cursor:text;transition:all .25s}
+.tag-area:focus-within{border-color:var(--purple);box-shadow:0 0 0 3.5px var(--pglow)}
+.tag-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:var(--r-full);background:var(--pbg);color:var(--purple);font-size:13px;font-weight:600;animation:tp .25s var(--spring)}
+.tag-pill .tag-x{cursor:pointer;font-size:14px;line-height:1;opacity:.6;transition:opacity .1s}.tag-pill .tag-x:hover{opacity:1}
+.tag-field{border:none;outline:none;font-family:var(--f);font-size:14px;font-weight:500;color:var(--text);min-width:120px;flex:1;background:transparent}
+.tag-field::placeholder{color:var(--t3);font-weight:400}
+.tag-sugs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag-sug{padding:5px 14px;border-radius:var(--r-full);border:1.5px solid var(--blt);background:var(--card);font-family:var(--f);font-size:12px;font-weight:500;color:var(--t2);cursor:pointer;transition:all .15s}
+.tag-sug:hover{border-color:var(--purple);color:var(--purple);background:var(--pbg)}
+.tag-sug.used{opacity:.35;pointer-events:none}
+
+/* Visual MCQ (mood board) */
+.vmcq{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.vc{border:2px solid var(--blt);border-radius:var(--r-md);overflow:hidden;cursor:pointer;transition:all .2s;position:relative}
+.vc:hover{border-color:#d0d0d0}.vc.on{border-color:var(--purple)}
+.vc-prev{height:80px}.vc-name{padding:10px 14px;font-size:12px;font-weight:500;color:var(--text);text-align:center}
+.vc-check{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:var(--purple);display:none;align-items:center;justify-content:center}
+.vc.on .vc-check{display:flex}.vc-check svg{width:13px;height:13px;color:#fff}
+
+/* Color picker */
+.color-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.color-sw{width:40px;height:40px;border-radius:var(--r-sm);position:relative;cursor:pointer;border:2px solid var(--blt);overflow:hidden}
+.color-sw input{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.add-color{width:40px;height:40px;border-radius:var(--r-sm);border:2px dashed var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;color:var(--t3);transition:all .15s}
+.add-color:hover{border-color:var(--purple);color:var(--purple)}
+
+/* URL input */
+.url-row{display:flex;align-items:center;gap:0;margin-bottom:8px}
+.url-pre{padding:0 12px;height:48px;display:flex;align-items:center;background:var(--blt);border:1.5px solid var(--border);border-right:none;border-radius:var(--r-md) 0 0 var(--r-md);font-size:12px;font-weight:500;color:var(--t3)}
+.url-row .inp{border-radius:0 var(--r-md) var(--r-md) 0}
+
+/* Slider */
+.slider-row{margin-bottom:8px}
+.slider-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--t3);margin-bottom:8px}
+.slider-track{height:8px;background:var(--blt);border-radius:4px;position:relative;cursor:pointer}
+.slider-fill{position:absolute;left:0;top:0;height:100%;background:var(--purple);border-radius:4px}
+.slider-thumb{position:absolute;top:50%;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50%;background:var(--card);border:2.5px solid var(--purple);box-shadow:0 1px 4px rgba(0,0,0,.1);cursor:grab}
+
+/* Rating */
+.rating-row{display:flex;gap:10px;align-items:center;margin-top:8px}
+.rating-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--t3);margin-top:6px}
+.rating-c{width:44px;height:44px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:var(--t2);cursor:pointer;transition:all .2s}
+.rating-c:hover{border-color:var(--purple);color:var(--purple)}
+.rating-c.on{border-color:var(--purple);background:var(--purple);color:#fff}
+
+/* Competitor rows */
+.comp-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.comp-num{width:28px;height:28px;border-radius:50%;background:var(--blt);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--t3);flex-shrink:0}
+
+/* Upload zone */
+.upload-zone{padding:24px;border:2px dashed var(--border);border-radius:var(--r-md);text-align:center;cursor:pointer;transition:all .15s}
+.upload-zone:hover{border-color:var(--purple);background:var(--pbg)}
+.upload-zone svg{width:22px;height:22px;color:var(--t3);margin-bottom:6px}
+.upload-text{font-size:13px;font-weight:500;color:var(--t2)}.upload-hint{font-size:11px;color:var(--t3);margin-top:3px}
+
+/* Toast */
+.toast{position:fixed;top:16px;right:16px;padding:12px 18px;border-radius:var(--r-md);background:var(--card);box-shadow:0 12px 40px rgba(0,0,0,.08);border:1px solid var(--blt);display:flex;align-items:center;gap:8px;z-index:1000;transform:translateX(120%);transition:transform .4s var(--spring);font-size:13px;font-weight:500;color:var(--text)}.toast.show{transform:translateX(0)}.toast svg{width:18px;height:18px;color:var(--green);flex-shrink:0}
+
+@keyframes fu{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes tp{0%{opacity:0;transform:scale(.8)}100%{opacity:1;transform:scale(1)}}
+.q:nth-child(1){animation:fu .4s var(--ease) .05s both}.q:nth-child(2){animation:fu .4s var(--ease) .1s both}.q:nth-child(3){animation:fu .4s var(--ease) .15s both}.q:nth-child(4){animation:fu .4s var(--ease) .2s both}.q:nth-child(5){animation:fu .4s var(--ease) .25s both}.q:nth-child(6){animation:fu .4s var(--ease) .3s both}.q:nth-child(7){animation:fu .4s var(--ease) .35s both}.q:nth-child(8){animation:fu .4s var(--ease) .4s both}.q:nth-child(9){animation:fu .4s var(--ease) .45s both}.q:nth-child(10){animation:fu .4s var(--ease) .5s both}.q:nth-child(11){animation:fu .4s var(--ease) .55s both}
+
+/* ═══ MOBILE TOP NAV — Replaces left panel on small screens ═══ */
+.mob-nav{display:none;position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(248,248,246,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(0,0,0,.04)}
+.mob-nav-top{display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:52px}
+.mob-logo{display:flex;align-items:baseline;font-size:16px;letter-spacing:-.2px}.mob-logo .re{font-weight:300;color:var(--t3)}.mob-logo .sl{font-weight:700;color:var(--purple)}.mob-logo .st{font-weight:700;color:var(--text)}
+.mob-right{display:flex;align-items:center;gap:10px}
+.mob-pct{font-size:11px;font-weight:600;color:var(--purple)}
+.mob-av{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--purple),#d97bff);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#fff}
+.mob-tabs{display:flex;gap:5px;padding:0 20px 10px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.mob-tabs::-webkit-scrollbar{display:none}
+.mob-tab{padding:5px 14px;border-radius:var(--r-full);font-size:11px;font-weight:500;cursor:pointer;border:1.5px solid transparent;transition:all .2s;background:transparent;color:var(--t3);font-family:var(--f);white-space:nowrap;flex-shrink:0}
+.mob-tab:hover{color:var(--t2);background:rgba(0,0,0,.02)}
+.mob-tab.on{background:var(--pbg);color:var(--purple);border-color:rgba(176,56,250,.15)}
+.mob-tab.done{color:var(--green)}.mob-tab.done::before{content:'✓ ';font-size:9px}
+.mob-prog{height:3px;background:var(--blt)}.mob-prog-fill{height:100%;background:var(--purple);transition:width .6s var(--ease);border-radius:0 2px 2px 0}
+
+@media(max-width:900px){
+  .left-panel{display:none}
+  .right-panel{margin-left:0}
+  .bbar{left:0}
+  .content{padding:24px 20px 140px}
+  .mob-nav{display:block}
+  .right-panel{padding-top:96px}
+  .mcq{grid-template-columns:1fr 1fr}
+  .mcq.c3{grid-template-columns:1fr 1fr}
+  .vmcq{grid-template-columns:1fr 1fr}
+  .compare-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ MOBILE TOP NAV (visible ≤900px only) ═══ -->
+<div class="mob-nav" id="mob-nav">
+  <div class="mob-nav-top">
+    <div class="mob-logo"><span class="re">re</span><span class="sl">/</span><span class="st">start</span></div>
+    <div class="mob-right"><span class="mob-pct" id="mob-pct">10%</span><div class="mob-av">AK</div></div>
+  </div>
+  <div class="mob-tabs" id="mob-tabs">
+    <button class="mob-tab on" onclick="go('company')">Company</button>
+    <button class="mob-tab" onclick="go('branding')">Branding</button>
+    <button class="mob-tab" onclick="go('marketing')">Marketing</button>
+    <button class="mob-tab" onclick="go('sales')">Sales</button>
+    <button class="mob-tab" onclick="go('tech')">Tech Stack</button>
+    <button class="mob-tab" onclick="go('cred')">Credentials</button>
+    <button class="mob-tab" onclick="go('review')">Review</button>
+  </div>
+  <div class="mob-prog"><div class="mob-prog-fill" id="mob-prog-fill" style="width:10%"></div></div>
+</div>
+
+<!-- ═══ LEFT PANEL ═══ -->
+<div class="left-panel">
+  <div class="lp-logo"><span class="re">re</span><span class="sl">/</span><span class="st">start</span></div>
+
+  <div class="lp-progress">
+    <div class="prog-ring"><svg viewBox="0 0 52 52"><circle class="bg" cx="26" cy="26" r="22"/><circle class="fill" id="prog-circle" cx="26" cy="26" r="22" stroke-dasharray="138.2" stroke-dashoffset="124"/></svg><div class="prog-pct" id="prog-pct">10%</div></div>
+    <div class="prog-label"><strong>Onboarding</strong><br>in progress</div>
+  </div>
+
+  <div class="lp-nav" id="lp-nav">
+    <div class="lp-item active" data-pg="company" onclick="go('company')">
+      <div class="lp-num active">1</div>
+      <div class="lp-info"><div class="lp-name">Company</div><div class="lp-desc">Business fundamentals, structure, market position, and competitive landscape.</div><div class="lp-est">~8 min · 15 questions</div></div>
+    </div>
+    <div class="lp-item" data-pg="branding" onclick="go('branding')">
+      <div class="lp-num upcoming">2</div>
+      <div class="lp-info"><div class="lp-name">Branding</div><div class="lp-desc">Visual identity, personality, colors, fonts, and tone of voice.</div><div class="lp-est">~7 min · 11 questions</div></div>
+    </div>
+    <div class="lp-item" data-pg="marketing" onclick="go('marketing')">
+      <div class="lp-num upcoming">3</div>
+      <div class="lp-info"><div class="lp-name">Marketing</div><div class="lp-desc">Goals, channels, content strategy, and growth plans.</div><div class="lp-est">~5 min · 10 questions</div></div>
+    </div>
+    <div class="lp-item" data-pg="sales" onclick="go('sales')">
+      <div class="lp-num upcoming">4</div>
+      <div class="lp-info"><div class="lp-name">Sales</div><div class="lp-desc">Sales process, pipeline, CRM needs, and revenue model.</div><div class="lp-est">~5 min · 9 questions</div></div>
+    </div>
+    <div class="lp-item" data-pg="tech" onclick="go('tech')">
+      <div class="lp-num upcoming">5</div>
+      <div class="lp-info"><div class="lp-name">Tech Stack</div><div class="lp-desc">Domain, hosting, email, CRM, and infrastructure add-ons.</div><div class="lp-est">~5 min · 6 questions</div></div>
+    </div>
+    <div class="lp-item" data-pg="cred" onclick="go('cred')">
+      <div class="lp-num upcoming">6</div>
+      <div class="lp-info"><div class="lp-name">Credentials</div><div class="lp-desc">Securely share access to existing accounts we'll need.</div><div class="lp-est">~5 min · Encrypted</div></div>
+    </div>
+    <div class="lp-item" data-pg="review" onclick="go('review')">
+      <div class="lp-num upcoming">7</div>
+      <div class="lp-info"><div class="lp-name">Review & Submit</div><div class="lp-desc">Verify all your answers before starting AI analysis.</div><div class="lp-est">~3 min</div></div>
+    </div>
+  </div>
+
+  <div class="lp-user"><div class="lp-av">AK</div><div><div class="lp-uname">Alex Kaplan</div><div class="lp-uemail">alex@kairosdigital.io</div></div></div>
+</div>
+
+<!-- ═══ RIGHT PANEL ═══ -->
+<div class="right-panel">
+
+<!-- COMPANY -->
+<div class="page on" id="pg-company">
+  <div class="content">
+    <div class="sec-hdr"><div class="sec-badge company"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Section A</div><h1>Company Information</h1><p>Help us understand your business fundamentals, structure, and market position.</p><div class="q-count"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>15 questions · ~8 min</div></div>
+
+    <div class="q"><div class="q-num">A1</div><div class="q-label">What is your company's legal name?<span class="req"></span></div><div class="q-hint">The official registered name of your business entity.</div><input class="inp" placeholder="e.g. Acme Solutions Ltd."></div>
+    <div class="q"><div class="q-num">A2</div><div class="q-label">Do you have a trading name that differs?</div><div class="tgl-row"><div class="tgl-track" onclick="tgl(this,'a2-f')"><div class="tgl-thumb"></div></div><span class="tgl-label">Yes, we use a different brand name</span></div><div class="cond" id="a2-f"><input class="inp" placeholder="Your brand / trading name"></div></div>
+    <div class="q"><div class="q-num">A3</div><div class="q-label">When was the company founded?<span class="req"></span></div><input class="inp inp-s" type="number" placeholder="e.g. 2021" min="1900" max="2026"></div>
+    <div class="q"><div class="q-num">A5</div><div class="q-label">Where is your company headquartered?<span class="req"></span></div><div class="inp-row"><input class="inp" placeholder="Country"><input class="inp" placeholder="City"></div></div>
+    <div class="q"><div class="q-num">A7</div><div class="q-label">What industry or sector?<span class="req"></span></div><input class="inp" placeholder="Start typing to search..." list="ind"><datalist id="ind"><option value="Digital Marketing"><option value="Software & SaaS"><option value="E-commerce"><option value="Consulting"><option value="Healthcare"><option value="Financial Services"><option value="Education"><option value="Real Estate"></datalist></div>
+    <div class="q"><div class="q-num">A8</div><div class="q-label">How would you describe your company in one sentence?<span class="req"></span></div><div class="q-hint">This will help shape your brand positioning.</div><input class="inp" placeholder="We help [audience] achieve [outcome] through [method]" maxlength="200" oninput="this.nextElementSibling.textContent=this.value.length+' / 200'"><div class="char-ct">0 / 200</div></div>
+    <div class="q"><div class="q-num">A9</div><div class="q-label">What products or services do you offer?<span class="req"></span></div><textarea class="txa" placeholder="Describe your core offerings..." maxlength="500" oninput="this.nextElementSibling.textContent=this.value.length+' / 500'"></textarea><div class="char-ct">0 / 500</div></div>
+    <div class="q"><div class="q-num">A11</div><div class="q-label">What is your company's current stage?<span class="req"></span></div><div class="mcq"><div class="mcq-o" onclick="sel(this,'a11')"><div class="mcq-r"></div>Pre-revenue</div><div class="mcq-o" onclick="sel(this,'a11')"><div class="mcq-r"></div>Early Stage</div><div class="mcq-o" onclick="sel(this,'a11')"><div class="mcq-r"></div>Growth</div><div class="mcq-o" onclick="sel(this,'a11')"><div class="mcq-r"></div>Established</div><div class="mcq-o" onclick="sel(this,'a11')"><div class="mcq-r"></div>Pivoting</div><div class="mcq-o" onclick="sel(this,'a11')"><div class="mcq-r"></div>Relaunching</div></div></div>
+    <div class="q"><div class="q-num">A12</div><div class="q-label">How many employees?<span class="req"></span></div><div class="mcq c3"><div class="mcq-o" onclick="sel(this,'a12')"><div class="mcq-r"></div>Solo</div><div class="mcq-o" onclick="sel(this,'a12')"><div class="mcq-r"></div>2–5</div><div class="mcq-o" onclick="sel(this,'a12')"><div class="mcq-r"></div>6–15</div><div class="mcq-o" onclick="sel(this,'a12')"><div class="mcq-r"></div>16–50</div><div class="mcq-o" onclick="sel(this,'a12')"><div class="mcq-r"></div>51–200</div><div class="mcq-o" onclick="sel(this,'a12')"><div class="mcq-r"></div>200+</div></div></div>
+    <div class="q"><div class="q-num">A14</div><div class="q-label">Who are your top 3 competitors?</div><div class="q-hint">Optional — helps the AI understand your market.</div><div class="comp-row"><div class="comp-num">1</div><input class="inp" placeholder="Competitor name"></div><div class="comp-row"><div class="comp-num">2</div><input class="inp" placeholder="Competitor name"></div><div class="comp-row"><div class="comp-num">3</div><input class="inp" placeholder="Competitor name"></div></div>
+    <div class="q"><div class="q-num">A15</div><div class="q-label">What makes you different?<span class="req"></span></div><textarea class="txa" placeholder="Your unique value proposition..." maxlength="500"></textarea></div>
+  </div>
+  <div class="bbar"><div class="bbar-l"><div class="bbar-prog-t">Section A · Company</div></div><div class="bbar-r"><button class="bn bn-next" onclick="go('branding')">Next: Branding <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></button></div></div>
+</div>
+
+<!-- BRANDING -->
+<div class="page" id="pg-branding">
+  <div class="content">
+    <div class="sec-hdr"><div class="sec-badge branding"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17" cy="12" r="2"/><circle cx="7" cy="11" r="2.5"/></svg>Section B</div><h1>Branding</h1><p>Define the visual and emotional identity of your brand.</p><div class="q-count"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>11 questions · ~7 min</div></div>
+
+    <div class="q"><div class="q-num">B1</div><div class="q-label">Do you currently have a logo?</div><div class="tgl-row"><div class="tgl-track" onclick="tgl(this,'b1-up')"><div class="tgl-thumb"></div></div><span class="tgl-label">Yes, I have a logo</span></div><div class="cond" id="b1-up"><div class="upload-zone" onclick="toast('Uploading...')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><div class="upload-text">Click to upload or drag and drop</div><div class="upload-hint">PNG, SVG, or AI · Max 10MB</div></div></div></div>
+    <div class="q"><div class="q-num">B3</div><div class="q-label">What 5 words best describe your brand?<span class="req"></span></div><div class="q-hint">Select from suggestions or type your own. Max 5.</div><div class="tag-area" id="tag-area" onclick="document.getElementById('tag-f').focus()"><input type="text" class="tag-field" id="tag-f" placeholder="Type and press Enter..." onkeydown="tagKey(event)"></div><div class="tag-sugs" id="tag-sugs"><button class="tag-sug" onclick="addSug(this)">Bold</button><button class="tag-sug" onclick="addSug(this)">Minimal</button><button class="tag-sug" onclick="addSug(this)">Trustworthy</button><button class="tag-sug" onclick="addSug(this)">Playful</button><button class="tag-sug" onclick="addSug(this)">Luxurious</button><button class="tag-sug" onclick="addSug(this)">Innovative</button><button class="tag-sug" onclick="addSug(this)">Warm</button><button class="tag-sug" onclick="addSug(this)">Edgy</button><button class="tag-sug" onclick="addSug(this)">Corporate</button><button class="tag-sug" onclick="addSug(this)">Friendly</button><button class="tag-sug" onclick="addSug(this)">Premium</button><button class="tag-sug" onclick="addSug(this)">Approachable</button></div></div>
+    <div class="q"><div class="q-num">B4</div><div class="q-label">Select brand styles that resonate with you</div><div class="q-hint">Choose up to 3.</div><div class="vmcq"><div class="vc" onclick="togVC(this)"><div class="vc-prev" style="background:linear-gradient(135deg,#1a1a2e,#16213e)"></div><div class="vc-name">Dark & Minimal</div><div class="vc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div></div><div class="vc" onclick="togVC(this)"><div class="vc-prev" style="background:linear-gradient(135deg,#f8f9fa,#e9ecef)"></div><div class="vc-name">Clean & Light</div><div class="vc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div></div><div class="vc" onclick="togVC(this)"><div class="vc-prev" style="background:linear-gradient(135deg,#ff6b6b,#ffa07a)"></div><div class="vc-name">Bold & Warm</div><div class="vc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div></div><div class="vc" onclick="togVC(this)"><div class="vc-prev" style="background:linear-gradient(135deg,#a8edea,#fed6e3)"></div><div class="vc-name">Soft & Pastel</div><div class="vc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div></div><div class="vc" onclick="togVC(this)"><div class="vc-prev" style="background:linear-gradient(135deg,#2d3436,#636e72)"></div><div class="vc-name">Industrial & Raw</div><div class="vc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div></div><div class="vc" onclick="togVC(this)"><div class="vc-prev" style="background:linear-gradient(135deg,#6c5ce7,#a29bfe)"></div><div class="vc-name">Modern & Tech</div><div class="vc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div></div></div></div>
+    <div class="q"><div class="q-num">B5</div><div class="q-label">Preferred brand colors?</div><div class="q-hint">Click swatches to pick. Up to 5.</div><div class="color-row" id="clr-row"><div class="color-sw" style="background:#1a1a2e"><input type="color" value="#1a1a2e" oninput="this.parentElement.style.background=this.value"></div><div class="color-sw" style="background:#0ea5e9"><input type="color" value="#0ea5e9" oninput="this.parentElement.style.background=this.value"></div><div class="add-color" onclick="addClr()">+</div></div></div>
+    <div class="q"><div class="q-num">B7</div><div class="q-label">Preferred font style?<span class="req"></span></div><div class="mcq c3"><div class="mcq-o" onclick="sel(this,'b7')" style="font-family:Georgia,serif"><div class="mcq-r"></div>Serif</div><div class="mcq-o" onclick="sel(this,'b7')"><div class="mcq-r"></div>Sans-Serif</div><div class="mcq-o" onclick="sel(this,'b7')" style="font-family:cursive"><div class="mcq-r"></div>Script</div><div class="mcq-o" onclick="sel(this,'b7')" style="font-family:monospace"><div class="mcq-r"></div>Slab</div><div class="mcq-o" onclick="sel(this,'b7')"><div class="mcq-r"></div>Modern</div><div class="mcq-o" onclick="sel(this,'b7')"><div class="mcq-r"></div>No Preference</div></div></div>
+    <div class="q"><div class="q-num">B9</div><div class="q-label">Tone of voice?<span class="req"></span></div><div class="slider-row"><div class="slider-labels"><span>Formal</span><span>Casual</span></div><div class="slider-track" onclick="sld(event,this)"><div class="slider-fill" style="width:60%"></div><div class="slider-thumb" style="left:60%"></div></div></div><div class="slider-row" style="margin-top:16px"><div class="slider-labels"><span>Serious</span><span>Playful</span></div><div class="slider-track" onclick="sld(event,this)"><div class="slider-fill" style="width:35%"></div><div class="slider-thumb" style="left:35%"></div></div></div><div class="slider-row" style="margin-top:16px"><div class="slider-labels"><span>Authoritative</span><span>Friendly</span></div><div class="slider-track" onclick="sld(event,this)"><div class="slider-fill" style="width:70%"></div><div class="slider-thumb" style="left:70%"></div></div></div></div>
+    <div class="q"><div class="q-num">B8</div><div class="q-label">2–3 websites you admire</div><div class="q-hint">Design references for our team.</div><div class="url-row"><span class="url-pre">https://</span><input class="inp" placeholder="example.com"></div><div class="url-row"><span class="url-pre">https://</span><input class="inp" placeholder="another-site.com"></div><div class="url-row"><span class="url-pre">https://</span><input class="inp" placeholder="optional-third.com"></div></div>
+  </div>
+  <div class="bbar"><div class="bbar-l"><div class="bbar-prog-t">Section B · Branding</div></div><div class="bbar-r"><button class="bn bn-back" onclick="go('company')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>Company</button><button class="bn bn-next" onclick="go('marketing')">Next: Marketing <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></button></div></div>
+</div>
+
+<!-- MARKETING -->
+<div class="page" id="pg-marketing">
+  <div class="content">
+    <div class="sec-hdr"><div class="sec-badge marketing"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Section C</div><h1>Marketing</h1><p>Your marketing goals, channels, content strategy, and growth plans.</p><div class="q-count"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>10 questions · ~5 min</div></div>
+    <div class="q"><div class="q-num">C2</div><div class="q-label">Current marketing channels?<span class="req"></span></div><div class="q-hint">Select all that apply.</div><div class="mcq"><div class="mcq-o" onclick="multi(this)"><div class="mcq-c"></div>Website</div><div class="mcq-o" onclick="multi(this)"><div class="mcq-c"></div>Social Media</div><div class="mcq-o" onclick="multi(this)"><div class="mcq-c"></div>Email</div><div class="mcq-o" onclick="multi(this)"><div class="mcq-c"></div>SEO</div><div class="mcq-o" onclick="multi(this)"><div class="mcq-c"></div>Paid Ads</div><div class="mcq-o" onclick="multi(this)"><div class="mcq-c"></div>Content</div><div class="mcq-o" onclick="multi(this)"><div class="mcq-c"></div>Referrals</div><div class="mcq-o" onclick="multi(this)"><div class="mcq-c"></div>Events</div></div></div>
+    <div class="q"><div class="q-num">C4</div><div class="q-label">Rate your current online presence<span class="req"></span></div><div class="q-hint">1 = Nonexistent, 5 = Strong</div><div class="rating-row"><div class="rating-c" onclick="rate(this)">1</div><div class="rating-c" onclick="rate(this)">2</div><div class="rating-c" onclick="rate(this)">3</div><div class="rating-c" onclick="rate(this)">4</div><div class="rating-c" onclick="rate(this)">5</div></div><div class="rating-labels"><span>Nonexistent</span><span>Strong</span></div></div>
+    <div class="q"><div class="q-num">C5</div><div class="q-label">Describe your ideal customer<span class="req"></span></div><textarea class="txa" placeholder="Who are they? What do they need?"></textarea></div>
+    <div class="q"><div class="q-num">C7</div><div class="q-label">Social platforms to focus on?<span class="req"></span></div><div class="mcq c3"><div class="mcq-o" onclick="multi(this)"><div class="mcq-c"></div>Instagram</div><div class="mcq-o" onclick="multi(this)"><div class="mcq-c"></div>LinkedIn</div><div class="mcq-o" onclick="multi(this)"><div class="mcq-c"></div>X (Twitter)</div><div class="mcq-o" onclick="multi(this)"><div class="mcq-c"></div>Facebook</div><div class="mcq-o" onclick="multi(this)"><div class="mcq-c"></div>TikTok</div><div class="mcq-o" onclick="multi(this)"><div class="mcq-c"></div>YouTube</div></div></div>
+  </div>
+  <div class="bbar"><div class="bbar-l"><div class="bbar-prog-t">Section C · Marketing</div></div><div class="bbar-r"><button class="bn bn-back" onclick="go('branding')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>Branding</button><button class="bn bn-next" onclick="go('sales')">Next: Sales <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></button></div></div>
+</div>
+
+<!-- SALES -->
+<div class="page" id="pg-sales">
+  <div class="content">
+    <div class="sec-hdr"><div class="sec-badge sales"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M16 8l-4 4-4-4"/></svg>Section D</div><h1>Sales</h1><p>Sales process, pipeline, and revenue model.</p><div class="q-count"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>9 questions · ~5 min</div></div>
+    <div class="q"><div class="q-num">D1</div><div class="q-label">How do customers find you?<span class="req"></span></div><div class="mcq"><div class="mcq-o" onclick="multi(this)"><div class="mcq-c"></div>Referrals</div><div class="mcq-o" onclick="multi(this)"><div class="mcq-c"></div>Google</div><div class="mcq-o" onclick="multi(this)"><div class="mcq-c"></div>Social Media</div><div class="mcq-o" onclick="multi(this)"><div class="mcq-c"></div>Cold Outreach</div><div class="mcq-o" onclick="multi(this)"><div class="mcq-c"></div>Events</div><div class="mcq-o" onclick="multi(this)"><div class="mcq-c"></div>Paid Ads</div></div></div>
+    <div class="q"><div class="q-num">D3</div><div class="q-label">Current CRM?<span class="req"></span></div><div class="mcq c3"><div class="mcq-o" onclick="sel(this,'d3')"><div class="mcq-r"></div>Yes, HubSpot</div><div class="mcq-o" onclick="sel(this,'d3')"><div class="mcq-r"></div>Yes, other</div><div class="mcq-o" onclick="sel(this,'d3')"><div class="mcq-r"></div>No CRM</div></div></div>
+    <div class="q"><div class="q-num">D5</div><div class="q-label">Average deal size?</div><div class="mcq c3"><div class="mcq-o" onclick="sel(this,'d5')"><div class="mcq-r"></div>Under $1K</div><div class="mcq-o" onclick="sel(this,'d5')"><div class="mcq-r"></div>$1K–$5K</div><div class="mcq-o" onclick="sel(this,'d5')"><div class="mcq-r"></div>$5K–$25K</div><div class="mcq-o" onclick="sel(this,'d5')"><div class="mcq-r"></div>$25K–$100K</div><div class="mcq-o" onclick="sel(this,'d5')"><div class="mcq-r"></div>$100K+</div><div class="mcq-o" onclick="sel(this,'d5')"><div class="mcq-r"></div>Varies</div></div></div>
+    <div class="q"><div class="q-num">D7</div><div class="q-label">Average sales cycle?</div><div class="mcq c3"><div class="mcq-o" onclick="sel(this,'d7')"><div class="mcq-r"></div>Same day</div><div class="mcq-o" onclick="sel(this,'d7')"><div class="mcq-r"></div>1–7 days</div><div class="mcq-o" onclick="sel(this,'d7')"><div class="mcq-r"></div>1–4 weeks</div><div class="mcq-o" onclick="sel(this,'d7')"><div class="mcq-r"></div>1–3 months</div><div class="mcq-o" onclick="sel(this,'d7')"><div class="mcq-r"></div>3–6 months</div><div class="mcq-o" onclick="sel(this,'d7')"><div class="mcq-r"></div>6+ months</div></div></div>
+  </div>
+  <div class="bbar"><div class="bbar-l"><div class="bbar-prog-t">Section D · Sales</div></div><div class="bbar-r"><button class="bn bn-back" onclick="go('marketing')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>Marketing</button><button class="bn bn-next" onclick="go('tech')">Next: Tech Stack <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></button></div></div>
+</div>
+
+<!-- TECH STACK — Fully dynamic with conditional flows -->
+<div class="page" id="pg-tech">
+  <div class="content">
+    <div class="sec-hdr"><div class="sec-badge tech"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>Tech Stack</div><h1>Tech Stack</h1><p>Configure your domain, hosting, email, CRM, and infrastructure add-ons.</p><div class="q-count"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>6+ questions · ~5 min</div></div>
+
+    <!-- T1: Domain -->
+    <div class="q"><div class="q-num">T1</div><div class="q-label">Do you already own a domain name?<span class="req"></span></div><div class="mcq"><div class="mcq-o" onclick="sel(this,'t1');document.getElementById('t1-yes').classList.add('vis');document.getElementById('t1-no').classList.remove('vis')"><div class="mcq-r"></div>Yes, I own one</div><div class="mcq-o" onclick="sel(this,'t1');document.getElementById('t1-no').classList.add('vis');document.getElementById('t1-yes').classList.remove('vis')"><div class="mcq-r"></div>No, I need one</div></div>
+      <!-- Conditional: owns domain -->
+      <div class="cond" id="t1-yes">
+        <div style="margin-bottom:12px"><label class="f-label">Domain name</label><input class="inp" placeholder="e.g. kairosdigital.io"></div>
+        <div class="q-label" style="font-size:14px;margin-bottom:8px">Do you have hosting?</div>
+        <div class="mcq"><div class="mcq-o" onclick="sel(this,'t1h');document.getElementById('t1h-yes').classList.add('vis')"><div class="mcq-r"></div>Yes</div><div class="mcq-o" onclick="sel(this,'t1h');document.getElementById('t1h-yes').classList.remove('vis')"><div class="mcq-r"></div>No</div></div>
+        <div class="cond" id="t1h-yes"><div class="f-row" style="margin-top:10px"><div><label class="f-label">Hosting provider</label><input class="inp" placeholder="e.g. Bluehost, SiteGround"></div><div><label class="f-label">Login email</label><input class="inp" placeholder="login@email.com"></div></div><div class="f-row"><div><label class="f-label">Password</label><input class="inp" type="password" placeholder="••••••••"></div><div></div></div></div>
+        <div style="margin-top:12px"><div class="q-label" style="font-size:14px;margin-bottom:8px">Domain registrar access</div><div class="f-row"><div><label class="f-label">Registrar</label><input class="inp" placeholder="e.g. Namecheap, GoDaddy"></div><div><label class="f-label">Login email</label><input class="inp" placeholder="login@email.com"></div></div><div class="f-row"><div><label class="f-label">Password</label><input class="inp" type="password" placeholder="••••••••"></div><div></div></div></div>
+      </div>
+      <!-- Conditional: needs domain -->
+      <div class="cond" id="t1-no"><div class="info-card green"><div class="info-card-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>We'll help you register</div><div class="info-card-b">We'll help you find and register a domain name that fits your brand. This will be set up during the project.</div></div></div>
+    </div>
+
+    <!-- T2: Email with comparison -->
+    <div class="q"><div class="q-num">T2</div><div class="q-label">Email platform preference?<span class="req"></span></div><div class="mcq c3"><div class="mcq-o" onclick="sel(this,'t2')"><div class="mcq-r"></div>Google Workspace</div><div class="mcq-o" onclick="sel(this,'t2')"><div class="mcq-r"></div>Microsoft 365</div><div class="mcq-o" onclick="sel(this,'t2')"><div class="mcq-r"></div>Already have one</div></div>
+      <div class="info-card" style="margin-top:14px"><div class="info-card-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>Comparison</div><div class="compare-grid"><div class="compare-item"><h5>Google Workspace</h5><p>Best for teams using Google ecosystem</p><ul><li>Gmail, Drive, Docs, Sheets</li><li>15GB–5TB per user</li><li>Easy collaboration</li><li>HubSpot native integration</li></ul></div><div class="compare-item"><h5>Microsoft 365</h5><p>Best for enterprise & Office-heavy workflows</p><ul><li>Outlook, OneDrive, Word, Excel</li><li>1TB OneDrive per user</li><li>Teams for communication</li><li>Advanced security features</li></ul></div></div></div>
+    </div>
+
+    <!-- T4: HubSpot with comparison -->
+    <div class="q"><div class="q-num">T4</div><div class="q-label">Which HubSpot product do you need?<span class="req"></span></div><div class="mcq c3"><div class="mcq-o" onclick="sel(this,'t4')"><div class="mcq-r"></div>Sales Professional</div><div class="mcq-o" onclick="sel(this,'t4')"><div class="mcq-r"></div>Service Professional</div><div class="mcq-o" onclick="sel(this,'t4')"><div class="mcq-r"></div>Both</div></div>
+      <div class="info-card purple" style="margin-top:14px"><div class="info-card-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>Included in your package</div><div class="compare-grid"><div class="compare-item"><h5>Sales Professional</h5><p>Close more deals with automation</p><ul><li>Pipeline management</li><li>Email sequences & templates</li><li>Meeting scheduler</li><li>Deal forecasting</li></ul></div><div class="compare-item"><h5>Service Professional</h5><p>Deliver exceptional support</p><ul><li>Ticketing system</li><li>Knowledge base</li><li>Customer feedback surveys</li><li>SLA automation</li></ul></div></div></div>
+    </div>
+
+    <!-- T5: AskElephant add-on -->
+    <div class="q"><div class="q-num">T5</div><div class="q-label">Add AskElephant to your subscription?</div><div class="addon-card" id="addon-ae"><div class="addon-hdr"><div class="addon-name">AskElephant</div><div class="addon-price">+$49/mo</div></div><div class="addon-desc">AI-powered knowledge assistant for internal docs and customer queries. Integrates with HubSpot to provide instant answers from your knowledge base, reducing support ticket volume by up to 40%.</div><div class="tgl-row" style="margin-top:12px"><div class="tgl-track" onclick="tgl(this,null);this.closest('.addon-card').classList.toggle('active')"><div class="tgl-thumb"></div></div><span class="tgl-label">Yes, add AskElephant</span></div></div></div>
+
+    <!-- T6: ManyChat add-on -->
+    <div class="q"><div class="q-num">T6</div><div class="q-label">Add ManyChat to your subscription?</div><div class="addon-card" id="addon-mc"><div class="addon-hdr"><div class="addon-name">ManyChat</div><div class="addon-price">+$29/mo</div></div><div class="addon-desc">Chat marketing automation for Instagram, WhatsApp, and Messenger. Automate lead capture from social DMs, run drip campaigns through chat, and integrate with HubSpot for a unified pipeline.</div><div class="tgl-row" style="margin-top:12px"><div class="tgl-track" onclick="tgl(this,null);this.closest('.addon-card').classList.toggle('active')"><div class="tgl-thumb"></div></div><span class="tgl-label">Yes, add ManyChat</span></div></div></div>
+  </div>
+  <div class="bbar"><div class="bbar-l"><div class="bbar-prog-t">Tech Stack</div></div><div class="bbar-r"><button class="bn bn-back" onclick="go('sales')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>Sales</button><button class="bn bn-next" onclick="go('cred')">Next: Credentials <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></button></div></div>
+</div>
+
+<!-- CREDENTIALS — Dynamic add/remove -->
+<div class="page" id="pg-cred">
+  <div class="content">
+    <div class="sec-hdr"><div class="sec-badge cred"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="16" r="1"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Credentials</div><h1>Credentials & Access</h1><p>Securely share access to your existing accounts. All data is AES-256 encrypted.</p></div>
+
+    <!-- Social Media — Dynamic -->
+    <div class="cred-g"><div class="cred-g-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>Social Media Accounts</div><div class="cred-g-s">Add all social media accounts you want us to manage.</div>
+      <div id="sm-list">
+        <div class="cred-entry"><div class="cred-entry-num">Account 1</div><div class="f-row"><div><label class="f-label">Platform</label><select class="inp"><option>Instagram</option><option>LinkedIn</option><option>Facebook</option><option>X (Twitter)</option><option>TikTok</option><option>YouTube</option></select></div><div><label class="f-label">Profile URL</label><input class="inp" placeholder="https://instagram.com/..."></div></div><div class="f-row"><div><label class="f-label">Username / Email</label><input class="inp" placeholder="login@email.com"></div><div><label class="f-label">Password</label><input class="inp" type="password" placeholder="••••••••"></div></div></div>
+      </div>
+      <button class="add-btn" onclick="addSM()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add another social account</button>
+    </div>
+
+    <!-- Other tools — Dynamic -->
+    <div class="cred-g"><div class="cred-g-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="16" r="1"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Other Tool Access</div><div class="cred-g-s">Any other tools you want re/start to integrate or manage.</div>
+      <div id="other-list">
+        <div class="cred-entry"><div class="cred-entry-num">Tool 1</div><div class="f-row"><div><label class="f-label">Tool name</label><input class="inp" placeholder="e.g. Mailchimp, Canva, Zapier"></div><div><label class="f-label">Login URL</label><input class="inp" placeholder="https://..."></div></div><div class="f-row"><div><label class="f-label">Username / Email</label><input class="inp" placeholder="login@email.com"></div><div><label class="f-label">Password</label><input class="inp" type="password" placeholder="••••••••"></div></div></div>
+      </div>
+      <button class="add-btn" onclick="addOther()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add another tool</button>
+    </div>
+
+    <div class="enc-notice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>All passwords are AES-256-GCM encrypted before storage and auto-purged 30 days after project completion.</div>
+  </div>
+  <div class="bbar"><div class="bbar-l"><div class="bbar-prog-t">Credentials</div></div><div class="bbar-r"><button class="bn bn-back" onclick="go('tech')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>Tech Stack</button><button class="bn bn-next" onclick="go('review')">Next: Review <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></button></div></div>
+</div>
+
+<!-- REVIEW -->
+<div class="page" id="pg-review">
+  <div class="content">
+    <div class="sec-hdr"><div class="sec-badge review"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>Review</div><h1>Review & Submit</h1><p>Verify your answers before we start processing.</p></div>
+    <div class="rev open" onclick="this.classList.toggle('open')"><div class="rev-hdr"><div class="rev-hdr-l"><div class="rev-chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div><span class="rev-title">Company</span><span class="rev-ct">· 15 questions</span></div><svg class="rev-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></div><div class="rev-body"><div class="rev-item"><span class="rev-item-l">Legal Name</span><span class="rev-item-v">Kairos Digital Solutions Ltd.</span></div><div class="rev-item"><span class="rev-item-l">Founded</span><span class="rev-item-v">2021</span></div><div class="rev-item"><span class="rev-item-l">Stage</span><span class="rev-item-v">Growth</span></div><span class="rev-edit" onclick="event.stopPropagation();go('company')">Edit section →</span></div></div>
+    <div class="rev" onclick="this.classList.toggle('open')"><div class="rev-hdr"><div class="rev-hdr-l"><div class="rev-chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div><span class="rev-title">Branding</span><span class="rev-ct">· 11 questions</span></div><svg class="rev-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></div><div class="rev-body"><div class="rev-item"><span class="rev-item-l">Brand Words</span><span class="rev-item-v">Bold, Trustworthy, Innovative</span></div><div class="rev-item"><span class="rev-item-l">Font</span><span class="rev-item-v">Sans-Serif</span></div><span class="rev-edit" onclick="event.stopPropagation();go('branding')">Edit section →</span></div></div>
+    <div class="rev" onclick="this.classList.toggle('open')"><div class="rev-hdr"><div class="rev-hdr-l"><div class="rev-chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div><span class="rev-title">Marketing</span><span class="rev-ct">· 10 questions</span></div><svg class="rev-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></div><div class="rev-body"><div class="rev-item"><span class="rev-item-l">Channels</span><span class="rev-item-v">Social, SEO, Content</span></div><span class="rev-edit" onclick="event.stopPropagation();go('marketing')">Edit section →</span></div></div>
+    <div class="rev" onclick="this.classList.toggle('open')"><div class="rev-hdr"><div class="rev-hdr-l"><div class="rev-chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div><span class="rev-title">Sales</span><span class="rev-ct">· 9 questions</span></div><svg class="rev-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></div><div class="rev-body"><div class="rev-item"><span class="rev-item-l">CRM</span><span class="rev-item-v">No CRM</span></div><div class="rev-item"><span class="rev-item-l">Deal Size</span><span class="rev-item-v">$5K–$25K</span></div><span class="rev-edit" onclick="event.stopPropagation();go('sales')">Edit section →</span></div></div>
+    <div class="rev" onclick="this.classList.toggle('open')"><div class="rev-hdr"><div class="rev-hdr-l"><div class="rev-chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div><span class="rev-title">Tech Stack</span><span class="rev-ct">· 6 questions</span></div><svg class="rev-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></div><div class="rev-body"><div class="rev-item"><span class="rev-item-l">Domain</span><span class="rev-item-v">kairosdigital.io (owned)</span></div><div class="rev-item"><span class="rev-item-l">Email</span><span class="rev-item-v">Google Workspace</span></div><div class="rev-item"><span class="rev-item-l">HubSpot</span><span class="rev-item-v">Sales Professional</span></div><div class="rev-item"><span class="rev-item-l">AskElephant</span><span class="rev-item-v">Yes (+$49/mo)</span></div><div class="rev-item"><span class="rev-item-l">ManyChat</span><span class="rev-item-v">No</span></div><span class="rev-edit" onclick="event.stopPropagation();go('tech')">Edit section →</span></div></div>
+    <div class="rev" onclick="this.classList.toggle('open')"><div class="rev-hdr"><div class="rev-hdr-l"><div class="rev-chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div><span class="rev-title">Credentials</span><span class="rev-ct">· 2 accounts</span></div><svg class="rev-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></div><div class="rev-body"><div class="rev-item"><span class="rev-item-l">Instagram</span><span class="rev-item-v">@kairosdigital · ••••••••</span></div><span class="rev-edit" onclick="event.stopPropagation();go('cred')">Edit section →</span></div></div>
+  </div>
+  <div class="bbar"><div class="bbar-l"><div class="bbar-prog-t">Ready to submit</div></div><div class="bbar-r"><button class="bn bn-back" onclick="go('cred')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>Credentials</button><button class="bn bn-submit" onclick="toast('Submitted! AI is now analyzing your responses...')">Submit & Continue <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></button></div></div>
+</div>
+
+</div>
+
+<div class="toast" id="tst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span id="tt">Done</span></div>
+
+<script>
+const pages=['company','branding','marketing','sales','tech','cred','review'];
+const progress=[10,25,42,56,72,85,95];
+let smCount=1,otherCount=1;
+
+function go(p){
+  const idx=pages.indexOf(p);
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+  document.getElementById('pg-'+p).classList.add('on');
+  // Update left panel
+  const circ=138.2;
+  document.getElementById('prog-circle').style.strokeDashoffset=circ-(circ*progress[idx]/100);
+  document.getElementById('prog-pct').textContent=progress[idx]+'%';
+  document.querySelectorAll('.lp-item').forEach((item,i)=>{
+    const num=item.querySelector('.lp-num');
+    item.classList.remove('active','done');
+    num.classList.remove('active','done','upcoming');
+    if(i<idx){item.classList.add('done');num.classList.add('done')}
+    else if(i===idx){item.classList.add('active');num.classList.add('active')}
+    else{num.classList.add('upcoming')}
+  });
+  // Update mobile nav
+  document.getElementById('mob-pct').textContent=progress[idx]+'%';
+  document.getElementById('mob-prog-fill').style.width=progress[idx]+'%';
+  document.querySelectorAll('.mob-tab').forEach((tab,i)=>{
+    tab.classList.remove('on','done');
+    if(i<idx)tab.classList.add('done');
+    if(i===idx)tab.classList.add('on');
+  });
+  // Scroll active mobile tab into view
+  const activeTab=document.querySelectorAll('.mob-tab')[idx];
+  if(activeTab)activeTab.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+  document.querySelector('.right-panel').scrollTo(0,0);
+}
+function sel(el,g){el.closest('.mcq').querySelectorAll('.mcq-o').forEach(o=>o.classList.remove('on'));el.classList.add('on')}
+function multi(el){el.classList.toggle('on')}
+function tgl(track,id){track.classList.toggle('on');if(id)document.getElementById(id).classList.toggle('vis')}
+function rate(el){el.closest('.rating-row').querySelectorAll('.rating-c').forEach(r=>r.classList.remove('on'));el.classList.add('on')}
+function sld(e,track){const r=track.getBoundingClientRect();const pct=Math.max(0,Math.min(100,((e.clientX-r.left)/r.width)*100));track.querySelector('.slider-fill').style.width=pct+'%';track.querySelector('.slider-thumb').style.left=pct+'%'}
+function togVC(el){const on=el.closest('.vmcq').querySelectorAll('.vc.on');if(!el.classList.contains('on')&&on.length>=3)return;el.classList.toggle('on')}
+function addClr(){const row=document.getElementById('clr-row');const btn=row.querySelector('.add-color');if(row.querySelectorAll('.color-sw').length>=5)return;const sw=document.createElement('div');sw.className='color-sw';sw.style.background='#ccc';sw.innerHTML='<input type="color" value="#cccccc" oninput="this.parentElement.style.background=this.value">';row.insertBefore(sw,btn)}
+let tags=[];
+function tagKey(e){if(e.key==='Enter'){e.preventDefault();const v=e.target.value.trim();if(v&&tags.length<5&&!tags.includes(v)){addTag(v);e.target.value=''}}}
+function addSug(btn){const v=btn.textContent;if(tags.length<5&&!tags.includes(v)){addTag(v);btn.classList.add('used')}}
+function addTag(v){tags.push(v);const area=document.getElementById('tag-area');const field=document.getElementById('tag-f');const pill=document.createElement('span');pill.className='tag-pill';pill.innerHTML=v+'<span class="tag-x" onclick="remTag(this,\''+v+'\')">&times;</span>';area.insertBefore(pill,field)}
+function remTag(el,v){tags=tags.filter(t=>t!==v);el.parentElement.remove();document.querySelectorAll('.tag-sug').forEach(s=>{if(s.textContent===v)s.classList.remove('used')})}
+function addSM(){smCount++;const list=document.getElementById('sm-list');const entry=document.createElement('div');entry.className='cred-entry';entry.innerHTML='<div class="cred-entry-num">Account '+smCount+'<button class="cred-remove" onclick="this.closest(\'.cred-entry\').remove()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><div class="f-row"><div><label class="f-label">Platform</label><select class="inp"><option>Instagram</option><option>LinkedIn</option><option>Facebook</option><option>X (Twitter)</option><option>TikTok</option><option>YouTube</option></select></div><div><label class="f-label">Profile URL</label><input class="inp" placeholder="https://..."></div></div><div class="f-row"><div><label class="f-label">Username / Email</label><input class="inp" placeholder="login@email.com"></div><div><label class="f-label">Password</label><input class="inp" type="password" placeholder="••••••••"></div></div>';list.appendChild(entry)}
+function addOther(){otherCount++;const list=document.getElementById('other-list');const entry=document.createElement('div');entry.className='cred-entry';entry.innerHTML='<div class="cred-entry-num">Tool '+otherCount+'<button class="cred-remove" onclick="this.closest(\'.cred-entry\').remove()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><div class="f-row"><div><label class="f-label">Tool name</label><input class="inp" placeholder="e.g. Mailchimp"></div><div><label class="f-label">Login URL</label><input class="inp" placeholder="https://..."></div></div><div class="f-row"><div><label class="f-label">Username / Email</label><input class="inp" placeholder="login@email.com"></div><div><label class="f-label">Password</label><input class="inp" type="password" placeholder="••••••••"></div></div>';list.appendChild(entry)}
+function toast(m){const t=document.getElementById('tst');document.getElementById('tt').textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800)}
+</script>
+</body>
+</html>

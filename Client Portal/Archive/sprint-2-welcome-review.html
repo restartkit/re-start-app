@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>re/start Client Portal — Sprint 2: Welcome & Review</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   CSS VARIABLES
+   ═══════════════════════════════════════════ */
+:root {
+  --purple: #B038FA;
+  --purple-hover: #9A2DE0;
+  --purple-light: #F3EFFE;
+  --purple-glow: rgba(176, 56, 250, 0.15);
+  --dark: #141414;
+  --dark-90: rgba(20, 20, 20, 0.92);
+  --bg: #F8F6EF;
+  --surface: #FFFFFF;
+  --text: #141414;
+  --text-secondary: #6B6B6B;
+  --text-tertiary: #9A9A9A;
+  --border: #E8E8E8;
+  --border-light: #F0F0F0;
+  --success: #22C55E;
+  --success-light: #DCFCE7;
+  --error: #EF4444;
+  --warning: #F59E0B;
+  --warning-light: #FEF3C7;
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-full: 9999px;
+
+  --shadow-xs: 0 1px 2px rgba(0,0,0,0.03);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.06);
+  --shadow-lg: 0 12px 40px rgba(0,0,0,0.08);
+  --shadow-xl: 0 24px 60px rgba(0,0,0,0.1);
+  --shadow-purple: 0 4px 24px rgba(176, 56, 250, 0.2);
+  --shadow-card: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --font: 'Montserrat', -apple-system, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+
+/* ═══════════════════════════════════════════
+   PAGE SYSTEM
+   ═══════════════════════════════════════════ */
+.page { display: none; min-height: 100vh; flex-direction: column; }
+.page.active { display: flex; }
+
+/* ═══════════════════════════════════════════
+   TOP BAR
+   ═══════════════════════════════════════════ */
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(248, 246, 239, 0.82);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+  padding: 0 40px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.top-bar-logo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 20px;
+  letter-spacing: -0.3px;
+}
+.top-bar-logo .re { color: var(--text); font-weight: 300; }
+.top-bar-logo .slash { color: var(--purple); font-weight: 700; }
+.top-bar-logo .start { color: var(--text); font-weight: 700; }
+
+.top-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.top-bar-status {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+  animation: pulseGlow 2s ease infinite;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--purple), #D97BFF);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: white;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease-spring);
+}
+.avatar:hover { transform: scale(1.08); }
+
+/* ═══════════════════════════════════════════
+   PROGRESS BAR (under top bar)
+   ═══════════════════════════════════════════ */
+.progress-strip {
+  height: 3px;
+  background: var(--border);
+  position: relative;
+}
+
+.progress-strip-fill {
+  height: 100%;
+  background: var(--purple);
+  transition: width 0.8s var(--ease-out);
+  border-radius: 0 2px 2px 0;
+}
+
+/* ═══════════════════════════════════════════
+   WELCOME PAGE
+   ═══════════════════════════════════════════ */
+.welcome-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 40px 120px;
+}
+
+.welcome-card {
+  width: 100%;
+  max-width: 680px;
+  text-align: center;
+}
+
+.welcome-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 24px;
+  background: var(--purple-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 32px;
+  animation: fadeScaleIn 0.6s var(--ease-out) 0.1s both;
+}
+
+.welcome-icon svg {
+  width: 36px;
+  height: 36px;
+  color: var(--purple);
+}
+
+.welcome-greeting {
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.8px;
+  line-height: 1.2;
+  margin-bottom: 8px;
+  animation: fadeUpIn 0.6s var(--ease-out) 0.15s both;
+}
+
+.welcome-greeting .name { color: var(--purple); }
+
+.welcome-sub {
+  font-size: 17px;
+  color: var(--text-secondary);
+  font-weight: 400;
+  line-height: 1.55;
+  margin-bottom: 32px;
+  animation: fadeUpIn 0.6s var(--ease-out) 0.2s both;
+}
+
+.package-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 24px;
+  background: var(--purple-light);
+  border: 1.5px solid rgba(176, 56, 250, 0.15);
+  border-radius: var(--radius-full);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--purple);
+  margin-bottom: 48px;
+  animation: fadeUpIn 0.6s var(--ease-out) 0.25s both;
+}
+
+.package-badge svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ── Phase Stepper ── */
+.phase-stepper {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  margin-bottom: 48px;
+  padding: 0 20px;
+  animation: fadeUpIn 0.7s var(--ease-out) 0.3s both;
+}
+
+.phase-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  width: 120px;
+  position: relative;
+}
+
+.phase-step .step-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-tertiary);
+  transition: all 0.3s var(--ease-smooth);
+  position: relative;
+  z-index: 2;
+}
+
+.phase-step.active .step-circle {
+  border-color: var(--purple);
+  background: var(--purple);
+  color: white;
+  box-shadow: 0 0 0 4px var(--purple-glow);
+}
+
+.phase-step.completed .step-circle {
+  border-color: var(--success);
+  background: var(--success);
+  color: white;
+}
+
+.phase-step .step-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  text-align: center;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+
+.phase-step.active .step-label { color: var(--purple); }
+.phase-step.completed .step-label { color: var(--success); }
+
+.phase-connector {
+  width: 40px;
+  height: 2px;
+  background: var(--border);
+  margin-top: 19px;
+  flex-shrink: 0;
+}
+
+.phase-connector.done {
+  background: var(--success);
+}
+
+/* ── Time Estimate ── */
+.time-estimate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  margin-bottom: 40px;
+  animation: fadeUpIn 0.7s var(--ease-out) 0.35s both;
+}
+
+.time-estimate svg {
+  width: 16px;
+  height: 16px;
+  color: var(--text-tertiary);
+}
+
+/* ── CTA Button ── */
+.btn-primary-lg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 40px;
+  height: 56px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--purple);
+  color: white;
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s var(--ease-smooth);
+  animation: fadeUpIn 0.7s var(--ease-out) 0.4s both;
+}
+
+.btn-primary-lg:hover {
+  background: var(--purple-hover);
+  box-shadow: var(--shadow-purple);
+  transform: translateY(-2px);
+}
+
+.btn-primary-lg:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn-primary-lg svg { width: 18px; height: 18px; }
+
+
+/* ═══════════════════════════════════════════
+   REVIEW PAGE
+   ═══════════════════════════════════════════ */
+.review-container {
+  flex: 1;
+  padding: 40px;
+  max-width: 840px;
+  margin: 0 auto;
+  width: 100%;
+  padding-bottom: 160px;
+}
+
+.review-header {
+  margin-bottom: 40px;
+  animation: fadeUpIn 0.5s var(--ease-out) both;
+}
+
+.review-header h1 {
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.5px;
+  margin-bottom: 8px;
+}
+
+.review-header p {
+  font-size: 15px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+/* ── Completion Bar ── */
+.completion-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  margin-bottom: 32px;
+  box-shadow: var(--shadow-card);
+  animation: fadeUpIn 0.5s var(--ease-out) 0.05s both;
+}
+
+.completion-ring {
+  width: 52px;
+  height: 52px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.completion-ring svg { width: 52px; height: 52px; transform: rotate(-90deg); }
+.completion-ring .ring-bg { fill: none; stroke: var(--border); stroke-width: 4; }
+.completion-ring .ring-fill { fill: none; stroke: var(--purple); stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset 1s var(--ease-out); }
+.completion-ring .ring-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--purple);
+}
+
+.completion-info { flex: 1; }
+.completion-info .comp-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.completion-info .comp-sub { font-size: 12.5px; color: var(--text-tertiary); font-weight: 500; }
+
+.completion-status {
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.completion-status.ready {
+  background: var(--success-light);
+  color: #16A34A;
+}
+.completion-status.pending {
+  background: var(--warning-light);
+  color: #D97706;
+}
+
+/* ── Section Cards ── */
+.review-section {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  transition: box-shadow 0.3s var(--ease-smooth);
+}
+
+.review-section:hover {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.2s;
+}
+
+.section-header:hover { background: rgba(0,0,0,0.01); }
+
+.section-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.section-icon svg { width: 20px; height: 20px; }
+
+.section-icon.company { background: #EFF6FF; color: #3B82F6; }
+.section-icon.branding { background: var(--purple-light); color: var(--purple); }
+.section-icon.marketing { background: #FEF3C7; color: #D97706; }
+.section-icon.sales { background: #DCFCE7; color: #16A34A; }
+.section-icon.tech { background: #F0F9FF; color: #0EA5E9; }
+.section-icon.credentials { background: #FEF2F2; color: #EF4444; }
+
+.section-meta { flex: 1; }
+.section-meta .sec-title { font-size: 15px; font-weight: 700; color: var(--text); }
+.section-meta .sec-sub { font-size: 12px; color: var(--text-tertiary); font-weight: 500; margin-top: 2px; }
+
+.section-status {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+}
+
+.section-status.complete {
+  background: var(--success-light);
+  color: #16A34A;
+}
+.section-status.complete svg { width: 14px; height: 14px; }
+
+.section-edit-btn {
+  background: none;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 14px;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.section-edit-btn:hover {
+  border-color: var(--purple);
+  color: var(--purple);
+  background: var(--purple-light);
+}
+
+.section-chevron {
+  width: 20px;
+  height: 20px;
+  color: var(--text-tertiary);
+  transition: transform 0.3s var(--ease-out);
+  flex-shrink: 0;
+}
+
+.review-section.open .section-chevron {
+  transform: rotate(180deg);
+}
+
+/* ── Section Body (expandable) ── */
+.section-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s var(--ease-out);
+}
+
+.review-section.open .section-body {
+  max-height: 2000px;
+}
+
+.section-body-inner {
+  padding: 0 24px 24px;
+  border-top: 1px solid var(--border-light);
+}
+
+.response-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding-top: 20px;
+}
+
+.response-item {
+  padding: 14px 16px;
+  background: rgba(248, 246, 239, 0.5);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(0,0,0,0.03);
+}
+
+.response-item.full { grid-column: 1 / -1; }
+
+.response-item .resp-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+.response-item .resp-value {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.response-item .resp-value.muted { color: var(--text-secondary); font-style: italic; font-weight: 400; }
+
+/* Tag chips */
+.tag-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag-chip {
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  background: var(--purple-light);
+  color: var(--purple);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Color swatches */
+.color-swatches {
+  display: flex;
+  gap: 6px;
+}
+
+.color-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.08);
+}
+
+/* ── Submit Bar ── */
+.submit-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 90;
+  background: rgba(255,255,255,0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(0,0,0,0.06);
+  padding: 16px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  animation: slideUpBar 0.5s var(--ease-out) 0.3s both;
+}
+
+.submit-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.submit-bar-left svg { width: 16px; height: 16px; color: var(--text-tertiary); }
+
+.btn-submit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 32px;
+  height: 48px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--purple);
+  color: white;
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s var(--ease-smooth);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-submit:hover {
+  background: var(--purple-hover);
+  box-shadow: var(--shadow-purple);
+  transform: translateY(-1px);
+}
+.btn-submit:active { transform: translateY(0) scale(0.98); }
+
+.btn-submit svg { width: 18px; height: 18px; }
+
+.btn-submit .btn-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: none;
+}
+.btn-submit.loading .btn-text { opacity: 0; }
+.btn-submit.loading svg { opacity: 0; }
+.btn-submit.loading .btn-spinner { display: block; position: absolute; }
+
+/* ── Success Modal ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(0,0,0,0.4);
+  backdrop-filter: blur(8px);
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.modal-overlay.visible { display: flex; }
+
+.modal-card {
+  background: var(--surface);
+  border-radius: var(--radius-xl);
+  padding: 48px 40px;
+  max-width: 440px;
+  width: 100%;
+  text-align: center;
+  animation: modalIn 0.4s var(--ease-spring) both;
+  box-shadow: var(--shadow-xl);
+}
+
+.modal-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--success-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 24px;
+}
+.modal-icon svg { width: 32px; height: 32px; color: var(--success); }
+
+.modal-card h2 { font-size: 24px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+.modal-card p { font-size: 14px; color: var(--text-secondary); line-height: 1.55; margin-bottom: 32px; }
+
+.modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ═══════════════════════════════════════════
+   ANIMATIONS
+   ═══════════════════════════════════════════ */
+@keyframes fadeUpIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeScaleIn {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0.3); }
+  50% { box-shadow: 0 0 0 5px rgba(34,197,94,0); }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes slideUpBar {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.92) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Stagger animations for sections */
+.review-section:nth-child(1) { animation: fadeUpIn 0.4s var(--ease-out) 0.1s both; }
+.review-section:nth-child(2) { animation: fadeUpIn 0.4s var(--ease-out) 0.15s both; }
+.review-section:nth-child(3) { animation: fadeUpIn 0.4s var(--ease-out) 0.2s both; }
+.review-section:nth-child(4) { animation: fadeUpIn 0.4s var(--ease-out) 0.25s both; }
+.review-section:nth-child(5) { animation: fadeUpIn 0.4s var(--ease-out) 0.3s both; }
+.review-section:nth-child(6) { animation: fadeUpIn 0.4s var(--ease-out) 0.35s both; }
+
+/* ═══════════════════════════════════════════
+   PROTO NAV
+   ═══════════════════════════════════════════ */
+.proto-nav {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  background: var(--dark-90);
+  border-radius: var(--radius-full);
+  z-index: 999;
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow-xl);
+}
+
+.proto-nav button {
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 18px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: rgba(255,255,255,0.5);
+  cursor: pointer;
+  transition: all 0.25s var(--ease-smooth);
+  white-space: nowrap;
+}
+.proto-nav button:hover { color: rgba(255,255,255,0.8); }
+.proto-nav button.active { background: var(--purple); color: #FFFFFF; }
+
+/* ═══════════════════════════════════════════
+   TOAST
+   ═══════════════════════════════════════════ */
+.toast {
+  position: fixed;
+  top: 80px;
+  right: 24px;
+  padding: 14px 20px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 1000;
+  transform: translateX(120%);
+  transition: transform 0.4s var(--ease-spring);
+  max-width: 380px;
+}
+.toast.show { transform: translateX(0); }
+.toast .toast-icon { width: 20px; height: 20px; flex-shrink: 0; }
+.toast .toast-text { font-size: 13.5px; font-weight: 500; color: var(--text); }
+.toast.toast-success .toast-icon { color: var(--success); }
+.toast.toast-info .toast-icon { color: var(--purple); }
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .top-bar { padding: 0 20px; }
+  .welcome-container { padding: 40px 20px 120px; }
+  .welcome-greeting { font-size: 28px; }
+  .phase-stepper { flex-wrap: wrap; gap: 8px; }
+  .phase-connector { display: none; }
+  .phase-step { width: auto; }
+  .review-container { padding: 24px 16px 160px; }
+  .response-grid { grid-template-columns: 1fr; }
+  .submit-bar { padding: 12px 16px; }
+  .proto-nav { bottom: 72px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ═══════════════════════════════════════════
+     PAGE 1: WELCOME
+     ═══════════════════════════════════════════ -->
+<div class="page active" id="page-welcome">
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="top-bar-logo">
+      <span class="re">re</span><span class="slash">/</span><span class="start">start</span>
+    </div>
+    <div class="top-bar-right">
+      <div class="top-bar-status">
+        <div class="status-dot"></div>
+        Auto-saving
+      </div>
+      <div class="avatar">AK</div>
+    </div>
+  </div>
+  <div class="progress-strip"><div class="progress-strip-fill" style="width: 0%"></div></div>
+
+  <!-- Welcome Content -->
+  <div class="welcome-container">
+    <div class="welcome-card">
+      <div class="welcome-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+      </div>
+      <h1 class="welcome-greeting">Welcome to re<span style="color:var(--purple);font-weight:800">/</span>start, <span class="name">Alex</span></h1>
+      <p class="welcome-sub">Let's build your brand's digital foundation. We'll guide you through a few sections to understand your business, brand vision, and goals.</p>
+
+      <div class="package-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+        </svg>
+        Growth Package
+      </div>
+
+      <!-- Phase Stepper -->
+      <div class="phase-stepper">
+        <div class="phase-step active">
+          <div class="step-circle">1</div>
+          <div class="step-label">Brand<br>Discovery</div>
+        </div>
+        <div class="phase-connector"></div>
+        <div class="phase-step">
+          <div class="step-circle">2</div>
+          <div class="step-label">Tech<br>Stack</div>
+        </div>
+        <div class="phase-connector"></div>
+        <div class="phase-step">
+          <div class="step-circle">3</div>
+          <div class="step-label">Credentials<br>& Access</div>
+        </div>
+        <div class="phase-connector"></div>
+        <div class="phase-step">
+          <div class="step-circle">4</div>
+          <div class="step-label">Review<br>& Submit</div>
+        </div>
+        <div class="phase-connector"></div>
+        <div class="phase-step">
+          <div class="step-circle">5</div>
+          <div class="step-label">AI<br>Recommendations</div>
+        </div>
+      </div>
+
+      <div class="time-estimate">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+        This will take approximately 30–45 minutes. You can save and return at any time.
+      </div>
+
+      <button class="btn-primary-lg" onclick="showToast('Starting Brand Discovery...', 'info')">
+        Begin Your Journey
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     PAGE 2: REVIEW & SUBMIT
+     ═══════════════════════════════════════════ -->
+<div class="page" id="page-review">
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="top-bar-logo">
+      <span class="re">re</span><span class="slash">/</span><span class="start">start</span>
+    </div>
+    <div class="top-bar-right">
+      <div class="top-bar-status">
+        <div class="status-dot"></div>
+        Auto-saving
+      </div>
+      <div class="avatar">AK</div>
+    </div>
+  </div>
+  <div class="progress-strip"><div class="progress-strip-fill" style="width: 92%"></div></div>
+
+  <!-- Review Content -->
+  <div class="review-container">
+    <div class="review-header">
+      <h1>Review & Submit</h1>
+      <p>Review all your responses before submitting. Click any section to expand, or use the Edit button to make changes.</p>
+    </div>
+
+    <!-- Completion Bar -->
+    <div class="completion-bar">
+      <div class="completion-ring">
+        <svg viewBox="0 0 52 52">
+          <circle class="ring-bg" cx="26" cy="26" r="22"/>
+          <circle class="ring-fill" cx="26" cy="26" r="22" stroke-dasharray="138.23" stroke-dashoffset="11.06"/>
+        </svg>
+        <div class="ring-label">92%</div>
+      </div>
+      <div class="completion-info">
+        <div class="comp-title">Almost there!</div>
+        <div class="comp-sub">42 of 45 questions answered · 6 of 6 sections complete</div>
+      </div>
+      <div class="completion-status ready">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg>
+        Ready to submit
+      </div>
+    </div>
+
+    <!-- Section 1: Company -->
+    <div class="review-section open" id="sec-company">
+      <div class="section-header" onclick="toggleSection('sec-company')">
+        <div class="section-icon company">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <div class="section-meta">
+          <div class="sec-title">Company Information</div>
+          <div class="sec-sub">15 questions · All answered</div>
+        </div>
+        <div class="section-status complete">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Complete
+        </div>
+        <button class="section-edit-btn" onclick="event.stopPropagation(); showToast('Navigating to Company section...', 'info')">Edit</button>
+        <svg class="section-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="section-body">
+        <div class="section-body-inner">
+          <div class="response-grid">
+            <div class="response-item">
+              <div class="resp-label">Legal Name</div>
+              <div class="resp-value">Kairos Digital Solutions Ltd.</div>
+            </div>
+            <div class="response-item">
+              <div class="resp-label">Trading Name</div>
+              <div class="resp-value">Kairos Digital</div>
+            </div>
+            <div class="response-item">
+              <div class="resp-label">Founded</div>
+              <div class="resp-value">2021</div>
+            </div>
+            <div class="response-item">
+              <div class="resp-label">Headquarters</div>
+              <div class="resp-value">Dubai, UAE</div>
+            </div>
+            <div class="response-item">
+              <div class="resp-label">Industry</div>
+              <div class="resp-value">Digital Marketing & Consulting</div>
+            </div>
+            <div class="response-item">
+              <div class="resp-label">Company Stage</div>
+              <div class="resp-value">Growth</div>
+            </div>
+            <div class="response-item full">
+              <div class="resp-label">One-Sentence Description</div>
+              <div class="resp-value">We help SMBs in the Middle East build digital-first brands that generate leads and close deals consistently.</div>
+            </div>
+            <div class="response-item">
+              <div class="resp-label">Employees</div>
+              <div class="resp-value">6–15</div>
+            </div>
+            <div class="response-item">
+              <div class="resp-label">Revenue Range</div>
+              <div class="resp-value">$250K–$1M</div>
+            </div>
+            <div class="response-item full">
+              <div class="resp-label">Primary Target Audience</div>
+              <div class="resp-value">Founders and marketing leads at service-based businesses (agencies, consultancies, SaaS) in GCC countries with 5–50 employees.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Branding -->
+    <div class="review-section" id="sec-branding">
+      <div class="section-header" onclick="toggleSection('sec-branding')">
+        <div class="section-icon branding">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="19" cy="13" r="2"/><circle cx="6" cy="12" r="3"/><circle cx="12" cy="19" r="2"/></svg>
+        </div>
+        <div class="section-meta">
+          <div class="sec-title">Branding</div>
+          <div class="sec-sub">11 questions · All answered</div>
+        </div>
+        <div class="section-status complete">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Complete
+        </div>
+        <button class="section-edit-btn" onclick="event.stopPropagation(); showToast('Navigating to Branding section...', 'info')">Edit</button>
+        <svg class="section-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="section-body">
+        <div class="section-body-inner">
+          <div class="response-grid">
+            <div class="response-item">
+              <div class="resp-label">Existing Logo</div>
+              <div class="resp-value">Yes · kairos-logo.svg uploaded</div>
+            </div>
+            <div class="response-item">
+              <div class="resp-label">Brand Guidelines</div>
+              <div class="resp-value muted">No existing guidelines</div>
+            </div>
+            <div class="response-item full">
+              <div class="resp-label">Brand Personality (5 words)</div>
+              <div class="tag-chips">
+                <span class="tag-chip">Bold</span>
+                <span class="tag-chip">Trustworthy</span>
+                <span class="tag-chip">Innovative</span>
+                <span class="tag-chip">Minimal</span>
+                <span class="tag-chip">Professional</span>
+              </div>
+            </div>
+            <div class="response-item">
+              <div class="resp-label">Preferred Colors</div>
+              <div class="color-swatches">
+                <div class="color-swatch" style="background:#1A1A2E"></div>
+                <div class="color-swatch" style="background:#0EA5E9"></div>
+                <div class="color-swatch" style="background:#F8F9FA"></div>
+              </div>
+            </div>
+            <div class="response-item">
+              <div class="resp-label">Font Preference</div>
+              <div class="resp-value">Sans-Serif</div>
+            </div>
+            <div class="response-item">
+              <div class="resp-label">Tone of Voice</div>
+              <div class="resp-value">Professional–Casual, Authoritative–Friendly</div>
+            </div>
+            <div class="response-item">
+              <div class="resp-label">Tagline</div>
+              <div class="resp-value">Growth, Engineered.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3: Marketing -->
+    <div class="review-section" id="sec-marketing">
+      <div class="section-header" onclick="toggleSection('sec-marketing')">
+        <div class="section-icon marketing">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <div class="section-meta">
+          <div class="sec-title">Marketing</div>
+          <div class="sec-sub">10 questions · All answered</div>
+        </div>
+        <div class="section-status complete">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Complete
+        </div>
+        <button class="section-edit-btn" onclick="event.stopPropagation(); showToast('Navigating to Marketing section...', 'info')">Edit</button>
+        <svg class="section-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="section-body">
+        <div class="section-body-inner">
+          <div class="response-grid">
+            <div class="response-item full">
+              <div class="resp-label">Top 3 Marketing Goals</div>
+              <div class="resp-value">1. Lead Generation · 2. Brand Awareness · 3. Sales Growth</div>
+            </div>
+            <div class="response-item">
+              <div class="resp-label">Active Channels</div>
+              <div class="resp-value">Website, Social Media, Email, SEO</div>
+            </div>
+            <div class="response-item">
+              <div class="resp-label">Online Presence Rating</div>
+              <div class="resp-value">3 / 5</div>
+            </div>
+            <div class="response-item">
+              <div class="resp-label">Paid Advertising</div>
+              <div class="resp-value">Yes — Google Ads, Meta Ads · $2K–$5K/mo</div>
+            </div>
+            <div class="response-item">
+              <div class="resp-label">Content Frequency</div>
+              <div class="resp-value">Weekly</div>
+            </div>
+            <div class="response-item">
+              <div class="resp-label">Marketing Budget</div>
+              <div class="resp-value">$5K–$15K / month</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 4: Sales -->
+    <div class="review-section" id="sec-sales">
+      <div class="section-header" onclick="toggleSection('sec-sales')">
+        <div class="section-icon sales">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <div class="section-meta">
+          <div class="sec-title">Sales</div>
+          <div class="sec-sub">9 questions · All answered</div>
+        </div>
+        <div class="section-status complete">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Complete
+        </div>
+        <button class="section-edit-btn" onclick="event.stopPropagation(); showToast('Navigating to Sales section...', 'info')">Edit</button>
+        <svg class="section-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="section-body">
+        <div class="section-body-inner">
+          <div class="response-grid">
+            <div class="response-item">
+              <div class="resp-label">Lead Generation</div>
+              <div class="resp-value">Referrals, Social media, Inbound marketing</div>
+            </div>
+            <div class="response-item">
+              <div class="resp-label">Average Deal Cycle</div>
+              <div class="resp-value">1–3 months</div>
+            </div>
+            <div class="response-item">
+              <div class="resp-label">Average Deal Value</div>
+              <div class="resp-value">$2K–$10K</div>
+            </div>
+            <div class="response-item">
+              <div class="resp-label">Deals per Month</div>
+              <div class="resp-value">8–12</div>
+            </div>
+            <div class="response-item">
+              <div class="resp-label">Current CRM</div>
+              <div class="resp-value">HubSpot (free)</div>
+            </div>
+            <div class="response-item">
+              <div class="resp-label">Sales Team Size</div>
+              <div class="resp-value">2–3 people</div>
+            </div>
+            <div class="response-item full">
+              <div class="resp-label">Biggest Sales Challenge</div>
+              <div class="resp-value">We generate leads but the follow-up process is manual and inconsistent. Deals stall because we don't have automated sequences or clear pipeline stages.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 5: Tech Stack -->
+    <div class="review-section" id="sec-tech">
+      <div class="section-header" onclick="toggleSection('sec-tech')">
+        <div class="section-icon tech">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <div class="section-meta">
+          <div class="sec-title">Tech Stack</div>
+          <div class="sec-sub">6 questions · All answered</div>
+        </div>
+        <div class="section-status complete">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Complete
+        </div>
+        <button class="section-edit-btn" onclick="event.stopPropagation(); showToast('Navigating to Tech Stack section...', 'info')">Edit</button>
+        <svg class="section-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="section-body">
+        <div class="section-body-inner">
+          <div class="response-grid">
+            <div class="response-item">
+              <div class="resp-label">Domain</div>
+              <div class="resp-value">Yes — kairosdigital.io (Namecheap)</div>
+            </div>
+            <div class="response-item">
+              <div class="resp-label">Email Platform</div>
+              <div class="resp-value">Google Workspace</div>
+            </div>
+            <div class="response-item full">
+              <div class="resp-label">Email Addresses Requested</div>
+              <div class="resp-value">alex@, info@, hello@, support@, sales@</div>
+            </div>
+            <div class="response-item">
+              <div class="resp-label">HubSpot Product</div>
+              <div class="resp-value">Sales Professional</div>
+            </div>
+            <div class="response-item">
+              <div class="resp-label">AskElephant</div>
+              <div class="resp-value">Yes</div>
+            </div>
+            <div class="response-item">
+              <div class="resp-label">ManyChat</div>
+              <div class="resp-value muted">No</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 6: Credentials -->
+    <div class="review-section" id="sec-creds">
+      <div class="section-header" onclick="toggleSection('sec-creds')">
+        <div class="section-icon credentials">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="16" r="1"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <div class="section-meta">
+          <div class="sec-title">Credentials & Access</div>
+          <div class="sec-sub">4 accounts provided · Encrypted</div>
+        </div>
+        <div class="section-status complete">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Complete
+        </div>
+        <button class="section-edit-btn" onclick="event.stopPropagation(); showToast('Navigating to Credentials section...', 'info')">Edit</button>
+        <svg class="section-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="section-body">
+        <div class="section-body-inner">
+          <div class="response-grid">
+            <div class="response-item">
+              <div class="resp-label">Instagram</div>
+              <div class="resp-value">@kairosdigital · ••••••••</div>
+            </div>
+            <div class="response-item">
+              <div class="resp-label">LinkedIn</div>
+              <div class="resp-value">linkedin.com/company/kairos · ••••••••</div>
+            </div>
+            <div class="response-item">
+              <div class="resp-label">Domain Registrar</div>
+              <div class="resp-value">Namecheap · ••••••••</div>
+            </div>
+            <div class="response-item">
+              <div class="resp-label">Existing CRM</div>
+              <div class="resp-value">HubSpot (free) · ••••••••</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submit Bar -->
+  <div class="submit-bar">
+    <div class="submit-bar-left">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Your data is encrypted and secure
+    </div>
+    <button class="btn-submit" id="btn-submit" onclick="handleSubmit()">
+      <span class="btn-text">Submit & Continue</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      <div class="btn-spinner"></div>
+    </button>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     SUCCESS MODAL
+     ═══════════════════════════════════════════ -->
+<div class="modal-overlay" id="success-modal">
+  <div class="modal-card">
+    <div class="modal-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <h2>Onboarding Complete!</h2>
+    <p>Your responses have been submitted. Our AI is now analyzing your brand and will generate personalized recommendations within 24 hours. We'll send you an email when they're ready.</p>
+    <div class="modal-actions">
+      <button class="btn-primary-lg" style="width:100%;animation:none;" onclick="document.getElementById('success-modal').classList.remove('visible')">
+        Got it
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     TOAST
+     ═══════════════════════════════════════════ -->
+<div class="toast toast-success" id="toast">
+  <svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+    <polyline points="22 4 12 14.01 9 11.01"/>
+  </svg>
+  <span class="toast-text" id="toast-text">Saved!</span>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     PROTO NAV
+     ═══════════════════════════════════════════ -->
+<nav class="proto-nav">
+  <button class="active" onclick="navigateTo('welcome')">4 · Welcome</button>
+  <button onclick="navigateTo('review')">11 · Review & Submit</button>
+</nav>
+
+
+<script>
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+function navigateTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(`page-${page}`).classList.add('active');
+  document.querySelectorAll('.proto-nav button').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.proto-nav button').forEach(b => {
+    if (b.textContent.toLowerCase().includes(page)) b.classList.add('active');
+  });
+  window.scrollTo(0, 0);
+}
+
+// ═══════════════════════════════════════════
+// SECTION TOGGLE
+// ═══════════════════════════════════════════
+function toggleSection(id) {
+  const section = document.getElementById(id);
+  section.classList.toggle('open');
+}
+
+// ═══════════════════════════════════════════
+// SUBMIT HANDLER
+// ═══════════════════════════════════════════
+function handleSubmit() {
+  const btn = document.getElementById('btn-submit');
+  btn.classList.add('loading');
+
+  setTimeout(() => {
+    btn.classList.remove('loading');
+    document.getElementById('success-modal').classList.add('visible');
+  }, 2000);
+}
+
+// ═══════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════
+function showToast(message, type = 'success') {
+  const toast = document.getElementById('toast');
+  const text = document.getElementById('toast-text');
+  toast.className = `toast toast-${type}`;
+  text.textContent = message;
+
+  const iconSvg = type === 'info'
+    ? '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+    : '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+
+  const oldIcon = toast.querySelector('.toast-icon');
+  if (oldIcon) oldIcon.remove();
+  toast.insertAdjacentHTML('afterbegin', iconSvg);
+
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>

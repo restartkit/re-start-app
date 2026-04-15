@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>re/start — Client Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--text:#1a1a1a;--t2:#555;--t3:#888;--t4:#bbb;--border:#e8e8e8;--blt:#f3f3f3;--bg:#f8f8f6;--card:#fff;--purple:#B038FA;--psoft:#c78bff;--pdeep:#8b1fd4;--pbg:#f4ecfe;--ptxt:#7c3aed;--green:#22a861;--gbg:#edf8f1;--orange:#d48c06;--obg:#fef6e0;--dark:#1a1125;--f:'Inter',sans-serif;--mo:'JetBrains Mono',monospace;--ease:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.34,1.56,.64,1);--r-md:14px;--r-lg:20px;--r-full:9999px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html{font-size:16px;-webkit-font-smoothing:antialiased}body{font-family:var(--f);background:var(--bg);color:var(--text);min-height:100vh}::selection{background:var(--pbg)}
+
+/* ═══ PAGES ═══ */
+.pg{display:none}.pg.on{display:block}
+
+/* ═══ LOGIN SPLIT ═══ */
+.split{display:flex;min-height:100vh}
+.hero{flex:1;background:var(--dark);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:60px}
+.hero::before{content:'';position:absolute;top:-20%;right:-10%;width:80%;height:70%;background:radial-gradient(ellipse at 60% 40%,rgba(176,56,250,.12),transparent 60%),radial-gradient(ellipse at 30% 70%,rgba(100,130,255,.08),transparent 50%);pointer-events:none;animation:aurora 12s ease-in-out infinite alternate}
+@keyframes aurora{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-3%,2%) scale(1.05)}}
+.hero::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.hero-slash{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:clamp(300px,40vw,500px);font-weight:700;color:rgba(176,56,250,.04);font-family:var(--f);line-height:1;pointer-events:none;z-index:0}
+.hero-ct{position:relative;z-index:2}
+.hero-logo{display:flex;align-items:baseline;font-size:28px;letter-spacing:-.5px;margin-bottom:24px}
+.hero-logo .re{font-weight:300;color:rgba(255,255,255,.4)}.hero-logo .sl{font-weight:700;color:var(--purple)}.hero-logo .st{font-weight:700;color:#fff}
+.hero-h{font-size:clamp(32px,4vw,48px);font-weight:300;color:#fff;letter-spacing:-1px;line-height:1.15;margin-bottom:16px}
+.hero-h em{font-style:normal;color:var(--psoft);font-weight:500}
+.hero-sub{font-size:15px;font-weight:400;color:rgba(255,255,255,.4);line-height:1.6;max-width:400px}
+
+.form-side{width:480px;flex-shrink:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:48px}
+.form-w{width:100%;max-width:340px}
+.f-back{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--t3);cursor:pointer;margin-bottom:32px;border:none;background:none;font-family:var(--f);transition:color .12s}.f-back:hover{color:var(--text)}.f-back svg{width:14px;height:14px}
+.f-title{font-size:24px;font-weight:600;color:var(--text);letter-spacing:-.3px;margin-bottom:6px}
+.f-sub{font-size:14px;color:var(--t3);font-weight:400;line-height:1.5;margin-bottom:32px}
+.f-label{font-size:11px;font-weight:500;color:var(--t3);margin-bottom:6px;display:block}
+.f-input{width:100%;height:48px;padding:0 16px;border:1.5px solid var(--border);border-radius:12px;font-family:var(--f);font-size:15px;font-weight:400;color:var(--text);outline:none;transition:all .15s;background:var(--card)}
+.f-input::placeholder{color:var(--t4)}.f-input:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(176,56,250,.08)}
+.f-btn{width:100%;height:48px;border-radius:12px;border:none;font-family:var(--f);font-size:15px;font-weight:500;cursor:pointer;transition:all .2s;margin-top:16px;background:var(--text);color:#fff}
+.f-btn:hover{background:#333;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.f-footer{text-align:center;margin-top:28px;font-size:12px;color:var(--t4)}.f-footer a{color:var(--ptxt);text-decoration:none;font-weight:500}
+
+/* OTP */
+.otp-wrap{display:flex;gap:10px;justify-content:center;margin:28px 0}
+.otp-d{width:48px;height:56px;border:1.5px solid var(--border);border-radius:12px;font-family:var(--mo);font-size:24px;font-weight:500;color:var(--text);text-align:center;outline:none;transition:all .15s;background:var(--card)}
+.otp-d:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(176,56,250,.08)}
+.otp-d.filled{border-color:var(--text);background:var(--blt)}
+.otp-timer{text-align:center;font-size:13px;color:var(--t3);margin-bottom:8px}.otp-timer span{font-family:var(--mo);font-weight:500;color:var(--text)}
+.otp-resend{text-align:center;font-size:13px}.otp-resend button{border:none;background:none;font-family:var(--f);font-size:13px;color:var(--ptxt);font-weight:500;cursor:pointer}
+.otp-email{display:inline-flex;align-items:center;gap:4px;padding:4px 12px;background:var(--blt);border-radius:6px;font-size:12px;font-family:var(--mo);color:var(--t2);margin-bottom:24px}
+
+/* Error */
+.err-icon{width:64px;height:64px;border-radius:16px;background:var(--obg);display:flex;align-items:center;justify-content:center;margin:0 auto 20px}.err-icon svg{width:28px;height:28px;color:var(--orange)}
+.err-title{font-size:20px;font-weight:600;color:var(--text);text-align:center;margin-bottom:8px}
+.err-sub{font-size:14px;color:var(--t3);text-align:center;line-height:1.5;margin-bottom:24px}
+
+/* ═══ WELCOME ═══ */
+.welcome{min-height:100vh;display:flex;flex-direction:column}
+.w-hero{background:var(--dark);padding:72px 60px 56px;position:relative;overflow:hidden;text-align:center}
+.w-hero::before{content:'';position:absolute;bottom:-30%;left:20%;width:60%;height:80%;background:radial-gradient(ellipse,rgba(176,56,250,.1),transparent 60%);pointer-events:none}
+.w-hero::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.025;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.w-logo{display:flex;align-items:baseline;font-size:20px;letter-spacing:-.3px;margin-bottom:36px;justify-content:center;position:relative;z-index:1}
+.w-logo .re{font-weight:300;color:rgba(255,255,255,.35)}.w-logo .sl{font-weight:700;color:var(--purple)}.w-logo .st{font-weight:700;color:#fff}
+.w-over{font-size:11px;font-weight:500;color:rgba(255,255,255,.25);text-transform:uppercase;letter-spacing:.15em;margin-bottom:14px;position:relative;z-index:1}
+.w-h1{font-size:clamp(36px,5vw,52px);font-weight:300;color:#fff;letter-spacing:-1.5px;line-height:1.1;margin-bottom:12px;position:relative;z-index:1}
+.w-h1 strong{font-weight:600;color:var(--psoft)}
+.w-pkg{display:inline-flex;align-items:center;gap:6px;padding:6px 16px;border-radius:var(--r-full);background:rgba(176,56,250,.1);border:1px solid rgba(176,56,250,.15);color:var(--psoft);font-size:12px;font-weight:500;margin-top:16px;position:relative;z-index:1}
+.w-pkg svg{width:14px;height:14px}
+
+.w-body{background:var(--bg);padding:48px 60px 60px;flex:1}
+.w-center{max-width:720px;margin:0 auto}
+
+/* Video section */
+.w-video{margin-bottom:40px;border-radius:var(--r-lg);overflow:hidden;position:relative;aspect-ratio:16/9;background:var(--dark);cursor:pointer;box-shadow:0 12px 40px rgba(0,0,0,.12)}
+.w-video::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 40% 50%,rgba(176,56,250,.08),transparent 60%)}
+.w-video-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:1px;opacity:.06}
+.w-video-grid div{background:#fff}
+.w-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 32px rgba(0,0,0,.2);transition:all .2s;z-index:2}
+.w-play:hover{transform:translate(-50%,-50%) scale(1.06);box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.w-play svg{width:28px;height:28px;color:var(--dark);margin-left:3px}
+.w-video-label{position:absolute;bottom:20px;left:20px;z-index:2;display:flex;flex-direction:column;gap:2px}
+.w-video-label span:first-child{font-size:14px;font-weight:600;color:#fff}
+.w-video-label span:last-child{font-size:11px;color:rgba(255,255,255,.4)}
+
+.w-intro{font-size:16px;color:var(--t2);line-height:1.7;font-weight:400;margin-bottom:44px;text-align:center}
+
+/* What to expect cards */
+.w-expect{margin-bottom:44px}
+.w-expect-title{font-size:18px;font-weight:600;color:var(--text);margin-bottom:20px;text-align:center}
+.w-expect-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.w-expect-card{background:var(--card);border:1px solid var(--blt);border-radius:var(--r-lg);padding:24px;transition:box-shadow .2s}
+.w-expect-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.05)}
+.wec-num{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;margin-bottom:14px}
+.wec-num.n1{background:var(--pbg);color:var(--purple)}.wec-num.n2{background:var(--obg);color:var(--orange)}.wec-num.n3{background:rgba(14,165,233,.1);color:var(--sky)}.wec-num.n4{background:var(--gbg);color:var(--green)}
+.wec-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px}
+.wec-desc{font-size:12px;color:var(--t3);line-height:1.5}
+.wec-est{font-size:11px;color:var(--t4);margin-top:8px;display:flex;align-items:center;gap:4px}.wec-est svg{width:12px;height:12px}
+
+.w-cta{text-align:center}
+.w-btn{display:inline-flex;align-items:center;gap:8px;padding:0 36px;height:52px;border-radius:14px;border:none;font-family:var(--f);font-size:16px;font-weight:500;cursor:pointer;transition:all .2s;background:var(--text);color:#fff}
+.w-btn:hover{background:#333;box-shadow:0 4px 16px rgba(0,0,0,.12);transform:translateY(-1px)}
+.w-btn svg{width:18px;height:18px}
+.w-cta-sub{font-size:12px;color:var(--t4);margin-top:12px}
+
+/* ═══ ANIMATIONS ═══ */
+@keyframes fu{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+.a1{animation:fu .6s var(--ease) .1s both}.a2{animation:fu .6s var(--ease) .2s both}.a3{animation:fu .6s var(--ease) .3s both}.a4{animation:fu .6s var(--ease) .4s both}.a5{animation:fu .6s var(--ease) .5s both}.a6{animation:fu .6s var(--ease) .6s both}.a7{animation:fu .6s var(--ease) .7s both}
+.hero-fi{animation:fi 1s ease .2s both}.hero-fu{animation:fu .8s var(--ease) .4s both}
+
+/* Toast & nav */
+.toast{position:fixed;top:16px;right:16px;padding:12px 18px;border-radius:10px;background:var(--text);color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.12);display:flex;align-items:center;gap:6px;z-index:1000;transform:translateY(-100px);transition:transform .3s var(--ease);font-size:13px}.toast.show{transform:translateY(0)}.toast svg{width:14px;height:14px;color:#4ade80}
+.pn{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:3px;background:var(--text);border-radius:var(--r-full);z-index:999;box-shadow:0 4px 20px rgba(0,0,0,.2)}
+.pn button{font-family:var(--f);font-size:10px;font-weight:500;padding:6px 14px;border:none;border-radius:var(--r-full);background:transparent;color:rgba(255,255,255,.4);cursor:pointer;transition:all .12s;white-space:nowrap}.pn button:hover{color:rgba(255,255,255,.7)}.pn button.on{background:#fff;color:var(--text)}
+
+@media(max-width:860px){
+  .split{flex-direction:column}
+  .hero{flex:none;padding:40px 28px 36px;justify-content:flex-start}
+  .hero-slash{font-size:200px;top:40%;left:60%}
+  .hero-h{font-size:28px}.hero-sub{font-size:13px;max-width:100%}
+  .hero-logo{font-size:22px;margin-bottom:20px}
+  .form-side{width:100%;flex:1;padding:32px 28px}.form-w{max-width:100%}
+  .w-hero{padding:48px 28px 36px}.w-h1{font-size:32px}
+  .w-body{padding:32px 24px 48px}
+  .w-expect-grid{grid-template-columns:1fr}
+  .pn{bottom:12px}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ C1: LOGIN ═══ -->
+<div class="pg on" id="pg-login">
+  <div class="split">
+    <div class="hero hero-fi">
+      <div class="hero-slash">/</div>
+      <div class="hero-ct hero-fu">
+        <div class="hero-logo"><span class="re">re</span><span class="sl">/</span><span class="st">start</span></div>
+        <h1 class="hero-h">One system.<br><em>One clear outcome.</em></h1>
+        <p class="hero-sub">Your guided journey to a complete digital foundation — brand, website, CRM, and growth infrastructure, built once and built properly.</p>
+      </div>
+    </div>
+    <div class="form-side">
+      <div class="form-w">
+        <div id="step1">
+          <h2 class="f-title a1">Welcome back</h2>
+          <p class="f-sub a2">Enter the email address connected to your re/start account.</p>
+          <div class="a3"><label class="f-label">Email address</label><input class="f-input" type="email" id="email" placeholder="alex@company.com" autofocus></div>
+          <button class="f-btn a4" onclick="showOTP()">Continue</button>
+          <div class="f-footer a5">Don't have an account? <a href="#">Contact re/start</a></div>
+        </div>
+        <div id="step2" style="display:none">
+          <button class="f-back" onclick="showLogin()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>Back</button>
+          <h2 class="f-title">Check your email</h2>
+          <p class="f-sub">We sent a 6-digit code to</p>
+          <div class="otp-email" id="otp-email">alex@company.com</div>
+          <div class="otp-wrap"><input class="otp-d" type="text" maxlength="1" inputmode="numeric" data-i="0" autofocus><input class="otp-d" type="text" maxlength="1" inputmode="numeric" data-i="1"><input class="otp-d" type="text" maxlength="1" inputmode="numeric" data-i="2"><input class="otp-d" type="text" maxlength="1" inputmode="numeric" data-i="3"><input class="otp-d" type="text" maxlength="1" inputmode="numeric" data-i="4"><input class="otp-d" type="text" maxlength="1" inputmode="numeric" data-i="5"></div>
+          <div class="otp-timer">Code expires in <span id="countdown">9:42</span></div>
+          <div class="otp-resend"><button onclick="toast('New code sent!')">Resend code</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ C3: ERROR ═══ -->
+<div class="pg" id="pg-error">
+  <div class="split">
+    <div class="hero"><div class="hero-slash">/</div><div class="hero-ct"><div class="hero-logo"><span class="re">re</span><span class="sl">/</span><span class="st">start</span></div><h1 class="hero-h">One system.<br><em>One clear outcome.</em></h1><p class="hero-sub">Your guided journey to a complete digital foundation.</p></div></div>
+    <div class="form-side">
+      <div class="form-w" style="text-align:center">
+        <div class="err-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <h2 class="err-title">Code expired</h2>
+        <p class="err-sub">Your verification code has expired or has already been used. Please request a new code.</p>
+        <button class="f-btn" onclick="go('login');showLogin()">Request new code</button>
+        <div class="f-footer" style="margin-top:20px"><a href="#" onclick="go('login');showLogin()">Back to login</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ C4: WELCOME ═══ -->
+<div class="pg" id="pg-welcome">
+  <div class="welcome">
+    <div class="w-hero">
+      <div class="w-logo a1"><span class="re">re</span><span class="sl">/</span><span class="st">start</span></div>
+      <div class="w-over a2">Your journey begins</div>
+      <h1 class="w-h1 a3">Welcome, <strong>Alex</strong></h1>
+      <div class="w-pkg a4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Growth Package</div>
+    </div>
+    <div class="w-body">
+      <div class="w-center">
+        <!-- Video -->
+        <div class="w-video a4" onclick="toast('Playing welcome video...')">
+          <div class="w-video-grid"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+          <div class="w-play"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg></div>
+          <div class="w-video-label"><span>Watch: Your re/start Journey</span><span>2 min · Meet your team & see what's ahead</span></div>
+        </div>
+
+        <p class="w-intro a5">Over the next few weeks, we'll build your complete digital foundation together — from brand identity to website, CRM, and growth infrastructure. Here's a quick look at what to expect:</p>
+
+        <div class="w-expect a5">
+          <div class="w-expect-title">What to expect</div>
+          <div class="w-expect-grid">
+            <div class="w-expect-card a5"><div class="wec-num n1">1</div><div class="wec-title">Brand Discovery</div><div class="wec-desc">Tell us about your company, brand personality, target audience, and sales process across 4 focused sections.</div><div class="wec-est"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>15–20 minutes</div></div>
+            <div class="w-expect-card a5"><div class="wec-num n2">2</div><div class="wec-title">Tech & Credentials</div><div class="wec-desc">Configure your domain, email, and CRM preferences. Securely share any existing account access.</div><div class="wec-est"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>10–15 minutes</div></div>
+            <div class="w-expect-card a6"><div class="wec-num n3">3</div><div class="wec-title">AI Recommendations</div><div class="wec-desc">Our AI analyzes your inputs and generates personalized brand, sitemap, template, and CRM recommendations.</div><div class="wec-est"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Generated within 24 hours</div></div>
+            <div class="w-expect-card a6"><div class="wec-num n4">4</div><div class="wec-title">Project Delivery</div><div class="wec-desc">Track your build in real-time, review deliverables, chat with your team, and watch your foundation come together.</div><div class="wec-est"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>3–4 weeks</div></div>
+          </div>
+        </div>
+
+        <div class="w-cta a7">
+          <button class="w-btn" onclick="toast('Starting Brand Discovery...')">Begin your re/start <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+          <div class="w-cta-sub">You can save your progress and return anytime.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="tst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span id="tt">Done</span></div>
+
+<nav class="pn"><button class="on" onclick="go('login');showLogin()">Login</button><button onclick="go('login');showOTP()">OTP</button><button onclick="go('error')">Error</button><button onclick="go('welcome')">Welcome</button></nav>
+
+<script>
+function go(p){document.querySelectorAll('.pg').forEach(x=>x.classList.remove('on'));document.getElementById('pg-'+p).classList.add('on');document.querySelectorAll('.pn button').forEach(b=>b.classList.remove('on'));document.querySelectorAll('.pn button').forEach(b=>{const t=b.textContent.toLowerCase();if(t===p||(p==='login'&&(t==='login'||t==='otp')))b.classList.add('on')})}
+function showLogin(){document.getElementById('step1').style.display='block';document.getElementById('step2').style.display='none';document.querySelectorAll('.pn button').forEach(b=>{b.classList.remove('on');if(b.textContent==='Login')b.classList.add('on')})}
+function showOTP(){const e=document.getElementById('email').value||'alex@company.com';document.getElementById('otp-email').textContent=e;document.getElementById('step1').style.display='none';document.getElementById('step2').style.display='block';document.querySelectorAll('.otp-d')[0].focus();document.querySelectorAll('.pn button').forEach(b=>{b.classList.remove('on');if(b.textContent==='OTP')b.classList.add('on')});startCD()}
+// OTP
+document.querySelectorAll('.otp-d').forEach((d,i,all)=>{d.addEventListener('input',()=>{d.value=d.value.replace(/\D/g,'');if(d.value&&i<5)all[i+1].focus();d.classList.toggle('filled',!!d.value);if(Array.from(all).every(x=>x.value)){setTimeout(()=>{toast('Verifying...');setTimeout(()=>go('welcome'),800)},200)}});d.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!d.value&&i>0){all[i-1].focus();all[i-1].value='';all[i-1].classList.remove('filled')}});d.addEventListener('paste',e=>{e.preventDefault();const data=(e.clipboardData||window.clipboardData).getData('text').replace(/\D/g,'').slice(0,6);data.split('').forEach((ch,ci)=>{if(all[ci]){all[ci].value=ch;all[ci].classList.add('filled')}});if(data.length>0)all[Math.min(data.length,5)].focus();if(data.length===6)setTimeout(()=>{toast('Verifying...');setTimeout(()=>go('welcome'),800)},200)})});
+let cdInt;function startCD(){clearInterval(cdInt);let s=582;const el=document.getElementById('countdown');cdInt=setInterval(()=>{s--;if(s<=0){clearInterval(cdInt);el.textContent='0:00';return}el.textContent=Math.floor(s/60)+':'+(s%60<10?'0':'')+(s%60)},1000)}
+function toast(m){const t=document.getElementById('tst');document.getElementById('tt').textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
+</script>
+</body>
+</html>

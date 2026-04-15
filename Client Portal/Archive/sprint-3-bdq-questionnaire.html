@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>re/start Client Portal — Sprint 3: Brand Discovery Questionnaire</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --purple: #B038FA;
+  --purple-hover: #9A2DE0;
+  --purple-light: #F3EFFE;
+  --purple-glow: rgba(176, 56, 250, 0.15);
+  --dark: #141414;
+  --dark-90: rgba(20, 20, 20, 0.92);
+  --bg: #F8F6EF;
+  --surface: #FFFFFF;
+  --text: #141414;
+  --text-secondary: #6B6B6B;
+  --text-tertiary: #9A9A9A;
+  --border: #E8E8E8;
+  --border-light: #F0F0F0;
+  --success: #22C55E;
+  --success-light: #DCFCE7;
+  --error: #EF4444;
+  --error-light: #FEF2F2;
+  --warning: #F59E0B;
+  --warning-light: #FEF3C7;
+  --blue: #3B82F6;
+  --blue-light: #EFF6FF;
+  --sky: #0EA5E9;
+  --sky-light: #F0F9FF;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.06);
+  --shadow-lg: 0 12px 40px rgba(0,0,0,0.08);
+  --shadow-xl: 0 24px 60px rgba(0,0,0,0.1);
+  --shadow-purple: 0 4px 24px rgba(176, 56, 250, 0.2);
+  --shadow-card: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --font: 'Montserrat', -apple-system, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+
+/* ═══════ PAGE SYSTEM ═══════ */
+.page { display: none; min-height: 100vh; flex-direction: column; }
+.page.active { display: flex; }
+
+/* ═══════ TOP BAR ═══════ */
+.top-bar {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(248,246,239,0.82);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+  padding: 0 40px; height: 64px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.top-bar-logo { display: flex; align-items: center; font-size: 20px; letter-spacing: -0.3px; }
+.top-bar-logo .re { color: var(--text); font-weight: 300; }
+.top-bar-logo .slash { color: var(--purple); font-weight: 700; }
+.top-bar-logo .start { color: var(--text); font-weight: 700; }
+.top-bar-center { display: flex; align-items: center; gap: 8px; }
+.section-tab {
+  padding: 6px 16px; border-radius: var(--radius-full);
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  border: 1.5px solid transparent; transition: all 0.25s var(--ease-smooth);
+  background: transparent; color: var(--text-tertiary); font-family: var(--font);
+}
+.section-tab:hover { color: var(--text-secondary); background: rgba(0,0,0,0.02); }
+.section-tab.active { background: var(--purple-light); color: var(--purple); border-color: rgba(176,56,250,0.15); }
+.section-tab.done { color: var(--success); }
+.section-tab.done::before { content: '✓ '; font-size: 10px; }
+.top-bar-right { display: flex; align-items: center; gap: 16px; }
+.save-indicator { font-size: 11px; font-weight: 500; color: var(--text-tertiary); display: flex; align-items: center; gap: 5px; opacity: 0; transition: opacity 0.3s; }
+.save-indicator.visible { opacity: 1; }
+.save-indicator .save-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+.avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--purple), #D97BFF);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700; color: white; cursor: pointer;
+}
+
+/* ═══════ PROGRESS BAR ═══════ */
+.progress-strip { height: 3px; background: var(--border); }
+.progress-strip-fill { height: 100%; background: var(--purple); transition: width 0.6s var(--ease-out); border-radius: 0 2px 2px 0; }
+
+/* ═══════ MAIN CONTENT ═══════ */
+.bdq-container {
+  flex: 1; max-width: 720px; margin: 0 auto; width: 100%;
+  padding: 40px 40px 160px;
+}
+
+/* ═══════ SECTION HEADER ═══════ */
+.bdq-section-header {
+  margin-bottom: 36px;
+  animation: fadeUpIn 0.5s var(--ease-out) both;
+}
+.bdq-section-header .section-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 14px; border-radius: var(--radius-full);
+  font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+  text-transform: uppercase; margin-bottom: 12px;
+}
+.bdq-section-header .section-badge.company { background: var(--blue-light); color: var(--blue); }
+.bdq-section-header .section-badge.branding { background: var(--purple-light); color: var(--purple); }
+.bdq-section-header .section-badge.marketing { background: var(--warning-light); color: #B45309; }
+.bdq-section-header .section-badge.sales { background: var(--success-light); color: #16A34A; }
+.bdq-section-header h1 {
+  font-size: 28px; font-weight: 700; color: var(--text);
+  letter-spacing: -0.5px; margin-bottom: 6px;
+}
+.bdq-section-header p {
+  font-size: 14px; color: var(--text-secondary); line-height: 1.55;
+}
+.question-count {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 600; color: var(--text-tertiary); margin-top: 8px;
+}
+.question-count svg { width: 14px; height: 14px; }
+
+/* ═══════ QUESTION CARD ═══════ */
+.q-card {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 0.3s var(--ease-smooth), border-color 0.3s;
+}
+.q-card:focus-within {
+  border-color: rgba(176,56,250,0.2);
+  box-shadow: 0 2px 12px rgba(176,56,250,0.06);
+}
+.q-card .q-number {
+  font-size: 11px; font-weight: 700; color: var(--purple);
+  text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px;
+}
+.q-card .q-label {
+  font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 4px; line-height: 1.4;
+}
+.q-card .q-hint {
+  font-size: 12.5px; color: var(--text-tertiary); margin-bottom: 16px; line-height: 1.45;
+}
+.q-card .required-dot {
+  display: inline-block; width: 5px; height: 5px; background: var(--error);
+  border-radius: 50%; margin-left: 4px; vertical-align: super;
+}
+
+/* ═══════ INPUT STYLES ═══════ */
+.input-short, .input-long {
+  width: 100%; border: 1.5px solid var(--border); border-radius: var(--radius-md);
+  font-family: var(--font); font-size: 14px; font-weight: 500; color: var(--text);
+  background: var(--surface); outline: none;
+  transition: all 0.25s var(--ease-smooth); padding: 14px 16px;
+}
+.input-short { height: 48px; padding: 0 16px; }
+.input-long { min-height: 100px; resize: vertical; line-height: 1.55; }
+.input-short::placeholder, .input-long::placeholder { color: var(--text-tertiary); font-weight: 400; }
+.input-short:hover, .input-long:hover { border-color: #D0D0D0; }
+.input-short:focus, .input-long:focus {
+  border-color: var(--purple); box-shadow: 0 0 0 3.5px var(--purple-glow);
+}
+.char-count {
+  text-align: right; font-size: 11px; font-weight: 500; color: var(--text-tertiary); margin-top: 6px;
+}
+
+/* ═══════ MCQ OPTIONS ═══════ */
+.mcq-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+}
+.mcq-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+.mcq-option {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px; border: 1.5px solid var(--border);
+  border-radius: var(--radius-md); cursor: pointer;
+  transition: all 0.2s var(--ease-smooth); user-select: none;
+  font-size: 13.5px; font-weight: 500; color: var(--text);
+}
+.mcq-option:hover { border-color: #D0D0D0; background: rgba(0,0,0,0.01); }
+.mcq-option.selected {
+  border-color: var(--purple); background: var(--purple-light); color: var(--purple); font-weight: 600;
+}
+.mcq-radio, .mcq-check {
+  width: 20px; height: 20px; border: 2px solid var(--border);
+  border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s var(--ease-smooth);
+}
+.mcq-check { border-radius: 6px; }
+.mcq-option.selected .mcq-radio, .mcq-option.selected .mcq-check {
+  border-color: var(--purple); background: var(--purple);
+}
+.mcq-option.selected .mcq-radio::after, .mcq-option.selected .mcq-check::after {
+  content: ''; width: 6px; height: 6px; border-radius: 50%; background: white;
+}
+.mcq-option.selected .mcq-check::after {
+  width: 10px; height: 10px; border-radius: 2px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+
+/* ═══════ TOGGLE ═══════ */
+.toggle-row {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+}
+.toggle-track {
+  width: 48px; height: 28px; border-radius: 14px;
+  background: var(--border); cursor: pointer; position: relative;
+  transition: background 0.25s var(--ease-smooth); flex-shrink: 0;
+}
+.toggle-track.on { background: var(--purple); }
+.toggle-thumb {
+  position: absolute; top: 3px; left: 3px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: white; box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+  transition: transform 0.25s var(--ease-spring);
+}
+.toggle-track.on .toggle-thumb { transform: translateX(20px); }
+.toggle-label { font-size: 14px; font-weight: 500; color: var(--text); }
+.conditional-field {
+  max-height: 0; overflow: hidden; opacity: 0;
+  transition: max-height 0.35s var(--ease-out), opacity 0.25s, margin 0.25s;
+  margin-top: 0;
+}
+.conditional-field.visible { max-height: 200px; opacity: 1; margin-top: 12px; }
+
+/* ═══════ TAG INPUT ═══════ */
+.tag-input-area {
+  display: flex; flex-wrap: wrap; gap: 8px; padding: 12px;
+  border: 1.5px solid var(--border); border-radius: var(--radius-md);
+  min-height: 48px; cursor: text; transition: all 0.25s var(--ease-smooth);
+}
+.tag-input-area:focus-within { border-color: var(--purple); box-shadow: 0 0 0 3.5px var(--purple-glow); }
+.tag-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: var(--radius-full);
+  background: var(--purple-light); color: var(--purple);
+  font-size: 13px; font-weight: 600; animation: tagPop 0.25s var(--ease-spring);
+}
+.tag-pill .tag-remove {
+  width: 16px; height: 16px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: background 0.15s;
+  font-size: 14px; line-height: 1;
+}
+.tag-pill .tag-remove:hover { background: rgba(176,56,250,0.2); }
+.tag-input-field {
+  border: none; outline: none; font-family: var(--font);
+  font-size: 13px; font-weight: 500; color: var(--text);
+  flex: 1; min-width: 120px; background: transparent;
+}
+.tag-input-field::placeholder { color: var(--text-tertiary); }
+.tag-suggestions {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;
+}
+.tag-sug {
+  padding: 4px 12px; border-radius: var(--radius-full);
+  border: 1.5px solid var(--border); background: var(--surface);
+  font-size: 12px; font-weight: 500; color: var(--text-secondary);
+  cursor: pointer; transition: all 0.2s; font-family: var(--font);
+}
+.tag-sug:hover { border-color: var(--purple); color: var(--purple); background: var(--purple-light); }
+.tag-sug.used { opacity: 0.4; pointer-events: none; }
+
+/* ═══════ SLIDER SCALE ═══════ */
+.slider-row { margin-bottom: 8px; }
+.slider-labels {
+  display: flex; justify-content: space-between;
+  font-size: 11px; font-weight: 600; color: var(--text-tertiary);
+  margin-bottom: 10px;
+}
+.slider-track {
+  position: relative; height: 6px; background: var(--border);
+  border-radius: 3px; cursor: pointer;
+}
+.slider-fill {
+  position: absolute; top: 0; left: 0; height: 100%;
+  background: var(--purple); border-radius: 3px;
+  transition: width 0.2s var(--ease-out);
+}
+.slider-thumb {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  width: 22px; height: 22px; border-radius: 50%;
+  background: white; border: 3px solid var(--purple);
+  box-shadow: 0 2px 8px rgba(176,56,250,0.25);
+  cursor: grab; transition: transform 0.15s var(--ease-spring);
+}
+.slider-thumb:hover { transform: translate(-50%, -50%) scale(1.15); }
+.slider-value {
+  text-align: center; font-size: 13px; font-weight: 700;
+  color: var(--purple); margin-top: 8px;
+}
+
+/* ═══════ RATING SCALE ═══════ */
+.rating-row { display: flex; gap: 8px; align-items: center; }
+.rating-circle {
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 2px solid var(--border); display: flex;
+  align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 700; color: var(--text-tertiary);
+  cursor: pointer; transition: all 0.2s var(--ease-smooth);
+}
+.rating-circle:hover { border-color: var(--purple); color: var(--purple); transform: scale(1.1); }
+.rating-circle.selected {
+  border-color: var(--purple); background: var(--purple);
+  color: white; transform: scale(1.1);
+  box-shadow: 0 0 0 4px var(--purple-glow);
+}
+.rating-labels {
+  display: flex; justify-content: space-between;
+  font-size: 10px; color: var(--text-tertiary); margin-top: 6px;
+  font-weight: 500;
+}
+
+/* ═══════ FILE UPLOAD ═══════ */
+.upload-zone {
+  border: 2px dashed var(--border); border-radius: var(--radius-md);
+  padding: 24px; text-align: center; cursor: pointer;
+  transition: all 0.25s var(--ease-smooth);
+}
+.upload-zone:hover { border-color: var(--purple); background: var(--purple-light); }
+.upload-zone svg { width: 28px; height: 28px; color: var(--text-tertiary); margin-bottom: 8px; }
+.upload-zone .upload-text { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+.upload-zone .upload-hint { font-size: 11px; color: var(--text-tertiary); margin-top: 4px; }
+.uploaded-file {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; background: var(--success-light);
+  border-radius: var(--radius-md); margin-top: 10px;
+  font-size: 13px; font-weight: 500; color: #16A34A;
+}
+
+/* ═══════ COLOR PICKER ═══════ */
+.color-picker-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.color-swatch-pick {
+  width: 40px; height: 40px; border-radius: 12px;
+  border: 2px solid white; box-shadow: 0 0 0 1px rgba(0,0,0,0.1);
+  cursor: pointer; position: relative; overflow: hidden;
+}
+.color-swatch-pick input[type="color"] {
+  position: absolute; inset: -10px; width: 60px; height: 60px;
+  border: none; cursor: pointer; opacity: 0;
+}
+.add-color-btn {
+  width: 40px; height: 40px; border-radius: 12px;
+  border: 2px dashed var(--border); display: flex;
+  align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.2s;
+  font-size: 20px; color: var(--text-tertiary);
+  background: transparent; font-family: var(--font);
+}
+.add-color-btn:hover { border-color: var(--purple); color: var(--purple); }
+
+/* ═══════ VISUAL MCQ (IMAGE CARDS) ═══════ */
+.visual-mcq-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+}
+.visual-card {
+  border: 2px solid var(--border); border-radius: var(--radius-lg);
+  overflow: hidden; cursor: pointer; transition: all 0.25s var(--ease-smooth);
+  position: relative;
+}
+.visual-card:hover { border-color: #D0D0D0; transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.visual-card.selected { border-color: var(--purple); box-shadow: 0 0 0 3px var(--purple-glow); }
+.visual-card .vc-preview {
+  height: 80px; position: relative; overflow: hidden;
+}
+.visual-card .vc-label {
+  padding: 10px 12px; font-size: 12px; font-weight: 600; color: var(--text);
+}
+.visual-card .vc-check {
+  position: absolute; top: 8px; right: 8px;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--purple); display: none;
+  align-items: center; justify-content: center;
+}
+.visual-card.selected .vc-check { display: flex; }
+.visual-card .vc-check svg { width: 14px; height: 14px; color: white; }
+
+/* ═══════ URL INPUT ═══════ */
+.url-input-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+.url-prefix {
+  font-size: 13px; font-weight: 500; color: var(--text-tertiary);
+  padding: 0 4px; white-space: nowrap;
+}
+
+/* ═══════ COMPETITOR FIELDS ═══════ */
+.competitor-row {
+  display: flex; gap: 10px; align-items: center; margin-bottom: 10px;
+}
+.competitor-num {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--border-light); display: flex;
+  align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: var(--text-tertiary);
+  flex-shrink: 0;
+}
+
+/* ═══════ BOTTOM NAV BAR ═══════ */
+.bottom-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 90;
+  background: rgba(255,255,255,0.88);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(0,0,0,0.06);
+  padding: 14px 40px; display: flex; align-items: center; justify-content: space-between;
+}
+.bottom-bar-left {
+  display: flex; align-items: center; gap: 12px;
+}
+.q-progress-text { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+.q-progress-bar { width: 120px; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.q-progress-fill { height: 100%; background: var(--purple); border-radius: 3px; transition: width 0.4s var(--ease-out); }
+.btn-nav {
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 24px; height: 44px; border-radius: var(--radius-md);
+  font-family: var(--font); font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: all 0.25s var(--ease-smooth); border: none;
+}
+.btn-back {
+  background: var(--surface); color: var(--text-secondary);
+  border: 1.5px solid var(--border);
+}
+.btn-back:hover { border-color: var(--purple); color: var(--purple); }
+.btn-next {
+  background: var(--purple); color: white;
+}
+.btn-next:hover { background: var(--purple-hover); box-shadow: var(--shadow-purple); transform: translateY(-1px); }
+.btn-next:active { transform: translateY(0) scale(0.98); }
+.btn-nav svg { width: 16px; height: 16px; }
+.bottom-bar-right { display: flex; gap: 10px; }
+
+/* ═══════ TOAST ═══════ */
+.toast {
+  position: fixed; top: 80px; right: 24px;
+  padding: 12px 18px; border-radius: var(--radius-md);
+  background: var(--surface); box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px; z-index: 1000;
+  transform: translateX(120%); transition: transform 0.4s var(--ease-spring);
+  font-size: 13px; font-weight: 500; color: var(--text);
+}
+.toast.show { transform: translateX(0); }
+.toast svg { width: 18px; height: 18px; color: var(--success); flex-shrink: 0; }
+
+/* ═══════ PROTO NAV ═══════ */
+.proto-nav {
+  position: fixed; bottom: 68px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 3px; padding: 4px;
+  background: var(--dark-90); border-radius: var(--radius-full);
+  z-index: 999; backdrop-filter: blur(20px); box-shadow: var(--shadow-xl);
+}
+.proto-nav button {
+  font-family: var(--font); font-size: 11px; font-weight: 600;
+  padding: 6px 14px; border: none; border-radius: var(--radius-full);
+  background: transparent; color: rgba(255,255,255,0.5);
+  cursor: pointer; transition: all 0.25s; white-space: nowrap;
+}
+.proto-nav button:hover { color: rgba(255,255,255,0.8); }
+.proto-nav button.active { background: var(--purple); color: #FFFFFF; }
+
+/* ═══════ ANIMATIONS ═══════ */
+@keyframes fadeUpIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes tagPop {
+  0% { opacity: 0; transform: scale(0.8); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0.3); }
+  50% { box-shadow: 0 0 0 5px rgba(34,197,94,0); }
+}
+
+/* Stagger q-cards */
+.q-card:nth-child(1) { animation: fadeUpIn 0.4s var(--ease-out) 0.05s both; }
+.q-card:nth-child(2) { animation: fadeUpIn 0.4s var(--ease-out) 0.1s both; }
+.q-card:nth-child(3) { animation: fadeUpIn 0.4s var(--ease-out) 0.15s both; }
+.q-card:nth-child(4) { animation: fadeUpIn 0.4s var(--ease-out) 0.2s both; }
+.q-card:nth-child(5) { animation: fadeUpIn 0.4s var(--ease-out) 0.25s both; }
+.q-card:nth-child(6) { animation: fadeUpIn 0.4s var(--ease-out) 0.3s both; }
+.q-card:nth-child(7) { animation: fadeUpIn 0.4s var(--ease-out) 0.35s both; }
+.q-card:nth-child(8) { animation: fadeUpIn 0.4s var(--ease-out) 0.4s both; }
+.q-card:nth-child(9) { animation: fadeUpIn 0.4s var(--ease-out) 0.45s both; }
+.q-card:nth-child(10) { animation: fadeUpIn 0.4s var(--ease-out) 0.5s both; }
+
+/* ═══════ RESPONSIVE ═══════ */
+@media (max-width: 768px) {
+  .top-bar { padding: 0 16px; }
+  .top-bar-center { display: none; }
+  .bdq-container { padding: 24px 16px 160px; }
+  .mcq-grid { grid-template-columns: 1fr; }
+  .mcq-grid.cols-3 { grid-template-columns: 1fr 1fr; }
+  .visual-mcq-grid { grid-template-columns: 1fr 1fr; }
+  .bottom-bar { padding: 12px 16px; }
+  .q-progress-bar { width: 80px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     PAGE 1: SECTION A — COMPANY INFORMATION
+     ═══════════════════════════════════════════ -->
+<div class="page active" id="page-company">
+  <div class="top-bar">
+    <div class="top-bar-logo"><span class="re">re</span><span class="slash">/</span><span class="start">start</span></div>
+    <div class="top-bar-center">
+      <button class="section-tab active" onclick="navigateTo('company')">Company</button>
+      <button class="section-tab" onclick="navigateTo('branding')">Branding</button>
+      <button class="section-tab" onclick="navigateTo('marketing')">Marketing</button>
+      <button class="section-tab" onclick="navigateTo('sales')">Sales</button>
+    </div>
+    <div class="top-bar-right">
+      <div class="save-indicator" id="save-ind"><div class="save-dot"></div>Saved</div>
+      <div class="avatar">AK</div>
+    </div>
+  </div>
+  <div class="progress-strip"><div class="progress-strip-fill" style="width:10%"></div></div>
+
+  <div class="bdq-container">
+    <div class="bdq-section-header">
+      <div class="section-badge company">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        Section A
+      </div>
+      <h1>Company Information</h1>
+      <p>Help us understand your business fundamentals, structure, and market position.</p>
+      <div class="question-count">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        15 questions · ~8 min
+      </div>
+    </div>
+
+    <!-- A1 -->
+    <div class="q-card">
+      <div class="q-number">A1</div>
+      <div class="q-label">What is your company's legal name?<span class="required-dot"></span></div>
+      <div class="q-hint">The official registered name of your business entity.</div>
+      <input type="text" class="input-short" placeholder="e.g. Acme Solutions Ltd." oninput="triggerSave()">
+    </div>
+
+    <!-- A2 -->
+    <div class="q-card">
+      <div class="q-number">A2</div>
+      <div class="q-label">Do you have a trading name or brand name that differs from the legal name?</div>
+      <div class="toggle-row">
+        <div class="toggle-track" onclick="toggleSwitch(this, 'a2-field')">
+          <div class="toggle-thumb"></div>
+        </div>
+        <span class="toggle-label">Yes, we use a different brand name</span>
+      </div>
+      <div class="conditional-field" id="a2-field">
+        <input type="text" class="input-short" placeholder="Your brand / trading name" oninput="triggerSave()">
+      </div>
+    </div>
+
+    <!-- A3 -->
+    <div class="q-card">
+      <div class="q-number">A3</div>
+      <div class="q-label">When was the company founded?<span class="required-dot"></span></div>
+      <input type="number" class="input-short" placeholder="e.g. 2020" min="1900" max="2026" style="max-width:160px" oninput="triggerSave()">
+    </div>
+
+    <!-- A5 -->
+    <div class="q-card">
+      <div class="q-number">A5</div>
+      <div class="q-label">Where is your company headquartered?<span class="required-dot"></span></div>
+      <div style="display:flex;gap:10px;">
+        <input type="text" class="input-short" placeholder="Country" style="flex:1" oninput="triggerSave()">
+        <input type="text" class="input-short" placeholder="City" style="flex:1" oninput="triggerSave()">
+      </div>
+    </div>
+
+    <!-- A7 -->
+    <div class="q-card">
+      <div class="q-number">A7</div>
+      <div class="q-label">What industry or sector does your company operate in?<span class="required-dot"></span></div>
+      <input type="text" class="input-short" placeholder="Start typing to search industries..." list="industries" oninput="triggerSave()">
+      <datalist id="industries">
+        <option value="Digital Marketing & Advertising">
+        <option value="Software & SaaS">
+        <option value="E-commerce & Retail">
+        <option value="Consulting & Professional Services">
+        <option value="Healthcare & Wellness">
+        <option value="Financial Services & Fintech">
+        <option value="Education & EdTech">
+        <option value="Real Estate & PropTech">
+        <option value="Media & Entertainment">
+        <option value="Manufacturing & Industrial">
+        <option value="Hospitality & Tourism">
+        <option value="Non-profit & Social Enterprise">
+      </datalist>
+    </div>
+
+    <!-- A8 -->
+    <div class="q-card">
+      <div class="q-number">A8</div>
+      <div class="q-label">How would you describe your company in one sentence?<span class="required-dot"></span></div>
+      <div class="q-hint">This will help shape your brand positioning. Be specific about what you do and for whom.</div>
+      <input type="text" class="input-short" placeholder="We help [audience] achieve [outcome] through [method]" maxlength="200" oninput="updateCount(this, 'a8-count'); triggerSave()">
+      <div class="char-count" id="a8-count">0 / 200</div>
+    </div>
+
+    <!-- A9 -->
+    <div class="q-card">
+      <div class="q-number">A9</div>
+      <div class="q-label">What products or services does your company offer?<span class="required-dot"></span></div>
+      <textarea class="input-long" placeholder="Describe your core offerings, key services, and any signature products..." maxlength="500" oninput="updateCount(this, 'a9-count'); triggerSave()"></textarea>
+      <div class="char-count" id="a9-count">0 / 500</div>
+    </div>
+
+    <!-- A11 -->
+    <div class="q-card">
+      <div class="q-number">A11</div>
+      <div class="q-label">What is your company's current stage?<span class="required-dot"></span></div>
+      <div class="mcq-grid">
+        <div class="mcq-option" onclick="selectMcq(this, 'a11')"><div class="mcq-radio"></div>Pre-revenue</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'a11')"><div class="mcq-radio"></div>Early Stage</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'a11')"><div class="mcq-radio"></div>Growth</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'a11')"><div class="mcq-radio"></div>Established</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'a11')"><div class="mcq-radio"></div>Pivoting</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'a11')"><div class="mcq-radio"></div>Relaunching</div>
+      </div>
+    </div>
+
+    <!-- A12 -->
+    <div class="q-card">
+      <div class="q-number">A12</div>
+      <div class="q-label">How many employees does your company have?<span class="required-dot"></span></div>
+      <div class="mcq-grid cols-3">
+        <div class="mcq-option" onclick="selectMcq(this, 'a12')"><div class="mcq-radio"></div>Solo</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'a12')"><div class="mcq-radio"></div>2–5</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'a12')"><div class="mcq-radio"></div>6–15</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'a12')"><div class="mcq-radio"></div>16–50</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'a12')"><div class="mcq-radio"></div>51–200</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'a12')"><div class="mcq-radio"></div>200+</div>
+      </div>
+    </div>
+
+    <!-- A14 -->
+    <div class="q-card">
+      <div class="q-number">A14</div>
+      <div class="q-label">Who are your top 3 competitors?</div>
+      <div class="q-hint">Optional, but this helps the AI understand your market positioning.</div>
+      <div class="competitor-row"><div class="competitor-num">1</div><input type="text" class="input-short" placeholder="Competitor name" oninput="triggerSave()"></div>
+      <div class="competitor-row"><div class="competitor-num">2</div><input type="text" class="input-short" placeholder="Competitor name" oninput="triggerSave()"></div>
+      <div class="competitor-row"><div class="competitor-num">3</div><input type="text" class="input-short" placeholder="Competitor name" oninput="triggerSave()"></div>
+    </div>
+
+    <!-- A15 -->
+    <div class="q-card">
+      <div class="q-number">A15</div>
+      <div class="q-label">What makes you different from your competitors?<span class="required-dot"></span></div>
+      <textarea class="input-long" placeholder="Your unique value proposition — what do you do differently or better?" maxlength="500" oninput="updateCount(this, 'a15-count'); triggerSave()"></textarea>
+      <div class="char-count" id="a15-count">0 / 500</div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="bottom-bar-left">
+      <div class="q-progress-text">Section A · 3 of 15</div>
+      <div class="q-progress-bar"><div class="q-progress-fill" style="width:20%"></div></div>
+    </div>
+    <div class="bottom-bar-right">
+      <button class="btn-nav btn-back" onclick="showToast('← Back to Welcome')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Back
+      </button>
+      <button class="btn-nav btn-next" onclick="navigateTo('branding')">
+        Next: Branding
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     PAGE 2: SECTION B — BRANDING
+     ═══════════════════════════════════════════ -->
+<div class="page" id="page-branding">
+  <div class="top-bar">
+    <div class="top-bar-logo"><span class="re">re</span><span class="slash">/</span><span class="start">start</span></div>
+    <div class="top-bar-center">
+      <button class="section-tab done" onclick="navigateTo('company')">Company</button>
+      <button class="section-tab active" onclick="navigateTo('branding')">Branding</button>
+      <button class="section-tab" onclick="navigateTo('marketing')">Marketing</button>
+      <button class="section-tab" onclick="navigateTo('sales')">Sales</button>
+    </div>
+    <div class="top-bar-right">
+      <div class="save-indicator" id="save-ind-2"><div class="save-dot"></div>Saved</div>
+      <div class="avatar">AK</div>
+    </div>
+  </div>
+  <div class="progress-strip"><div class="progress-strip-fill" style="width:32%"></div></div>
+
+  <div class="bdq-container">
+    <div class="bdq-section-header">
+      <div class="section-badge branding">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17" cy="12" r="2"/><circle cx="7" cy="11" r="2.5"/></svg>
+        Section B
+      </div>
+      <h1>Branding</h1>
+      <p>Define the visual and emotional identity of your brand.</p>
+      <div class="question-count">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        11 questions · ~7 min
+      </div>
+    </div>
+
+    <!-- B1 -->
+    <div class="q-card">
+      <div class="q-number">B1</div>
+      <div class="q-label">Do you currently have a logo?</div>
+      <div class="toggle-row">
+        <div class="toggle-track" onclick="toggleSwitch(this, 'b1-upload')"><div class="toggle-thumb"></div></div>
+        <span class="toggle-label">Yes, I have a logo</span>
+      </div>
+      <div class="conditional-field" id="b1-upload">
+        <div class="upload-zone" onclick="simulateUpload(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <div class="upload-text">Click to upload or drag and drop</div>
+          <div class="upload-hint">PNG, SVG, or AI · Max 10MB</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B3 -->
+    <div class="q-card">
+      <div class="q-number">B3</div>
+      <div class="q-label">What 5 words best describe how you want your brand to feel?<span class="required-dot"></span></div>
+      <div class="q-hint">Select from suggestions or type your own. Maximum 5 words.</div>
+      <div class="tag-input-area" id="tag-area" onclick="document.getElementById('tag-field').focus()">
+        <input type="text" class="tag-input-field" id="tag-field" placeholder="Type a word and press Enter..." onkeydown="handleTagKey(event)">
+      </div>
+      <div class="tag-suggestions" id="tag-suggestions">
+        <button class="tag-sug" onclick="addTagFromSug(this)">Bold</button>
+        <button class="tag-sug" onclick="addTagFromSug(this)">Minimal</button>
+        <button class="tag-sug" onclick="addTagFromSug(this)">Trustworthy</button>
+        <button class="tag-sug" onclick="addTagFromSug(this)">Playful</button>
+        <button class="tag-sug" onclick="addTagFromSug(this)">Luxurious</button>
+        <button class="tag-sug" onclick="addTagFromSug(this)">Innovative</button>
+        <button class="tag-sug" onclick="addTagFromSug(this)">Warm</button>
+        <button class="tag-sug" onclick="addTagFromSug(this)">Edgy</button>
+        <button class="tag-sug" onclick="addTagFromSug(this)">Corporate</button>
+        <button class="tag-sug" onclick="addTagFromSug(this)">Friendly</button>
+        <button class="tag-sug" onclick="addTagFromSug(this)">Premium</button>
+        <button class="tag-sug" onclick="addTagFromSug(this)">Approachable</button>
+      </div>
+    </div>
+
+    <!-- B4 -->
+    <div class="q-card">
+      <div class="q-number">B4</div>
+      <div class="q-label">Select brand styles that resonate with you</div>
+      <div class="q-hint">Choose up to 3 styles. These help our AI understand your visual preferences.</div>
+      <div class="visual-mcq-grid">
+        <div class="visual-card" onclick="toggleVisualCard(this)">
+          <div class="vc-preview" style="background:linear-gradient(135deg,#1a1a2e,#16213e)"></div>
+          <div class="vc-label">Dark & Minimal</div>
+          <div class="vc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        </div>
+        <div class="visual-card" onclick="toggleVisualCard(this)">
+          <div class="vc-preview" style="background:linear-gradient(135deg,#f8f9fa,#e9ecef)"></div>
+          <div class="vc-label">Clean & Light</div>
+          <div class="vc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        </div>
+        <div class="visual-card" onclick="toggleVisualCard(this)">
+          <div class="vc-preview" style="background:linear-gradient(135deg,#ff6b6b,#ffa07a)"></div>
+          <div class="vc-label">Bold & Warm</div>
+          <div class="vc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        </div>
+        <div class="visual-card" onclick="toggleVisualCard(this)">
+          <div class="vc-preview" style="background:linear-gradient(135deg,#a8edea,#fed6e3)"></div>
+          <div class="vc-label">Soft & Pastel</div>
+          <div class="vc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        </div>
+        <div class="visual-card" onclick="toggleVisualCard(this)">
+          <div class="vc-preview" style="background:linear-gradient(135deg,#2d3436,#636e72); background-image:repeating-linear-gradient(45deg,transparent,transparent 10px,rgba(255,255,255,0.03) 10px,rgba(255,255,255,0.03) 20px)"></div>
+          <div class="vc-label">Industrial & Raw</div>
+          <div class="vc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        </div>
+        <div class="visual-card" onclick="toggleVisualCard(this)">
+          <div class="vc-preview" style="background:linear-gradient(135deg,#6c5ce7,#a29bfe)"></div>
+          <div class="vc-label">Modern & Tech</div>
+          <div class="vc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B5 -->
+    <div class="q-card">
+      <div class="q-number">B5</div>
+      <div class="q-label">Do you have preferred brand colors?</div>
+      <div class="q-hint">Click swatches to pick colors. Add up to 5.</div>
+      <div class="color-picker-row" id="color-row">
+        <div class="color-swatch-pick" style="background:#1A1A2E">
+          <input type="color" value="#1A1A2E" oninput="this.parentElement.style.background=this.value; triggerSave()">
+        </div>
+        <div class="color-swatch-pick" style="background:#0EA5E9">
+          <input type="color" value="#0EA5E9" oninput="this.parentElement.style.background=this.value; triggerSave()">
+        </div>
+        <button class="add-color-btn" onclick="addColorSwatch()">+</button>
+      </div>
+    </div>
+
+    <!-- B7 -->
+    <div class="q-card">
+      <div class="q-number">B7</div>
+      <div class="q-label">Do you have a preferred font style?<span class="required-dot"></span></div>
+      <div class="mcq-grid cols-3">
+        <div class="mcq-option" onclick="selectMcq(this, 'b7')" style="font-family:Georgia,serif"><div class="mcq-radio"></div>Serif</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'b7')"><div class="mcq-radio"></div>Sans-Serif</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'b7')" style="font-family:'Brush Script MT',cursive"><div class="mcq-radio"></div>Script</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'b7')" style="font-family:'Courier New',monospace"><div class="mcq-radio"></div>Slab</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'b7')"><div class="mcq-radio"></div>Modern</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'b7')"><div class="mcq-radio"></div>No Preference</div>
+      </div>
+    </div>
+
+    <!-- B9 -->
+    <div class="q-card">
+      <div class="q-number">B9</div>
+      <div class="q-label">What tone of voice should your brand use?<span class="required-dot"></span></div>
+      <div class="slider-row">
+        <div class="slider-labels"><span>Formal</span><span>Casual</span></div>
+        <div class="slider-track" id="slider-tone1" onclick="handleSliderClick(event, this)" onmousedown="startSliderDrag(event, this)">
+          <div class="slider-fill" style="width:60%"></div>
+          <div class="slider-thumb" style="left:60%"></div>
+        </div>
+      </div>
+      <div style="height:20px"></div>
+      <div class="slider-row">
+        <div class="slider-labels"><span>Serious</span><span>Playful</span></div>
+        <div class="slider-track" id="slider-tone2" onclick="handleSliderClick(event, this)" onmousedown="startSliderDrag(event, this)">
+          <div class="slider-fill" style="width:35%"></div>
+          <div class="slider-thumb" style="left:35%"></div>
+        </div>
+      </div>
+      <div style="height:20px"></div>
+      <div class="slider-row">
+        <div class="slider-labels"><span>Authoritative</span><span>Friendly</span></div>
+        <div class="slider-track" id="slider-tone3" onclick="handleSliderClick(event, this)" onmousedown="startSliderDrag(event, this)">
+          <div class="slider-fill" style="width:70%"></div>
+          <div class="slider-thumb" style="left:70%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B8 -->
+    <div class="q-card">
+      <div class="q-number">B8</div>
+      <div class="q-label">Share 2–3 websites whose design you admire</div>
+      <div class="q-hint">These references help our design team understand your taste.</div>
+      <div class="url-input-row"><span class="url-prefix">https://</span><input type="text" class="input-short" placeholder="example.com" oninput="triggerSave()"></div>
+      <div class="url-input-row"><span class="url-prefix">https://</span><input type="text" class="input-short" placeholder="another-site.com" oninput="triggerSave()"></div>
+      <div class="url-input-row"><span class="url-prefix">https://</span><input type="text" class="input-short" placeholder="optional-third.com" oninput="triggerSave()"></div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="bottom-bar-left">
+      <div class="q-progress-text">Section B · 4 of 11</div>
+      <div class="q-progress-bar"><div class="q-progress-fill" style="width:36%"></div></div>
+    </div>
+    <div class="bottom-bar-right">
+      <button class="btn-nav btn-back" onclick="navigateTo('company')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Company
+      </button>
+      <button class="btn-nav btn-next" onclick="navigateTo('marketing')">
+        Next: Marketing
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     PAGE 3: SECTION C — MARKETING
+     ═══════════════════════════════════════════ -->
+<div class="page" id="page-marketing">
+  <div class="top-bar">
+    <div class="top-bar-logo"><span class="re">re</span><span class="slash">/</span><span class="start">start</span></div>
+    <div class="top-bar-center">
+      <button class="section-tab done" onclick="navigateTo('company')">Company</button>
+      <button class="section-tab done" onclick="navigateTo('branding')">Branding</button>
+      <button class="section-tab active" onclick="navigateTo('marketing')">Marketing</button>
+      <button class="section-tab" onclick="navigateTo('sales')">Sales</button>
+    </div>
+    <div class="top-bar-right">
+      <div class="save-indicator"><div class="save-dot"></div>Saved</div>
+      <div class="avatar">AK</div>
+    </div>
+  </div>
+  <div class="progress-strip"><div class="progress-strip-fill" style="width:58%"></div></div>
+
+  <div class="bdq-container">
+    <div class="bdq-section-header">
+      <div class="section-badge marketing">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        Section C
+      </div>
+      <h1>Marketing</h1>
+      <p>Understand your marketing goals, channels, content strategy, and growth plans.</p>
+      <div class="question-count">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        10 questions · ~5 min
+      </div>
+    </div>
+
+    <!-- C2 -->
+    <div class="q-card">
+      <div class="q-number">C2</div>
+      <div class="q-label">Which marketing channels are you currently using?<span class="required-dot"></span></div>
+      <div class="q-hint">Select all that apply.</div>
+      <div class="mcq-grid">
+        <div class="mcq-option" onclick="toggleMulti(this)"><div class="mcq-check"></div>Website</div>
+        <div class="mcq-option" onclick="toggleMulti(this)"><div class="mcq-check"></div>Social Media</div>
+        <div class="mcq-option" onclick="toggleMulti(this)"><div class="mcq-check"></div>Email</div>
+        <div class="mcq-option" onclick="toggleMulti(this)"><div class="mcq-check"></div>SEO</div>
+        <div class="mcq-option" onclick="toggleMulti(this)"><div class="mcq-check"></div>Paid Ads</div>
+        <div class="mcq-option" onclick="toggleMulti(this)"><div class="mcq-check"></div>Content Marketing</div>
+        <div class="mcq-option" onclick="toggleMulti(this)"><div class="mcq-check"></div>Referrals</div>
+        <div class="mcq-option" onclick="toggleMulti(this)"><div class="mcq-check"></div>Events</div>
+        <div class="mcq-option" onclick="toggleMulti(this)"><div class="mcq-check"></div>PR</div>
+        <div class="mcq-option" onclick="toggleMulti(this)"><div class="mcq-check"></div>None yet</div>
+      </div>
+    </div>
+
+    <!-- C4 -->
+    <div class="q-card">
+      <div class="q-number">C4</div>
+      <div class="q-label">How would you rate your current online presence?<span class="required-dot"></span></div>
+      <div class="rating-row">
+        <div class="rating-circle" onclick="selectRating(this, 'c4')">1</div>
+        <div class="rating-circle" onclick="selectRating(this, 'c4')">2</div>
+        <div class="rating-circle" onclick="selectRating(this, 'c4')">3</div>
+        <div class="rating-circle" onclick="selectRating(this, 'c4')">4</div>
+        <div class="rating-circle" onclick="selectRating(this, 'c4')">5</div>
+      </div>
+      <div class="rating-labels"><span>Non-existent</span><span>Strong</span></div>
+    </div>
+
+    <!-- C5 -->
+    <div class="q-card">
+      <div class="q-number">C5</div>
+      <div class="q-label">Do you currently run paid advertising?</div>
+      <div class="toggle-row">
+        <div class="toggle-track" onclick="toggleSwitch(this, 'c5-field')"><div class="toggle-thumb"></div></div>
+        <span class="toggle-label">Yes, we run paid ads</span>
+      </div>
+      <div class="conditional-field" id="c5-field">
+        <div class="q-hint" style="margin-bottom:10px">Which platforms?</div>
+        <div class="mcq-grid" style="margin-bottom:12px">
+          <div class="mcq-option" onclick="toggleMulti(this)"><div class="mcq-check"></div>Google Ads</div>
+          <div class="mcq-option" onclick="toggleMulti(this)"><div class="mcq-check"></div>Meta Ads</div>
+          <div class="mcq-option" onclick="toggleMulti(this)"><div class="mcq-check"></div>LinkedIn Ads</div>
+          <div class="mcq-option" onclick="toggleMulti(this)"><div class="mcq-check"></div>TikTok Ads</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C7 -->
+    <div class="q-card">
+      <div class="q-number">C7</div>
+      <div class="q-label">How often do you publish content?<span class="required-dot"></span></div>
+      <div class="mcq-grid cols-3">
+        <div class="mcq-option" onclick="selectMcq(this, 'c7')"><div class="mcq-radio"></div>Daily</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'c7')"><div class="mcq-radio"></div>Weekly</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'c7')"><div class="mcq-radio"></div>Bi-weekly</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'c7')"><div class="mcq-radio"></div>Monthly</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'c7')"><div class="mcq-radio"></div>Rarely</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'c7')"><div class="mcq-radio"></div>Never</div>
+      </div>
+    </div>
+
+    <!-- C10 -->
+    <div class="q-card">
+      <div class="q-number">C10</div>
+      <div class="q-label">What is your monthly marketing budget?<span class="required-dot"></span></div>
+      <div class="mcq-grid">
+        <div class="mcq-option" onclick="selectMcq(this, 'c10')"><div class="mcq-radio"></div>Under $500</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'c10')"><div class="mcq-radio"></div>$500–$2K</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'c10')"><div class="mcq-radio"></div>$2K–$5K</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'c10')"><div class="mcq-radio"></div>$5K–$15K</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'c10')"><div class="mcq-radio"></div>$15K+</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'c10')"><div class="mcq-radio"></div>Not determined</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="bottom-bar-left">
+      <div class="q-progress-text">Section C · 2 of 10</div>
+      <div class="q-progress-bar"><div class="q-progress-fill" style="width:20%"></div></div>
+    </div>
+    <div class="bottom-bar-right">
+      <button class="btn-nav btn-back" onclick="navigateTo('branding')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Branding
+      </button>
+      <button class="btn-nav btn-next" onclick="navigateTo('sales')">
+        Next: Sales
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     PAGE 4: SECTION D — SALES
+     ═══════════════════════════════════════════ -->
+<div class="page" id="page-sales">
+  <div class="top-bar">
+    <div class="top-bar-logo"><span class="re">re</span><span class="slash">/</span><span class="start">start</span></div>
+    <div class="top-bar-center">
+      <button class="section-tab done" onclick="navigateTo('company')">Company</button>
+      <button class="section-tab done" onclick="navigateTo('branding')">Branding</button>
+      <button class="section-tab done" onclick="navigateTo('marketing')">Marketing</button>
+      <button class="section-tab active" onclick="navigateTo('sales')">Sales</button>
+    </div>
+    <div class="top-bar-right">
+      <div class="save-indicator"><div class="save-dot"></div>Saved</div>
+      <div class="avatar">AK</div>
+    </div>
+  </div>
+  <div class="progress-strip"><div class="progress-strip-fill" style="width:78%"></div></div>
+
+  <div class="bdq-container">
+    <div class="bdq-section-header">
+      <div class="section-badge sales">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        Section D
+      </div>
+      <h1>Sales</h1>
+      <p>Map your sales process, pipeline, and revenue operations.</p>
+      <div class="question-count">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        9 questions · ~5 min
+      </div>
+    </div>
+
+    <!-- D1 -->
+    <div class="q-card">
+      <div class="q-number">D1</div>
+      <div class="q-label">How do you currently generate leads?<span class="required-dot"></span></div>
+      <div class="q-hint">Select all that apply.</div>
+      <div class="mcq-grid">
+        <div class="mcq-option" onclick="toggleMulti(this)"><div class="mcq-check"></div>Website forms</div>
+        <div class="mcq-option" onclick="toggleMulti(this)"><div class="mcq-check"></div>Cold outreach</div>
+        <div class="mcq-option" onclick="toggleMulti(this)"><div class="mcq-check"></div>Referrals</div>
+        <div class="mcq-option" onclick="toggleMulti(this)"><div class="mcq-check"></div>Social media</div>
+        <div class="mcq-option" onclick="toggleMulti(this)"><div class="mcq-check"></div>Events</div>
+        <div class="mcq-option" onclick="toggleMulti(this)"><div class="mcq-check"></div>Partnerships</div>
+        <div class="mcq-option" onclick="toggleMulti(this)"><div class="mcq-check"></div>Inbound marketing</div>
+        <div class="mcq-option" onclick="toggleMulti(this)"><div class="mcq-check"></div>Other</div>
+      </div>
+    </div>
+
+    <!-- D2 -->
+    <div class="q-card">
+      <div class="q-number">D2</div>
+      <div class="q-label">What is your average deal cycle length?<span class="required-dot"></span></div>
+      <div class="mcq-grid">
+        <div class="mcq-option" onclick="selectMcq(this, 'd2')"><div class="mcq-radio"></div>< 1 week</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'd2')"><div class="mcq-radio"></div>1–4 weeks</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'd2')"><div class="mcq-radio"></div>1–3 months</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'd2')"><div class="mcq-radio"></div>3–6 months</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'd2')"><div class="mcq-radio"></div>6+ months</div>
+      </div>
+    </div>
+
+    <!-- D5 -->
+    <div class="q-card">
+      <div class="q-number">D5</div>
+      <div class="q-label">Do you currently use a CRM?<span class="required-dot"></span></div>
+      <div class="mcq-grid">
+        <div class="mcq-option" onclick="selectMcq(this, 'd5')"><div class="mcq-radio"></div>HubSpot</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'd5')"><div class="mcq-radio"></div>Salesforce</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'd5')"><div class="mcq-radio"></div>Pipedrive</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'd5')"><div class="mcq-radio"></div>Monday</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'd5')"><div class="mcq-radio"></div>Spreadsheet</div>
+        <div class="mcq-option" onclick="selectMcq(this, 'd5')"><div class="mcq-radio"></div>None</div>
+      </div>
+    </div>
+
+    <!-- D6 -->
+    <div class="q-card">
+      <div class="q-number">D6</div>
+      <div class="q-label">What is your biggest sales challenge right now?<span class="required-dot"></span></div>
+      <div class="q-hint">Be as specific as possible — this directly informs our recommendations.</div>
+      <textarea class="input-long" placeholder="e.g. We generate leads but the follow-up process is manual and inconsistent..." maxlength="500" oninput="updateCount(this, 'd6-count'); triggerSave()"></textarea>
+      <div class="char-count" id="d6-count">0 / 500</div>
+    </div>
+
+    <!-- D9 -->
+    <div class="q-card">
+      <div class="q-number">D9</div>
+      <div class="q-label">What would a successful first 90 days look like for you?<span class="required-dot"></span></div>
+      <div class="q-hint">This is a key input for AI recommendations. Think about tangible outcomes.</div>
+      <textarea class="input-long" placeholder="e.g. Brand identity live, website generating leads, CRM automating follow-ups, first 10 inbound deals..." maxlength="500" oninput="updateCount(this, 'd9-count'); triggerSave()" style="min-height:120px"></textarea>
+      <div class="char-count" id="d9-count">0 / 500</div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="bottom-bar-left">
+      <div class="q-progress-text">Section D · 1 of 9</div>
+      <div class="q-progress-bar"><div class="q-progress-fill" style="width:11%"></div></div>
+    </div>
+    <div class="bottom-bar-right">
+      <button class="btn-nav btn-back" onclick="navigateTo('marketing')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Marketing
+      </button>
+      <button class="btn-nav btn-next" onclick="showToast('Moving to Tech Stack Configuration →')">
+        Next: Tech Stack
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════ TOAST ═══════ -->
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+  <span id="toast-text">Saved</span>
+</div>
+
+<!-- ═══════ PROTO NAV ═══════ -->
+<nav class="proto-nav">
+  <button class="active" onclick="navigateTo('company')">A · Company</button>
+  <button onclick="navigateTo('branding')">B · Branding</button>
+  <button onclick="navigateTo('marketing')">C · Marketing</button>
+  <button onclick="navigateTo('sales')">D · Sales</button>
+</nav>
+
+
+<script>
+// ═══════ NAVIGATION ═══════
+function navigateTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(`page-${page}`).classList.add('active');
+  document.querySelectorAll('.proto-nav button').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.proto-nav button').forEach(b => {
+    if (b.textContent.toLowerCase().includes(page)) b.classList.add('active');
+  });
+  window.scrollTo(0, 0);
+}
+
+// ═══════ MCQ SINGLE SELECT ═══════
+function selectMcq(el, group) {
+  el.closest('.mcq-grid').querySelectorAll('.mcq-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  triggerSave();
+}
+
+// ═══════ MCQ MULTI SELECT ═══════
+function toggleMulti(el) {
+  el.classList.toggle('selected');
+  triggerSave();
+}
+
+// ═══════ TOGGLE SWITCH ═══════
+function toggleSwitch(track, fieldId) {
+  track.classList.toggle('on');
+  const field = document.getElementById(fieldId);
+  if (field) field.classList.toggle('visible');
+  triggerSave();
+}
+
+// ═══════ CHAR COUNT ═══════
+function updateCount(el, countId) {
+  document.getElementById(countId).textContent = el.value.length + ' / ' + el.maxLength;
+}
+
+// ═══════ TAG INPUT ═══════
+let tags = [];
+function handleTagKey(e) {
+  if (e.key === 'Enter' && e.target.value.trim() && tags.length < 5) {
+    e.preventDefault();
+    addTag(e.target.value.trim());
+    e.target.value = '';
+  }
+  if (e.key === 'Backspace' && !e.target.value && tags.length > 0) {
+    removeTag(tags.length - 1);
+  }
+}
+function addTag(word) {
+  if (tags.length >= 5 || tags.includes(word)) return;
+  tags.push(word);
+  renderTags();
+  triggerSave();
+  // Mark suggestion as used
+  document.querySelectorAll('.tag-sug').forEach(s => {
+    if (s.textContent === word) s.classList.add('used');
+  });
+}
+function removeTag(index) {
+  const word = tags[index];
+  tags.splice(index, 1);
+  renderTags();
+  document.querySelectorAll('.tag-sug').forEach(s => {
+    if (s.textContent === word) s.classList.remove('used');
+  });
+}
+function renderTags() {
+  const area = document.getElementById('tag-area');
+  const field = document.getElementById('tag-field');
+  area.querySelectorAll('.tag-pill').forEach(p => p.remove());
+  tags.forEach((t, i) => {
+    const pill = document.createElement('span');
+    pill.className = 'tag-pill';
+    pill.innerHTML = `${t}<span class="tag-remove" onclick="event.stopPropagation(); removeTag(${i})">×</span>`;
+    area.insertBefore(pill, field);
+  });
+  field.placeholder = tags.length >= 5 ? 'Maximum reached' : 'Type a word and press Enter...';
+  field.disabled = tags.length >= 5;
+}
+function addTagFromSug(el) {
+  if (tags.length >= 5) return;
+  addTag(el.textContent);
+}
+
+// ═══════ VISUAL CARD SELECT ═══════
+function toggleVisualCard(el) {
+  const grid = el.closest('.visual-mcq-grid');
+  const selectedCount = grid.querySelectorAll('.visual-card.selected').length;
+  if (el.classList.contains('selected')) {
+    el.classList.remove('selected');
+  } else if (selectedCount < 3) {
+    el.classList.add('selected');
+  }
+  triggerSave();
+}
+
+// ═══════ RATING ═══════
+function selectRating(el, group) {
+  el.closest('.rating-row').querySelectorAll('.rating-circle').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  triggerSave();
+}
+
+// ═══════ COLOR PICKER ═══════
+function addColorSwatch() {
+  const row = document.getElementById('color-row');
+  const swatches = row.querySelectorAll('.color-swatch-pick');
+  if (swatches.length >= 5) return;
+  const btn = row.querySelector('.add-color-btn');
+  const swatch = document.createElement('div');
+  swatch.className = 'color-swatch-pick';
+  swatch.style.background = '#CCCCCC';
+  swatch.innerHTML = '<input type="color" value="#CCCCCC" oninput="this.parentElement.style.background=this.value; triggerSave()">';
+  row.insertBefore(swatch, btn);
+  if (swatches.length >= 4) btn.style.display = 'none';
+  swatch.querySelector('input').click();
+  triggerSave();
+}
+
+// ═══════ FILE UPLOAD SIM ═══════
+function simulateUpload(zone) {
+  zone.innerHTML = '<div class="uploaded-file"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>logo-brand.svg uploaded</div>';
+  triggerSave();
+}
+
+// ═══════ SLIDER ═══════
+function handleSliderClick(e, track) {
+  const rect = track.getBoundingClientRect();
+  const pct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+  track.querySelector('.slider-fill').style.width = pct + '%';
+  track.querySelector('.slider-thumb').style.left = pct + '%';
+  triggerSave();
+}
+function startSliderDrag(e, track) {
+  e.preventDefault();
+  const move = (ev) => handleSliderClick(ev, track);
+  const up = () => { document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); };
+  document.addEventListener('mousemove', move);
+  document.addEventListener('mouseup', up);
+}
+
+// ═══════ AUTO-SAVE INDICATOR ═══════
+let saveTimeout;
+function triggerSave() {
+  clearTimeout(saveTimeout);
+  document.querySelectorAll('.save-indicator').forEach(s => { s.classList.remove('visible'); s.querySelector('.save-dot').style.background = 'var(--warning)'; });
+  saveTimeout = setTimeout(() => {
+    document.querySelectorAll('.save-indicator').forEach(s => { s.classList.add('visible'); s.querySelector('.save-dot').style.background = 'var(--success)'; });
+  }, 600);
+}
+
+// ═══════ TOAST ═══════
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-text').textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>

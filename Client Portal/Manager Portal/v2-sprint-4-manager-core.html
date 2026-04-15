@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>re/start — Manager Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--text:#1a1a1a;--t2:#666;--t3:#999;--t4:#bbb;--border:#eee;--blt:#f5f5f5;--bg:#f8f8f6;--card:#fff;--hover:#fafaf8;--accent:#7c5cfc;--abg:#f0ecff;--atxt:#6248d9;--green:#22a861;--gbg:#edf8f1;--orange:#d48c06;--obg:#fff5e0;--red:#d94141;--rbg:#fdf0f0;--blue:#3b7aef;--bbg:#eff3fd;--teal:#0d9488;--tealbg:#ecfdf5;--sw:240px;--f:'Inter',sans-serif;--mo:'JetBrains Mono',monospace}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-font-smoothing:antialiased}body{font-family:var(--f);background:var(--bg);color:var(--text);min-height:100vh;display:flex;overflow:hidden}::selection{background:var(--abg)}::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#ddd;border-radius:3px}
+
+/* ═══ SIDEBAR ═══ */
+.sb{width:var(--sw);height:100vh;position:fixed;left:0;top:0;z-index:100;background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column}
+.s-hd{padding:20px 16px 12px;display:flex;align-items:center;gap:8px}
+.s-logo{display:flex;align-items:baseline;font-size:17px;letter-spacing:-.2px}.s-logo .re{font-weight:300;color:var(--t3)}.s-logo .sl{font-weight:600;color:var(--accent)}.s-logo .st{font-weight:600;color:var(--text)}
+.s-tag{padding:2px 7px;border-radius:4px;background:var(--tealbg);color:var(--teal);font-size:10px;font-weight:600;letter-spacing:.03em}
+.s-nav{flex:1;padding:4px 8px;overflow-y:auto}
+.s-lbl{padding:14px 8px 4px;font-size:11px;font-weight:500;color:var(--t4);letter-spacing:.03em}
+.s-i{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;cursor:pointer;transition:all .12s;margin-bottom:1px}
+.s-i:hover{background:var(--hover)}.s-i.on{background:var(--abg)}
+.s-i svg{width:16px;height:16px;color:var(--t4);flex-shrink:0}.s-i.on svg{color:var(--atxt)}
+.s-i span{font-size:13px;font-weight:400;color:var(--t2)}.s-i.on span{color:var(--atxt);font-weight:500}
+.s-c{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;background:var(--blt);color:var(--t3)}.s-i.on .s-c{background:rgba(124,92,252,.12);color:var(--atxt)}
+.s-sep{height:1px;background:var(--border);margin:8px 16px}
+.s-ft{padding:12px;border-top:1px solid var(--border);display:flex;align-items:center;gap:8px;margin-top:auto}
+.s-av{width:28px;height:28px;border-radius:8px;background:var(--tealbg);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--teal)}
+.s-un{font-size:12px;font-weight:500;color:var(--text)}.s-ur{font-size:10px;color:var(--t4)}
+
+/* ═══ MAIN ═══ */
+.mn{margin-left:var(--sw);flex:1;height:100vh;overflow-y:auto;background:var(--bg)}
+.pg{display:none;min-height:100vh}.pg.on{display:flex;flex-direction:column}
+.tb{position:sticky;top:0;z-index:50;height:48px;padding:0 28px;background:rgba(248,248,246,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.tb-l{display:flex;align-items:center;gap:12px}.tb-t{font-size:13px;font-weight:500;color:var(--text)}
+.tb-bc{display:flex;align-items:center;gap:4px;font-size:13px}.tb-bc .cr{color:var(--t4);font-weight:400;cursor:pointer;transition:color .12s}.tb-bc .cr:hover{color:var(--accent)}.tb-bc .sep{color:var(--border);font-size:12px}.tb-bc .cur{color:var(--text);font-weight:500}
+.tb-r{display:flex;align-items:center;gap:4px}
+.tb-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--t4);transition:all .12s;position:relative}
+.tb-btn:hover{border-color:#ddd;color:var(--t2)}.tb-btn svg{width:15px;height:15px}.tb-btn .dot{position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:50%;background:var(--red)}
+.ct{padding:24px 28px 80px;flex:1}
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px}
+.ph h1{font-size:22px;font-weight:600;color:var(--text);letter-spacing:-.3px;line-height:1.25}
+.ph .ps{font-size:13px;color:var(--t3);font-weight:400;margin-top:3px}
+.ph-r{display:flex;gap:6px;padding-top:2px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:0 16px;height:34px;border-radius:8px;font-family:var(--f);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;border:none}
+.btn svg{width:14px;height:14px}.bp{background:var(--text);color:#fff}.bp:hover{background:#333}.bs{background:var(--card);color:var(--t2);border:1px solid var(--border)}.bs:hover{border-color:#ddd;color:var(--text)}
+
+/* ═══ STATS ═══ */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;transition:box-shadow .2s}
+.stat:hover{box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.stat-v{font-size:28px;font-weight:600;color:var(--text);letter-spacing:-1px;line-height:1;margin-bottom:4px}
+.stat-l{font-size:12px;font-weight:400;color:var(--t3)}
+.stat-sub{font-size:11px;margin-top:8px;font-weight:500}
+.stat-sub.up{color:var(--green)}.stat-sub.warn{color:var(--orange)}.stat-sub.nt{color:var(--t4)}
+
+/* ═══ SECTION HEADER ═══ */
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sh-t{font-size:14px;font-weight:500;color:var(--text)}.sh-l{font-size:12px;font-weight:400;color:var(--t3);cursor:pointer;border:none;background:none;font-family:var(--f);transition:color .12s}.sh-l:hover{color:var(--accent)}
+
+/* ═══ DEADLINE LIST ═══ */
+.dl{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:24px}
+.dl-i{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--blt)}
+.dl-i:last-child{border:none}.dl-i:hover{background:var(--hover)}
+.dl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dl-dot.red{background:var(--red)}.dl-dot.orange{background:var(--orange)}.dl-dot.blue{background:var(--blue)}.dl-dot.green{background:var(--green)}
+.dl-info{flex:1}.dl-nm{font-size:13px;font-weight:500;color:var(--text)}.dl-meta{font-size:11px;color:var(--t3);font-weight:400}
+.dl-due{font-size:11px;font-weight:500;white-space:nowrap}
+.dl-due.overdue{color:var(--red)}.dl-due.soon{color:var(--orange)}.dl-due.ok{color:var(--t3)}
+
+/* ═══ CLIENT TABLE ═══ */
+.tbar{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.srch{position:relative;flex:1;max-width:260px}
+.srch svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--t4);pointer-events:none}
+.srch input{width:100%;height:34px;padding:0 12px 0 32px;border:1px solid var(--border);border-radius:8px;background:var(--card);font-family:var(--f);font-size:13px;font-weight:400;color:var(--text);outline:none;transition:all .12s}
+.srch input::placeholder{color:var(--t4)}.srch input:focus{border-color:var(--accent)}
+.tbl{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.tbl thead th{text-align:left;padding:10px 14px;font-size:11px;font-weight:500;color:var(--t4);border-bottom:1px solid var(--border)}
+.tbl tbody td{padding:12px 14px;font-size:13px;color:var(--t2);border-bottom:1px solid var(--blt);vertical-align:middle;font-weight:400}
+.tbl tbody tr{transition:background .06s;cursor:pointer}.tbl tbody tr:hover{background:var(--hover)}.tbl tbody tr:last-child td{border:none}
+.cc{display:flex;align-items:center;gap:10px}
+.cav{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#fff;flex-shrink:0}
+.cn{font-weight:500;color:var(--text);font-size:13px}.ce{font-size:11px;color:var(--t4);font-family:var(--mo)}
+.st-pill{display:inline-flex;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:500}
+.st-pill.onb{background:var(--obg);color:var(--orange)}.st-pill.rev{background:var(--bbg);color:var(--blue)}.st-pill.act{background:var(--gbg);color:var(--green)}
+/* Progress bar in table */
+.prog-bar{width:80px;height:4px;background:var(--blt);border-radius:2px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:6px}
+.prog-fill{height:100%;border-radius:2px;background:var(--accent)}
+
+/* ═══ CLIENT WORKSPACE (M3) ═══ */
+.ws-hdr{display:flex;align-items:center;gap:14px;margin-bottom:24px;padding:20px;background:var(--card);border:1px solid var(--border);border-radius:12px}
+.ws-av{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#a78bfa);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;color:#fff;flex-shrink:0}
+.ws-info h2{font-size:17px;font-weight:500;color:var(--text);letter-spacing:-.2px}
+.ws-meta{display:flex;gap:6px;margin-top:5px;align-items:center;flex-wrap:wrap}
+.ws-act{margin-left:auto;display:flex;gap:6px}
+
+/* Phase timeline */
+.phases{display:flex;gap:0;margin-bottom:24px;position:relative}
+.phases::before{content:'';position:absolute;top:15px;left:20px;right:20px;height:2px;background:var(--blt)}
+.phase{flex:1;text-align:center;position:relative;z-index:1}
+.phase-dot{width:30px;height:30px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;border:2px solid var(--border);background:var(--card);transition:all .2s}
+.phase-dot svg{width:14px;height:14px;color:var(--t4)}
+.phase.done .phase-dot{background:var(--green);border-color:var(--green)}.phase.done .phase-dot svg{color:#fff}
+.phase.active .phase-dot{background:var(--accent);border-color:var(--accent)}.phase.active .phase-dot svg{color:#fff}
+.phase-name{font-size:11px;font-weight:500;color:var(--t3)}.phase.done .phase-name{color:var(--green)}.phase.active .phase-name{color:var(--accent)}
+.phase-sub{font-size:9px;color:var(--t4);margin-top:2px}
+
+/* Workspace grid */
+.ws-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ws-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px}
+.ws-card-t{font-size:13px;font-weight:500;color:var(--text);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.ws-card-t .count{font-size:11px;font-weight:400;color:var(--t4)}
+
+/* Task list inside workspace */
+.ws-task{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--blt)}
+.ws-task:last-child{border:none}
+.ws-chk{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .12s}
+.ws-chk.done{background:var(--green);border-color:var(--green)}.ws-chk.done svg{color:#fff}
+.ws-chk svg{width:11px;height:11px;color:transparent}
+.ws-task-nm{font-size:12px;font-weight:400;color:var(--text);flex:1}.ws-task.done .ws-task-nm{color:var(--t4);text-decoration:line-through}
+.ws-task-due{font-size:10px;color:var(--t4);white-space:nowrap}
+.ws-task-pri{font-size:9px;font-weight:600;padding:1px 6px;border-radius:3px}
+.ws-task-pri.high{background:var(--rbg);color:var(--red)}.ws-task-pri.med{background:var(--obg);color:var(--orange)}.ws-task-pri.low{background:var(--blt);color:var(--t3)}
+
+/* File list */
+.ws-file{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--blt)}
+.ws-file:last-child{border:none}
+.ws-file-ico{width:28px;height:28px;border-radius:6px;background:var(--blt);display:flex;align-items:center;justify-content:center;flex-shrink:0}.ws-file-ico svg{width:13px;height:13px;color:var(--t3)}
+.ws-file-nm{font-size:12px;font-weight:500;color:var(--text);flex:1}.ws-file-sz{font-size:10px;color:var(--t4)}
+
+/* ═══ KANBAN (M4) ═══ */
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:flex-start}
+.k-col{background:var(--blt);border-radius:12px;padding:12px;min-height:200px}
+.k-col-hdr{display:flex;align-items:center;gap:6px;margin-bottom:12px;padding:0 4px}
+.k-col-dot{width:8px;height:8px;border-radius:50%}
+.k-col-title{font-size:12px;font-weight:500;color:var(--text);flex:1}
+.k-col-count{font-size:11px;font-weight:400;color:var(--t4)}
+.k-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:8px;cursor:pointer;transition:box-shadow .15s}
+.k-card:hover{box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.k-card:last-child{margin-bottom:0}
+.k-title{font-size:12px;font-weight:500;color:var(--text);margin-bottom:6px;line-height:1.4}
+.k-desc{font-size:11px;color:var(--t3);line-height:1.4;margin-bottom:10px}
+.k-footer{display:flex;align-items:center;justify-content:space-between}
+.k-client{font-size:10px;color:var(--t4);display:flex;align-items:center;gap:4px}
+.k-client-dot{width:14px;height:14px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:600;color:#fff}
+.k-pri{font-size:9px;font-weight:600;padding:1px 6px;border-radius:3px}
+.k-pri.high{background:var(--rbg);color:var(--red)}.k-pri.med{background:var(--obg);color:var(--orange)}.k-pri.low{background:var(--blt);color:var(--t3)}
+.k-due{font-size:10px;color:var(--t4)}
+.k-add{display:flex;align-items:center;gap:4px;padding:8px 4px;font-size:11px;font-weight:400;color:var(--t4);cursor:pointer;border:none;background:none;font-family:var(--f);transition:color .12s;width:100%}.k-add:hover{color:var(--accent)}
+.k-add svg{width:13px;height:13px}
+
+/* ═══ SHARED ═══ */
+.toast{position:fixed;top:14px;right:14px;padding:10px 16px;border-radius:8px;background:var(--text);color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.12);display:flex;align-items:center;gap:6px;z-index:1000;transform:translateY(-100px);transition:transform .3s cubic-bezier(.16,1,.3,1);font-size:12px;font-weight:400}.toast.show{transform:translateY(0)}.toast svg{width:14px;height:14px;color:#4ade80}
+.pn{position:fixed;bottom:14px;left:50%;transform:translateX(calc(-50% + var(--sw)/2));display:flex;gap:2px;padding:3px;background:var(--text);border-radius:9999px;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,.15)}
+.pn button{font-family:var(--f);font-size:10px;font-weight:500;padding:5px 12px;border:none;border-radius:9999px;background:transparent;color:rgba(255,255,255,.4);cursor:pointer;transition:all .12s;white-space:nowrap}.pn button:hover{color:rgba(255,255,255,.7)}.pn button.on{background:#fff;color:var(--text)}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+@keyframes su{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.stat:nth-child(1){animation:su .3s ease .02s both}.stat:nth-child(2){animation:su .3s ease .05s both}.stat:nth-child(3){animation:su .3s ease .08s both}.stat:nth-child(4){animation:su .3s ease .11s both}
+@media(max-width:960px){.sb{display:none}.mn{margin-left:0}.stats{grid-template-columns:1fr 1fr}.kanban{grid-template-columns:1fr 1fr}.ws-grid{grid-template-columns:1fr}.pn{transform:translateX(-50%)}}
+</style>
+</head>
+<body>
+
+<nav class="sb">
+  <div class="s-hd"><div class="s-logo"><span class="re">re</span><span class="sl">/</span><span class="st">start</span></div><span class="s-tag">Manager</span></div>
+  <div class="s-nav">
+    <div class="s-lbl">Overview</div>
+    <div class="s-i on" id="n-dash" onclick="go('dash')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Dashboard</span></div>
+    <div class="s-lbl">Clients</div>
+    <div class="s-i" id="n-clients" onclick="go('clients')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>My Clients</span><span class="s-c">4</span></div>
+    <div class="s-lbl">Work</div>
+    <div class="s-i" id="n-kanban" onclick="go('kanban')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg><span>Task Board</span></div>
+    <div class="s-i" onclick="toast('Chat — Sprint 5')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Chat</span><span class="s-c">2</span></div>
+    <div class="s-i" onclick="toast('Deliverables — Sprint 5')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Deliverables</span></div>
+    <div class="s-i" onclick="toast('Time Tracking — Sprint 5')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Time Tracking</span></div>
+    <div class="s-i" onclick="toast('Settings — Sprint 5')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.05 1.4 1.12H21a2 2 0 1 1 0 4h-.09c-.63.07-1.14.52-1.4 1.12z"/></svg><span>Settings</span></div>
+  </div>
+  <div class="s-sep"></div>
+  <div class="s-ft"><div class="s-av">SR</div><div><div class="s-un">Sara Rivera</div><div class="s-ur">Brand Lead</div></div></div>
+</nav>
+
+<div class="mn">
+
+<!-- ═══ M1: DASHBOARD ═══ -->
+<div class="pg on" id="pg-dash">
+  <div class="tb"><div class="tb-l"><span class="tb-t">Dashboard</span></div><div class="tb-r"><button class="tb-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button><button class="tb-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><div class="dot"></div></button></div></div>
+  <div class="ct">
+    <div class="ph"><div><h1>Good morning, Sara</h1><div class="ps">You have 4 assigned clients and 2 upcoming deadlines.</div></div></div>
+    <div class="stats">
+      <div class="stat"><div class="stat-v">4</div><div class="stat-l">Assigned Clients</div><div class="stat-sub nt">No change</div></div>
+      <div class="stat"><div class="stat-v">12</div><div class="stat-l">Active Tasks</div><div class="stat-sub warn">2 overdue</div></div>
+      <div class="stat"><div class="stat-v">38h</div><div class="stat-l">Hours This Week</div><div class="stat-sub up">On track</div></div>
+      <div class="stat"><div class="stat-v">3</div><div class="stat-l">Pending Reviews</div><div class="stat-sub warn">1 urgent</div></div>
+    </div>
+    <div class="sh"><div class="sh-t">Upcoming Deadlines</div><button class="sh-l">View all</button></div>
+    <div class="dl">
+      <div class="dl-i"><div class="dl-dot red"></div><div class="dl-info"><div class="dl-nm">Homepage wireframe review</div><div class="dl-meta">Apex Consulting · Brand Design</div></div><div class="dl-due overdue">Overdue · Apr 7</div></div>
+      <div class="dl-i"><div class="dl-dot orange"></div><div class="dl-info"><div class="dl-nm">Logo concepts v2 delivery</div><div class="dl-meta">Kairos Digital · Brand Design</div></div><div class="dl-due soon">Tomorrow · Apr 10</div></div>
+      <div class="dl-i"><div class="dl-dot blue"></div><div class="dl-info"><div class="dl-nm">CRM pipeline walkthrough</div><div class="dl-meta">Novus Studio · HubSpot Setup</div></div><div class="dl-due ok">Apr 14</div></div>
+      <div class="dl-i"><div class="dl-dot green"></div><div class="dl-info"><div class="dl-nm">Brand guidelines PDF</div><div class="dl-meta">Prism Agency · Brand Finalization</div></div><div class="dl-due ok">Apr 18</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ M2: MY CLIENTS ═══ -->
+<div class="pg" id="pg-clients">
+  <div class="tb"><div class="tb-l"><span class="tb-t">My Clients</span></div><div class="tb-r"><button class="tb-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button></div></div>
+  <div class="ct">
+    <div class="ph"><div><h1>My Clients</h1><div class="ps">4 clients assigned to you</div></div></div>
+    <div class="tbar"><div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input placeholder="Search clients..."></div></div>
+    <table class="tbl"><thead><tr><th>Client</th><th>Phase</th><th>Progress</th><th>Next Deadline</th></tr></thead><tbody>
+      <tr onclick="go('workspace')"><td><div class="cc"><div class="cav" style="background:linear-gradient(135deg,var(--accent),#a78bfa)">AK</div><div><div class="cn">Alex Kaplan · Kairos Digital</div><div class="ce">Growth · MENA</div></div></div></td><td><span class="st-pill rev">Brand Design</span></td><td><div class="prog-bar"><div class="prog-fill" style="width:38%"></div></div><span style="font-size:12px;color:var(--t3)">38%</span></td><td style="font-size:12px;color:var(--orange)">Tomorrow</td></tr>
+      <tr><td><div class="cc"><div class="cav" style="background:linear-gradient(135deg,#0ea5e9,#38bdf8)">NS</div><div><div class="cn">Novus Studio</div><div class="ce">Scale · EUR</div></div></div></td><td><span class="st-pill act">HubSpot Setup</span></td><td><div class="prog-bar"><div class="prog-fill" style="width:62%"></div></div><span style="font-size:12px;color:var(--t3)">62%</span></td><td style="font-size:12px;color:var(--t3)">Apr 14</td></tr>
+      <tr><td><div class="cc"><div class="cav" style="background:linear-gradient(135deg,var(--green),#4ade80)">PA</div><div><div class="cn">Prism Agency</div><div class="ce">Growth · NAM</div></div></div></td><td><span class="st-pill act">Brand Finalization</span></td><td><div class="prog-bar"><div class="prog-fill" style="width:78%"></div></div><span style="font-size:12px;color:var(--t3)">78%</span></td><td style="font-size:12px;color:var(--t3)">Apr 18</td></tr>
+      <tr><td><div class="cc"><div class="cav" style="background:linear-gradient(135deg,#ef4444,#f87171)">AC</div><div><div class="cn">Apex Consulting</div><div class="ce">Core · EUR</div></div></div></td><td><span class="st-pill onb">Brand Design</span></td><td><div class="prog-bar"><div class="prog-fill" style="width:22%"></div></div><span style="font-size:12px;color:var(--t3)">22%</span></td><td style="font-size:12px;color:var(--red)">Overdue</td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<!-- ═══ M3: CLIENT WORKSPACE ═══ -->
+<div class="pg" id="pg-workspace">
+  <div class="tb"><div class="tb-l"><div class="tb-bc"><span class="cr" onclick="go('clients')">My Clients</span><span class="sep">›</span><span class="cur">Kairos Digital</span></div></div></div>
+  <div class="ct">
+    <div class="ws-hdr"><div class="ws-av">AK</div><div class="ws-info"><h2>Alex Kaplan · Kairos Digital</h2><div class="ws-meta"><span class="st-pill rev">Brand Design</span><span style="font-size:12px;color:var(--t4)">Growth · MENA · 38% complete</span></div></div><div class="ws-act"><button class="btn bs" onclick="toast('Opening chat...')">Chat</button><button class="btn bs" onclick="toast('Opening ClickUp...')">ClickUp ↗</button></div></div>
+
+    <div class="phases">
+      <div class="phase done"><div class="phase-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="phase-name">Onboarding</div><div class="phase-sub">Complete</div></div>
+      <div class="phase done"><div class="phase-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="phase-name">AI Recs</div><div class="phase-sub">Confirmed</div></div>
+      <div class="phase active"><div class="phase-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="3"/></svg></div><div class="phase-name">Brand Design</div><div class="phase-sub">In progress</div></div>
+      <div class="phase"><div class="phase-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/></svg></div><div class="phase-name">Website</div><div class="phase-sub">Upcoming</div></div>
+      <div class="phase"><div class="phase-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/></svg></div><div class="phase-name">CRM Setup</div><div class="phase-sub">Upcoming</div></div>
+      <div class="phase"><div class="phase-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/></svg></div><div class="phase-name">Launch</div><div class="phase-sub">Upcoming</div></div>
+    </div>
+
+    <div class="ws-grid">
+      <div class="ws-card"><div class="ws-card-t">Tasks <span class="count">4 of 12 done</span></div>
+        <div class="ws-task done"><div class="ws-chk done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="ws-task-nm">DNS configuration</div><div class="ws-task-due">Apr 6</div></div>
+        <div class="ws-task done"><div class="ws-chk done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="ws-task-nm">Google Workspace setup</div><div class="ws-task-due">Apr 6</div></div>
+        <div class="ws-task"><div class="ws-chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="ws-task-nm">Logo concepts v2</div><div class="ws-task-pri high">High</div><div class="ws-task-due">Apr 10</div></div>
+        <div class="ws-task"><div class="ws-chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="ws-task-nm">Brand color palette finalization</div><div class="ws-task-pri med">Med</div><div class="ws-task-due">Apr 12</div></div>
+        <div class="ws-task"><div class="ws-chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="ws-task-nm">Typography selection</div><div class="ws-task-pri low">Low</div><div class="ws-task-due">Apr 14</div></div>
+      </div>
+
+      <div class="ws-card"><div class="ws-card-t">Recent Files <span class="count">3 files</span></div>
+        <div class="ws-file"><div class="ws-file-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="ws-file-nm">Kairos_Logo_v1.pdf</div><div class="ws-file-sz">2.4 MB</div></div>
+        <div class="ws-file"><div class="ws-file-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div><div class="ws-file-nm">Brand_Moodboard.jpg</div><div class="ws-file-sz">5.1 MB</div></div>
+        <div class="ws-file"><div class="ws-file-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="ws-file-nm">BDQ_Summary.pdf</div><div class="ws-file-sz">340 KB</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ M4: KANBAN ═══ -->
+<div class="pg" id="pg-kanban">
+  <div class="tb"><div class="tb-l"><span class="tb-t">Task Board</span></div><div class="tb-r"><button class="btn bp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New Task</button></div></div>
+  <div class="ct">
+    <div class="kanban">
+      <!-- To Do -->
+      <div class="k-col"><div class="k-col-hdr"><div class="k-col-dot" style="background:var(--t4)"></div><div class="k-col-title">To Do</div><div class="k-col-count">3</div></div>
+        <div class="k-card"><div class="k-title">Brand guidelines PDF</div><div class="k-desc">Compile logo, colors, typography into final guidelines document</div><div class="k-footer"><div class="k-client"><div class="k-client-dot" style="background:linear-gradient(135deg,var(--green),#4ade80)">P</div>Prism Agency</div><div class="k-pri low">Low</div></div></div>
+        <div class="k-card"><div class="k-title">HubSpot email templates</div><div class="k-desc">Design 4 branded email templates for sales sequences</div><div class="k-footer"><div class="k-client"><div class="k-client-dot" style="background:linear-gradient(135deg,#0ea5e9,#38bdf8)">N</div>Novus Studio</div><div class="k-pri med">Med</div></div></div>
+        <div class="k-card"><div class="k-title">Social media kit</div><div class="k-desc">Profile images, cover photos, post templates</div><div class="k-footer"><div class="k-client"><div class="k-client-dot" style="background:linear-gradient(135deg,var(--accent),#a78bfa)">K</div>Kairos Digital</div><div class="k-pri low">Low</div></div></div>
+        <button class="k-add" onclick="toast('Creating task...')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add task</button>
+      </div>
+      <!-- In Progress -->
+      <div class="k-col"><div class="k-col-hdr"><div class="k-col-dot" style="background:var(--blue)"></div><div class="k-col-title">In Progress</div><div class="k-col-count">2</div></div>
+        <div class="k-card"><div class="k-title">Logo concepts v2</div><div class="k-desc">Refine concept B with bolder wordmark weight per client feedback</div><div class="k-footer"><div class="k-client"><div class="k-client-dot" style="background:linear-gradient(135deg,var(--accent),#a78bfa)">K</div>Kairos Digital</div><div class="k-pri high">High</div></div><div class="k-due" style="margin-top:6px">Due tomorrow</div></div>
+        <div class="k-card"><div class="k-title">CRM pipeline configuration</div><div class="k-desc">Set up 6-stage sales pipeline with automation triggers</div><div class="k-footer"><div class="k-client"><div class="k-client-dot" style="background:linear-gradient(135deg,#0ea5e9,#38bdf8)">N</div>Novus Studio</div><div class="k-pri med">Med</div></div><div class="k-due" style="margin-top:6px">Apr 14</div></div>
+        <button class="k-add" onclick="toast('Creating task...')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add task</button>
+      </div>
+      <!-- In Review -->
+      <div class="k-col"><div class="k-col-hdr"><div class="k-col-dot" style="background:var(--orange)"></div><div class="k-col-title">In Review</div><div class="k-col-count">2</div></div>
+        <div class="k-card"><div class="k-title">Homepage wireframe</div><div class="k-desc">Awaiting client approval — sent Apr 5</div><div class="k-footer"><div class="k-client"><div class="k-client-dot" style="background:linear-gradient(135deg,#ef4444,#f87171)">A</div>Apex Consulting</div><div class="k-pri high">High</div></div><div class="k-due overdue" style="margin-top:6px;color:var(--red)">Overdue · Apr 7</div></div>
+        <div class="k-card"><div class="k-title">Color palette options</div><div class="k-desc">3 palette directions sent for client selection</div><div class="k-footer"><div class="k-client"><div class="k-client-dot" style="background:linear-gradient(135deg,var(--accent),#a78bfa)">K</div>Kairos Digital</div><div class="k-pri med">Med</div></div></div>
+        <button class="k-add" onclick="toast('Creating task...')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add task</button>
+      </div>
+      <!-- Done -->
+      <div class="k-col"><div class="k-col-hdr"><div class="k-col-dot" style="background:var(--green)"></div><div class="k-col-title">Done</div><div class="k-col-count">4</div></div>
+        <div class="k-card" style="opacity:.6"><div class="k-title">Google Workspace setup</div><div class="k-footer"><div class="k-client"><div class="k-client-dot" style="background:linear-gradient(135deg,var(--accent),#a78bfa)">K</div>Kairos Digital</div><div class="k-due">Apr 6</div></div></div>
+        <div class="k-card" style="opacity:.6"><div class="k-title">DNS configuration</div><div class="k-footer"><div class="k-client"><div class="k-client-dot" style="background:linear-gradient(135deg,var(--accent),#a78bfa)">K</div>Kairos Digital</div><div class="k-due">Apr 6</div></div></div>
+        <div class="k-card" style="opacity:.6"><div class="k-title">Initial brand moodboard</div><div class="k-footer"><div class="k-client"><div class="k-client-dot" style="background:linear-gradient(135deg,var(--green),#4ade80)">P</div>Prism Agency</div><div class="k-due">Apr 4</div></div></div>
+        <div class="k-card" style="opacity:.6"><div class="k-title">Logo concepts v1</div><div class="k-footer"><div class="k-client"><div class="k-client-dot" style="background:linear-gradient(135deg,var(--accent),#a78bfa)">K</div>Kairos Digital</div><div class="k-due">Apr 3</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div class="toast" id="tst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span id="tt">Done</span></div>
+
+<nav class="pn"><button class="on" onclick="go('dash')">Dashboard</button><button onclick="go('clients')">My Clients</button><button onclick="go('workspace')">Workspace</button><button onclick="go('kanban')">Task Board</button></nav>
+
+<script>
+function go(p){document.querySelectorAll('.pg').forEach(x=>x.classList.remove('on'));document.getElementById('pg-'+p).classList.add('on');document.querySelectorAll('.s-i').forEach(s=>s.classList.remove('on'));const m={dash:'n-dash',clients:'n-clients',workspace:'n-clients',kanban:'n-kanban'};if(m[p])document.getElementById(m[p])?.classList.add('on');document.querySelectorAll('.pn button').forEach(b=>b.classList.remove('on'));document.querySelectorAll('.pn button').forEach(b=>{const t=b.textContent.toLowerCase();if((p==='dash'&&t.includes('dash'))||(p==='clients'&&t==='my clients')||(p==='workspace'&&t==='workspace')||(p==='kanban'&&t.includes('task')))b.classList.add('on')});document.querySelector('.mn').scrollTop=0}
+function toast(m){const t=document.getElementById('tst');document.getElementById('tt').textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
+</script>
+</body>
+</html>

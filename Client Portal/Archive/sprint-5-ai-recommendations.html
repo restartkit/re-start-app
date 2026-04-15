@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>re/start Client Portal — Sprint 5: AI Recommendations</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --purple:#B038FA;--purple-hover:#9A2DE0;--purple-light:#F3EFFE;--purple-glow:rgba(176,56,250,0.15);
+  --dark:#141414;--dark-90:rgba(20,20,20,0.92);--bg:#F8F6EF;--surface:#FFFFFF;
+  --text:#141414;--text-secondary:#6B6B6B;--text-tertiary:#9A9A9A;
+  --border:#E8E8E8;--border-light:#F0F0F0;
+  --success:#22C55E;--success-light:#DCFCE7;--error:#EF4444;--error-light:#FEF2F2;
+  --warning:#F59E0B;--warning-light:#FEF3C7;
+  --blue:#3B82F6;--blue-light:#EFF6FF;--sky:#0EA5E9;--sky-light:#F0F9FF;
+  --orange:#EA580C;--orange-light:#FFF7ED;
+  --radius-sm:10px;--radius-md:14px;--radius-lg:20px;--radius-xl:28px;--radius-full:9999px;
+  --shadow-card:0 1px 3px rgba(0,0,0,0.04),0 4px 12px rgba(0,0,0,0.03);
+  --shadow-md:0 4px 16px rgba(0,0,0,0.06);--shadow-lg:0 12px 40px rgba(0,0,0,0.08);
+  --shadow-xl:0 24px 60px rgba(0,0,0,0.1);--shadow-purple:0 4px 24px rgba(176,56,250,0.2);
+  --ease-out:cubic-bezier(0.16,1,0.3,1);--ease-spring:cubic-bezier(0.34,1.56,0.64,1);
+  --ease-smooth:cubic-bezier(0.4,0,0.2,1);
+  --font:'Montserrat',-apple-system,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+.page{display:none;min-height:100vh;flex-direction:column}.page.active{display:flex}
+
+/* ═══════ TOP BAR ═══════ */
+.top-bar{position:sticky;top:0;z-index:100;background:rgba(248,246,239,0.82);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(0,0,0,0.04);padding:0 40px;height:64px;display:flex;align-items:center;justify-content:space-between}
+.top-bar-logo{display:flex;align-items:center;font-size:20px;letter-spacing:-0.3px}
+.top-bar-logo .re{color:var(--text);font-weight:300}.top-bar-logo .slash{color:var(--purple);font-weight:700}.top-bar-logo .start{color:var(--text);font-weight:700}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--purple),#D97BFF);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:white}
+
+/* ═══════ CONTAINER ═══════ */
+.container{flex:1;max-width:920px;margin:0 auto;width:100%;padding:40px 40px 140px}
+.container-narrow{max-width:640px}
+
+/* ═══════ PAGE HEADER ═══════ */
+.pg-hdr{margin-bottom:36px;animation:fadeUpIn 0.5s var(--ease-out) both}
+.pg-hdr .badge{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:var(--radius-full);font-size:11px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;margin-bottom:12px}
+.pg-hdr h1{font-size:28px;font-weight:700;color:var(--text);letter-spacing:-0.5px;margin-bottom:6px}
+.pg-hdr p{font-size:14px;color:var(--text-secondary);line-height:1.55}
+
+/* ═══════ PROCESSING PAGE ═══════ */
+.processing-center{flex:1;display:flex;align-items:center;justify-content:center;padding:40px;text-align:center}
+.processing-card{max-width:520px;width:100%}
+.proc-anim{width:120px;height:120px;margin:0 auto 32px;position:relative}
+.proc-ring{width:120px;height:120px;border-radius:50%;border:4px solid var(--border);border-top-color:var(--purple);animation:spin 1.2s linear infinite;position:absolute;inset:0}
+.proc-ring-inner{width:90px;height:90px;border-radius:50%;border:3px solid var(--border-light);border-bottom-color:rgba(176,56,250,0.4);animation:spin 1.8s linear infinite reverse;position:absolute;top:15px;left:15px}
+.proc-icon{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;color:var(--purple)}
+.proc-title{font-size:26px;font-weight:700;color:var(--text);letter-spacing:-0.4px;margin-bottom:8px;animation:fadeUpIn 0.5s var(--ease-out) 0.2s both}
+.proc-sub{font-size:15px;color:var(--text-secondary);line-height:1.6;margin-bottom:32px;animation:fadeUpIn 0.5s var(--ease-out) 0.3s both}
+.proc-steps{text-align:left;max-width:380px;margin:0 auto;animation:fadeUpIn 0.5s var(--ease-out) 0.4s both}
+.proc-step{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border-light)}
+.proc-step:last-child{border:none}
+.proc-step .ps-icon{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.proc-step .ps-icon svg{width:16px;height:16px}
+.proc-step .ps-icon.done{background:var(--success-light)}.proc-step .ps-icon.done svg{color:var(--success)}
+.proc-step .ps-icon.active{background:var(--purple-light)}.proc-step .ps-icon.active svg{color:var(--purple)}
+.proc-step .ps-icon.waiting{background:var(--border-light)}.proc-step .ps-icon.waiting svg{color:var(--text-tertiary)}
+.proc-step .ps-text{font-size:13px;font-weight:600;color:var(--text)}
+.proc-step .ps-text.muted{color:var(--text-tertiary);font-weight:500}
+.proc-step .ps-status{margin-left:auto;font-size:11px;font-weight:600;padding:3px 10px;border-radius:var(--radius-full)}
+.proc-step .ps-status.done{background:var(--success-light);color:#16A34A}
+.proc-step .ps-status.active{background:var(--purple-light);color:var(--purple)}
+.proc-step .ps-status.waiting{background:var(--border-light);color:var(--text-tertiary)}
+.proc-email-note{margin-top:28px;padding:16px 20px;background:var(--surface);border:1px solid var(--border-light);border-radius:var(--radius-md);display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-secondary);animation:fadeUpIn 0.5s var(--ease-out) 0.5s both}
+.proc-email-note svg{width:18px;height:18px;color:var(--purple);flex-shrink:0}
+
+/* ═══════ HUB PAGE ═══════ */
+.hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.hub-card{background:var(--surface);border:1.5px solid var(--border-light);border-radius:var(--radius-lg);padding:28px;box-shadow:var(--shadow-card);cursor:pointer;transition:all 0.3s var(--ease-smooth);position:relative;overflow:hidden}
+.hub-card:hover{border-color:rgba(176,56,250,0.2);transform:translateY(-3px);box-shadow:var(--shadow-md)}
+.hub-card.completed{border-color:var(--success)}
+.hub-card .hc-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.hub-card .hc-icon svg{width:24px;height:24px}
+.hub-card .hc-title{font-size:16px;font-weight:700;color:var(--text);margin-bottom:4px}
+.hub-card .hc-desc{font-size:12.5px;color:var(--text-secondary);line-height:1.5;margin-bottom:14px}
+.hub-card .hc-status{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:var(--radius-full);font-size:11px;font-weight:600}
+.hub-card .hc-status.ready{background:var(--purple-light);color:var(--purple)}
+.hub-card .hc-status.done{background:var(--success-light);color:#16A34A}
+.hub-card .hc-arrow{position:absolute;right:20px;top:50%;transform:translateY(-50%);color:var(--text-tertiary);transition:transform 0.2s}
+.hub-card:hover .hc-arrow{transform:translateY(-50%) translateX(4px);color:var(--purple)}
+
+/* ═══════ RECOMMENDATION OPTION CARDS ═══════ */
+.rec-options{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:32px}
+.rec-card{background:var(--surface);border:2px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;cursor:pointer;transition:all 0.3s var(--ease-smooth);position:relative}
+.rec-card:hover{border-color:#D0D0D0;transform:translateY(-3px);box-shadow:var(--shadow-md)}
+.rec-card.selected{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-glow)}
+.rec-card .rc-badge{position:absolute;top:12px;left:12px;padding:4px 10px;border-radius:var(--radius-full);font-size:10px;font-weight:700;background:rgba(255,255,255,0.9);backdrop-filter:blur(8px);color:var(--text);z-index:2;letter-spacing:0.03em}
+.rec-card .rc-check{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;background:var(--purple);display:none;align-items:center;justify-content:center;z-index:2;box-shadow:0 2px 8px rgba(176,56,250,0.3)}
+.rec-card.selected .rc-check{display:flex}
+.rec-card .rc-check svg{width:14px;height:14px;color:white}
+.rc-preview{height:160px;position:relative;overflow:hidden}
+.rc-body{padding:20px}
+.rc-name{font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px}
+.rc-desc{font-size:12px;color:var(--text-secondary);line-height:1.5;margin-bottom:14px}
+.rc-details{display:flex;flex-direction:column;gap:5px}
+.rc-detail{display:flex;align-items:flex-start;gap:6px;font-size:11.5px;color:var(--text-secondary);line-height:1.4}
+.rc-detail svg{width:13px;height:13px;color:var(--purple);flex-shrink:0;margin-top:1px}
+
+/* ═══════ COLOR PALETTE PREVIEW ═══════ */
+.palette-preview{display:flex;height:100%;overflow:hidden}
+.palette-preview .pp-swatch{flex:1;transition:flex 0.3s var(--ease-out)}
+.palette-preview:hover .pp-swatch{flex:0.8}
+.palette-preview:hover .pp-swatch:hover{flex:1.5}
+.palette-preview .pp-label{position:absolute;bottom:8px;left:12px;font-size:10px;font-weight:600;color:rgba(255,255,255,0.7);text-shadow:0 1px 3px rgba(0,0,0,0.3)}
+
+/* ═══════ SITEMAP TREE ═══════ */
+.sitemap-tree{padding:16px;height:100%;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(135deg,#fafafa,#f5f5f0)}
+.st-node{padding:5px 10px;border-radius:6px;font-size:10px;font-weight:600;margin-bottom:3px;display:flex;align-items:center;gap:4px}
+.st-node.root{background:var(--dark);color:white;font-weight:700;margin-bottom:6px}
+.st-node.l1{background:var(--purple-light);color:var(--purple);margin-left:12px}
+.st-node.l2{background:var(--border-light);color:var(--text-secondary);margin-left:28px;font-size:9px}
+
+/* ═══════ TEMPLATE PREVIEW ═══════ */
+.tmpl-preview{height:100%;display:flex;flex-direction:column;position:relative}
+.tmpl-preview .tp-bar{height:6px;display:flex;gap:2px;padding:6px 10px 0}
+.tmpl-preview .tp-dot{width:6px;height:6px;border-radius:50%}
+.tmpl-preview .tp-layout{flex:1;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+.tp-block{border-radius:4px;background:rgba(0,0,0,0.08)}
+
+/* ═══════ WORKFLOW PREVIEW ═══════ */
+.wf-preview{height:100%;padding:14px;display:flex;flex-direction:column;justify-content:center;gap:6px;background:linear-gradient(135deg,#fefefe,#f8f7f2)}
+.wf-step{display:flex;align-items:center;gap:6px;font-size:9px;font-weight:600;color:var(--text-secondary)}
+.wf-step .wf-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.wf-step .wf-line{width:1px;height:8px;background:var(--border);margin-left:3.5px}
+.wf-arrow{color:var(--text-tertiary);font-size:10px;margin-left:3px}
+
+/* ═══════ CONFIRM PAGE ═══════ */
+.confirm-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:32px}
+.confirm-card{background:var(--surface);border:2px solid var(--success);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-card);position:relative}
+.confirm-card .cf-cat{font-size:11px;font-weight:700;color:var(--success);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.confirm-card .cf-cat svg{width:14px;height:14px}
+.confirm-card .cf-name{font-size:16px;font-weight:700;color:var(--text);margin-bottom:4px}
+.confirm-card .cf-desc{font-size:12px;color:var(--text-secondary);line-height:1.5}
+.confirm-card .cf-change{position:absolute;top:16px;right:16px;font-size:11px;font-weight:600;color:var(--purple);cursor:pointer;padding:4px 10px;border-radius:var(--radius-full);border:1.5px solid var(--border);background:none;font-family:var(--font);transition:all 0.2s}
+.confirm-card .cf-change:hover{border-color:var(--purple);background:var(--purple-light)}
+
+/* ═══════ BUTTONS ═══════ */
+.btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 32px;height:52px;border:none;border-radius:var(--radius-md);background:var(--purple);color:white;font-family:var(--font);font-size:15px;font-weight:600;cursor:pointer;transition:all 0.25s var(--ease-smooth);position:relative;overflow:hidden}
+.btn-primary:hover{background:var(--purple-hover);box-shadow:var(--shadow-purple);transform:translateY(-1px)}
+.btn-primary:active{transform:translateY(0) scale(0.98)}
+.btn-primary svg{width:18px;height:18px}
+.btn-primary .spinner{width:20px;height:20px;border:2.5px solid rgba(255,255,255,0.3);border-top-color:white;border-radius:50%;animation:spin 0.7s linear infinite;display:none;position:absolute}
+.btn-primary.loading .btn-text{opacity:0}.btn-primary.loading svg{opacity:0}.btn-primary.loading .spinner{display:block}
+.btn-secondary{display:inline-flex;align-items:center;gap:8px;padding:0 24px;height:44px;border:1.5px solid var(--border);border-radius:var(--radius-md);background:var(--surface);color:var(--text-secondary);font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s}
+.btn-secondary:hover{border-color:var(--purple);color:var(--purple)}
+.btn-secondary svg{width:16px;height:16px}
+
+/* ═══════ BOTTOM BAR ═══════ */
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;z-index:90;background:rgba(255,255,255,0.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid rgba(0,0,0,0.06);padding:14px 40px;display:flex;align-items:center;justify-content:space-between}
+.bottom-bar-left{font-size:13px;font-weight:500;color:var(--text-secondary);display:flex;align-items:center;gap:8px}
+.bottom-bar-left svg{width:16px;height:16px;color:var(--text-tertiary)}
+
+/* ═══════ MODAL ═══════ */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.4);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:24px}
+.modal-overlay.visible{display:flex}
+.modal-card{background:var(--surface);border-radius:var(--radius-xl);padding:48px 40px;max-width:440px;width:100%;text-align:center;animation:modalIn 0.4s var(--ease-spring) both;box-shadow:var(--shadow-xl)}
+.modal-icon{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 24px}
+.modal-icon svg{width:32px;height:32px}
+.modal-card h2{font-size:24px;font-weight:700;color:var(--text);margin-bottom:8px}
+.modal-card p{font-size:14px;color:var(--text-secondary);line-height:1.55;margin-bottom:32px}
+
+/* ═══════ TOAST ═══════ */
+.toast{position:fixed;top:80px;right:24px;padding:12px 18px;border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-lg);border:1px solid var(--border);display:flex;align-items:center;gap:8px;z-index:1000;transform:translateX(120%);transition:transform 0.4s var(--ease-spring);font-size:13px;font-weight:500;color:var(--text)}
+.toast.show{transform:translateX(0)}.toast svg{width:18px;height:18px;color:var(--success);flex-shrink:0}
+
+/* ═══════ PROTO NAV ═══════ */
+.proto-nav{position:fixed;bottom:68px;left:50%;transform:translateX(-50%);display:flex;gap:3px;padding:4px;background:var(--dark-90);border-radius:var(--radius-full);z-index:999;backdrop-filter:blur(20px);box-shadow:var(--shadow-xl)}
+.proto-nav button{font-family:var(--font);font-size:10px;font-weight:600;padding:6px 12px;border:none;border-radius:var(--radius-full);background:transparent;color:rgba(255,255,255,0.5);cursor:pointer;transition:all 0.25s;white-space:nowrap}
+.proto-nav button:hover{color:rgba(255,255,255,0.8)}
+.proto-nav button.active{background:var(--purple);color:#FFF}
+
+/* ═══════ ANIMATIONS ═══════ */
+@keyframes fadeUpIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes modalIn{from{opacity:0;transform:scale(0.92) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes pulseRing{0%,100%{opacity:1}50%{opacity:0.5}}
+.hub-card:nth-child(1){animation:fadeUpIn 0.4s var(--ease-out) 0.05s both}
+.hub-card:nth-child(2){animation:fadeUpIn 0.4s var(--ease-out) 0.1s both}
+.hub-card:nth-child(3){animation:fadeUpIn 0.4s var(--ease-out) 0.15s both}
+.hub-card:nth-child(4){animation:fadeUpIn 0.4s var(--ease-out) 0.2s both}
+.rec-card:nth-child(1){animation:fadeUpIn 0.4s var(--ease-out) 0.05s both}
+.rec-card:nth-child(2){animation:fadeUpIn 0.4s var(--ease-out) 0.12s both}
+.rec-card:nth-child(3){animation:fadeUpIn 0.4s var(--ease-out) 0.19s both}
+
+@media(max-width:768px){
+  .top-bar{padding:0 16px}.container{padding:24px 16px 160px}
+  .hub-grid,.confirm-grid{grid-template-columns:1fr}
+  .rec-options{grid-template-columns:1fr}.rc-preview{height:120px}
+  .bottom-bar{padding:12px 16px}.proto-nav{bottom:68px}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     PAGE 1: AI PROCESSING
+     ═══════════════════════════════════════════ -->
+<div class="page active" id="page-processing">
+  <div class="top-bar">
+    <div class="top-bar-logo"><span class="re">re</span><span class="slash">/</span><span class="start">start</span></div>
+    <div class="avatar">AK</div>
+  </div>
+
+  <div class="processing-center">
+    <div class="processing-card">
+      <div class="proc-anim">
+        <div class="proc-ring"></div>
+        <div class="proc-ring-inner"></div>
+        <svg class="proc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 2a10 10 0 0 1 7.38 16.75"/><path d="M12 8v4l3 1.5"/><path d="M2.63 9.25A10 10 0 0 1 12 2"/><circle cx="12" cy="12" r="1"/></svg>
+      </div>
+      <div class="proc-title">Analyzing your brand</div>
+      <div class="proc-sub">Our AI is reviewing your Brand Discovery responses to generate personalized recommendations. This usually takes up to 24 hours.</div>
+
+      <div class="proc-steps">
+        <div class="proc-step">
+          <div class="ps-icon done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <span class="ps-text">Data collected & validated</span>
+          <span class="ps-status done">Complete</span>
+        </div>
+        <div class="proc-step">
+          <div class="ps-icon done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <span class="ps-text">Automations triggered</span>
+          <span class="ps-status done">Complete</span>
+        </div>
+        <div class="proc-step">
+          <div class="ps-icon active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg></div>
+          <span class="ps-text">AI generating recommendations</span>
+          <span class="ps-status active" style="animation:pulseRing 2s ease infinite">In Progress</span>
+        </div>
+        <div class="proc-step">
+          <div class="ps-icon waiting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <span class="ps-text muted">Ready for your review</span>
+          <span class="ps-status waiting">Pending</span>
+        </div>
+      </div>
+
+      <div class="proc-email-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>
+        We'll email you at <strong style="color:var(--text);margin:0 3px">alex@company.com</strong> when your recommendations are ready.
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     PAGE 2: RECOMMENDATIONS HUB
+     ═══════════════════════════════════════════ -->
+<div class="page" id="page-hub">
+  <div class="top-bar">
+    <div class="top-bar-logo"><span class="re">re</span><span class="slash">/</span><span class="start">start</span></div>
+    <div class="avatar">AK</div>
+  </div>
+
+  <div class="container">
+    <div class="pg-hdr">
+      <div class="badge" style="background:var(--purple-light);color:var(--purple)">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        AI Recommendations
+      </div>
+      <h1>Your personalized recommendations</h1>
+      <p>Our AI has analyzed your brand discovery data and generated 3 options for each category. Select one from each to proceed.</p>
+    </div>
+
+    <div class="hub-grid" id="hub-grid">
+      <div class="hub-card" onclick="navigateTo('brand')">
+        <div class="hc-icon" style="background:var(--purple-light)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--purple)"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="19" cy="13" r="2"/><circle cx="6" cy="12" r="3"/><circle cx="12" cy="19" r="2"/></svg></div>
+        <div class="hc-title">Brand Style</div>
+        <div class="hc-desc">Color palette, typography, logo direction, and visual mood for your brand identity.</div>
+        <div class="hc-status ready" id="hub-brand-status">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/></svg>
+          Select an option
+        </div>
+        <svg class="hc-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+
+      <div class="hub-card" onclick="navigateTo('sitemap')">
+        <div class="hc-icon" style="background:var(--sky-light)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--sky)"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></div>
+        <div class="hc-title">Website Sitemap</div>
+        <div class="hc-desc">Page hierarchy, navigation structure, content sections, and CTA strategy.</div>
+        <div class="hc-status ready" id="hub-sitemap-status">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/></svg>
+          Select an option
+        </div>
+        <svg class="hc-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+
+      <div class="hub-card" onclick="navigateTo('templates')">
+        <div class="hc-icon" style="background:var(--orange-light)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--orange)"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg></div>
+        <div class="hc-title">UI/UX Templates</div>
+        <div class="hc-desc">Layout approach, component patterns, hero style, animation level, and mobile behavior.</div>
+        <div class="hc-status ready" id="hub-templates-status">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/></svg>
+          Select an option
+        </div>
+        <svg class="hc-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+
+      <div class="hub-card" onclick="navigateTo('hubspot')">
+        <div class="hc-icon" style="background:var(--warning-light)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--warning)"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+        <div class="hc-title">HubSpot Workflows</div>
+        <div class="hc-desc">Pipeline stages, email sequences, lead scoring, automation rules, and dashboards.</div>
+        <div class="hc-status ready" id="hub-hubspot-status">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/></svg>
+          Select an option
+        </div>
+        <svg class="hc-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     PAGE 3: BRAND STYLE
+     ═══════════════════════════════════════════ -->
+<div class="page" id="page-brand">
+  <div class="top-bar">
+    <div class="top-bar-logo"><span class="re">re</span><span class="slash">/</span><span class="start">start</span></div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="btn-secondary" onclick="navigateTo('hub')" style="height:36px;padding:0 14px;font-size:12px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="14" height="14"><polyline points="15 18 9 12 15 6"/></svg>Back to Hub
+      </button>
+      <div class="avatar">AK</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="pg-hdr">
+      <div class="badge" style="background:var(--purple-light);color:var(--purple)">Brand Style</div>
+      <h1>Choose your brand direction</h1>
+      <p>Each option includes a color palette, typography pairing, and visual mood tailored to your brand discovery responses. Select the one that resonates most.</p>
+    </div>
+
+    <div class="rec-options" id="brand-options">
+      <!-- Option A -->
+      <div class="rec-card" onclick="selectRec(this,'brand-options','brand')">
+        <div class="rc-badge">Option A</div>
+        <div class="rc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="rc-preview">
+          <div class="palette-preview">
+            <div class="pp-swatch" style="background:#0F172A"></div>
+            <div class="pp-swatch" style="background:#3B82F6"></div>
+            <div class="pp-swatch" style="background:#60A5FA"></div>
+            <div class="pp-swatch" style="background:#F1F5F9"></div>
+            <div class="pp-swatch" style="background:#FFFFFF"></div>
+          </div>
+        </div>
+        <div class="rc-body">
+          <div class="rc-name">Midnight Authority</div>
+          <div class="rc-desc">Deep navy foundations with electric blue accents. Commands trust and technological sophistication.</div>
+          <div class="rc-details">
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Poppins Bold + DM Sans</div>
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Abstract geometric logomark</div>
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Corporate, authoritative tone</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Option B -->
+      <div class="rec-card" onclick="selectRec(this,'brand-options','brand')">
+        <div class="rc-badge">Option B</div>
+        <div class="rc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="rc-preview">
+          <div class="palette-preview">
+            <div class="pp-swatch" style="background:#1A1A2E"></div>
+            <div class="pp-swatch" style="background:#0EA5E9"></div>
+            <div class="pp-swatch" style="background:#38BDF8"></div>
+            <div class="pp-swatch" style="background:#F0F9FF"></div>
+            <div class="pp-swatch" style="background:#F8FAFC"></div>
+          </div>
+        </div>
+        <div class="rc-body">
+          <div class="rc-name">Digital Clarity</div>
+          <div class="rc-desc">Dark base with cyan accents. Signals innovation, precision, and forward-thinking technology.</div>
+          <div class="rc-details">
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Satoshi Bold + General Sans</div>
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Minimal wordmark logo</div>
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Professional yet approachable</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Option C -->
+      <div class="rec-card" onclick="selectRec(this,'brand-options','brand')">
+        <div class="rc-badge">Option C</div>
+        <div class="rc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="rc-preview">
+          <div class="palette-preview">
+            <div class="pp-swatch" style="background:#111827"></div>
+            <div class="pp-swatch" style="background:#8B5CF6"></div>
+            <div class="pp-swatch" style="background:#A78BFA"></div>
+            <div class="pp-swatch" style="background:#EDE9FE"></div>
+            <div class="pp-swatch" style="background:#FAFAF9"></div>
+          </div>
+        </div>
+        <div class="rc-body">
+          <div class="rc-name">Violet Edge</div>
+          <div class="rc-desc">Rich violet on charcoal. Bold, creative energy that stands out while maintaining professionalism.</div>
+          <div class="rc-details">
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Cabinet Grotesk + Switzer</div>
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Letterform monogram</div>
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Bold, creative, innovative</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="bottom-bar-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>Select one option to continue</div>
+    <button class="btn-primary" id="btn-brand-confirm" onclick="confirmCategory('brand')" disabled><span class="btn-text">Confirm Selection</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     PAGE 4: SITEMAP
+     ═══════════════════════════════════════════ -->
+<div class="page" id="page-sitemap">
+  <div class="top-bar">
+    <div class="top-bar-logo"><span class="re">re</span><span class="slash">/</span><span class="start">start</span></div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="btn-secondary" onclick="navigateTo('hub')" style="height:36px;padding:0 14px;font-size:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="14" height="14"><polyline points="15 18 9 12 15 6"/></svg>Back to Hub</button>
+      <div class="avatar">AK</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="pg-hdr">
+      <div class="badge" style="background:var(--sky-light);color:var(--sky)">Website Sitemap</div>
+      <h1>Choose your site structure</h1>
+      <p>Each sitemap is designed around your service offerings, target audience, and marketing goals from the BDQ.</p>
+    </div>
+
+    <div class="rec-options" id="sitemap-options">
+      <div class="rec-card" onclick="selectRec(this,'sitemap-options','sitemap')">
+        <div class="rc-badge">Option A</div>
+        <div class="rc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="rc-preview"><div class="sitemap-tree">
+          <div class="st-node root">Home</div>
+          <div class="st-node l1">About Us</div>
+          <div class="st-node l1">Services</div>
+          <div class="st-node l2">Service A</div>
+          <div class="st-node l2">Service B</div>
+          <div class="st-node l1">Case Studies</div>
+          <div class="st-node l1">Blog</div>
+          <div class="st-node l1">Contact</div>
+        </div></div>
+        <div class="rc-body">
+          <div class="rc-name">Lean & Focused</div>
+          <div class="rc-desc">6 core pages. Maximum clarity, minimal navigation. Ideal for service-based businesses.</div>
+          <div class="rc-details">
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>6 pages · Single-level nav</div>
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Service pages with CTAs</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rec-card" onclick="selectRec(this,'sitemap-options','sitemap')">
+        <div class="rc-badge">Option B</div>
+        <div class="rc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="rc-preview"><div class="sitemap-tree">
+          <div class="st-node root">Home</div>
+          <div class="st-node l1">About</div>
+          <div class="st-node l1">Solutions</div>
+          <div class="st-node l2">For Startups</div>
+          <div class="st-node l2">For Agencies</div>
+          <div class="st-node l2">For Enterprise</div>
+          <div class="st-node l1">Resources</div>
+          <div class="st-node l2">Blog · Guides</div>
+          <div class="st-node l1">Pricing</div>
+          <div class="st-node l1">Contact</div>
+        </div></div>
+        <div class="rc-body">
+          <div class="rc-name">Audience-Segmented</div>
+          <div class="rc-desc">8 pages with audience-specific landing pages. Great for businesses with diverse client types.</div>
+          <div class="rc-details">
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>8 pages · Two-level nav</div>
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Persona-based routing</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rec-card" onclick="selectRec(this,'sitemap-options','sitemap')">
+        <div class="rc-badge">Option C</div>
+        <div class="rc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="rc-preview"><div class="sitemap-tree">
+          <div class="st-node root">Home</div>
+          <div class="st-node l1">About · Team</div>
+          <div class="st-node l1">Services (5)</div>
+          <div class="st-node l1">Portfolio</div>
+          <div class="st-node l1">Testimonials</div>
+          <div class="st-node l1">Blog · Resources</div>
+          <div class="st-node l1">Careers</div>
+          <div class="st-node l1">FAQ</div>
+          <div class="st-node l1">Contact</div>
+        </div></div>
+        <div class="rc-body">
+          <div class="rc-name">Full Authority</div>
+          <div class="rc-desc">10+ pages. Comprehensive presence for established businesses ready to dominate their market.</div>
+          <div class="rc-details">
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>10+ pages · Full nav</div>
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Portfolio + testimonials</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-bar">
+    <div class="bottom-bar-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>Select one option to continue</div>
+    <button class="btn-primary" id="btn-sitemap-confirm" onclick="confirmCategory('sitemap')" disabled><span class="btn-text">Confirm Selection</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     PAGE 5: UI/UX TEMPLATES
+     ═══════════════════════════════════════════ -->
+<div class="page" id="page-templates">
+  <div class="top-bar">
+    <div class="top-bar-logo"><span class="re">re</span><span class="slash">/</span><span class="start">start</span></div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="btn-secondary" onclick="navigateTo('hub')" style="height:36px;padding:0 14px;font-size:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="14" height="14"><polyline points="15 18 9 12 15 6"/></svg>Back to Hub</button>
+      <div class="avatar">AK</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="pg-hdr">
+      <div class="badge" style="background:var(--orange-light);color:var(--orange)">UI/UX Templates</div>
+      <h1>Choose your design direction</h1>
+      <p>Each template defines the layout, component style, animation approach, and visual density of your website.</p>
+    </div>
+
+    <div class="rec-options" id="templates-options">
+      <div class="rec-card" onclick="selectRec(this,'templates-options','templates')">
+        <div class="rc-badge">Option A</div>
+        <div class="rc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="rc-preview"><div class="tmpl-preview" style="background:#0F172A">
+          <div class="tp-bar"><div class="tp-dot" style="background:#EF4444"></div><div class="tp-dot" style="background:#F59E0B"></div><div class="tp-dot" style="background:#22C55E"></div></div>
+          <div class="tp-layout">
+            <div class="tp-block" style="height:40%;background:rgba(59,130,246,0.3);border-radius:6px"></div>
+            <div style="display:flex;gap:4px;flex:1"><div class="tp-block" style="flex:1;background:rgba(255,255,255,0.06)"></div><div class="tp-block" style="flex:1;background:rgba(255,255,255,0.06)"></div><div class="tp-block" style="flex:1;background:rgba(255,255,255,0.06)"></div></div>
+          </div>
+        </div></div>
+        <div class="rc-body">
+          <div class="rc-name">Bold Immersive</div>
+          <div class="rc-desc">Full-bleed hero, dramatic scroll animations, dark-mode aesthetic. High visual impact.</div>
+          <div class="rc-details">
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Full-width edge-to-edge</div>
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Heavy scroll animations</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rec-card" onclick="selectRec(this,'templates-options','templates')">
+        <div class="rc-badge">Option B</div>
+        <div class="rc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="rc-preview"><div class="tmpl-preview" style="background:#FAFAF9">
+          <div class="tp-bar"><div class="tp-dot" style="background:#EF4444"></div><div class="tp-dot" style="background:#F59E0B"></div><div class="tp-dot" style="background:#22C55E"></div></div>
+          <div class="tp-layout">
+            <div class="tp-block" style="height:35%;background:rgba(0,0,0,0.04);border-radius:6px"></div>
+            <div style="display:flex;gap:4px;flex:1"><div class="tp-block" style="flex:2;background:rgba(0,0,0,0.04)"></div><div class="tp-block" style="flex:1;background:rgba(0,0,0,0.04)"></div></div>
+          </div>
+        </div></div>
+        <div class="rc-body">
+          <div class="rc-name">Clean Editorial</div>
+          <div class="rc-desc">Generous whitespace, asymmetric layouts, editorial typography. Refined and modern.</div>
+          <div class="rc-details">
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Contained 1200px max</div>
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Subtle fade transitions</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rec-card" onclick="selectRec(this,'templates-options','templates')">
+        <div class="rc-badge">Option C</div>
+        <div class="rc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="rc-preview"><div class="tmpl-preview" style="background:#F8F7F2">
+          <div class="tp-bar"><div class="tp-dot" style="background:#EF4444"></div><div class="tp-dot" style="background:#F59E0B"></div><div class="tp-dot" style="background:#22C55E"></div></div>
+          <div class="tp-layout">
+            <div style="display:flex;gap:4px;height:30%"><div class="tp-block" style="flex:1;background:rgba(0,0,0,0.05);border-radius:8px"></div><div class="tp-block" style="flex:1;background:rgba(0,0,0,0.05);border-radius:8px"></div></div>
+            <div style="display:flex;gap:4px;flex:1"><div class="tp-block" style="flex:1;background:rgba(0,0,0,0.03)"></div><div class="tp-block" style="flex:1;background:rgba(0,0,0,0.03)"></div><div class="tp-block" style="flex:1;background:rgba(0,0,0,0.03)"></div></div>
+          </div>
+        </div></div>
+        <div class="rc-body">
+          <div class="rc-name">Structured Grid</div>
+          <div class="rc-desc">Card-based modular grid, clear sections, consistent patterns. Scalable and organized.</div>
+          <div class="rc-details">
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>12-col responsive grid</div>
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Card hover interactions</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-bar">
+    <div class="bottom-bar-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>Select one option to continue</div>
+    <button class="btn-primary" id="btn-templates-confirm" onclick="confirmCategory('templates')" disabled><span class="btn-text">Confirm Selection</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     PAGE 6: HUBSPOT WORKFLOWS
+     ═══════════════════════════════════════════ -->
+<div class="page" id="page-hubspot">
+  <div class="top-bar">
+    <div class="top-bar-logo"><span class="re">re</span><span class="slash">/</span><span class="start">start</span></div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="btn-secondary" onclick="navigateTo('hub')" style="height:36px;padding:0 14px;font-size:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="14" height="14"><polyline points="15 18 9 12 15 6"/></svg>Back to Hub</button>
+      <div class="avatar">AK</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="pg-hdr">
+      <div class="badge" style="background:var(--warning-light);color:#B45309">HubSpot Workflows</div>
+      <h1>Choose your automation setup</h1>
+      <p>Each option defines your sales pipeline stages, email sequences, lead scoring, and reporting dashboards.</p>
+    </div>
+
+    <div class="rec-options" id="hubspot-options">
+      <div class="rec-card" onclick="selectRec(this,'hubspot-options','hubspot')">
+        <div class="rc-badge">Option A</div>
+        <div class="rc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="rc-preview"><div class="wf-preview">
+          <div class="wf-step"><div class="wf-dot" style="background:var(--blue)"></div>New Lead</div>
+          <div class="wf-arrow">↓</div>
+          <div class="wf-step"><div class="wf-dot" style="background:var(--warning)"></div>Qualification</div>
+          <div class="wf-arrow">↓</div>
+          <div class="wf-step"><div class="wf-dot" style="background:var(--purple)"></div>Proposal</div>
+          <div class="wf-arrow">↓</div>
+          <div class="wf-step"><div class="wf-dot" style="background:var(--success)"></div>Won / Lost</div>
+        </div></div>
+        <div class="rc-body">
+          <div class="rc-name">Lean Pipeline</div>
+          <div class="rc-desc">4-stage pipeline with basic email sequences. Fast to deploy, easy to manage.</div>
+          <div class="rc-details">
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>4 pipeline stages</div>
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>3 email sequences</div>
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>1 reporting dashboard</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rec-card" onclick="selectRec(this,'hubspot-options','hubspot')">
+        <div class="rc-badge">Option B</div>
+        <div class="rc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="rc-preview"><div class="wf-preview">
+          <div class="wf-step"><div class="wf-dot" style="background:var(--sky)"></div>Inbound Lead</div>
+          <div class="wf-arrow">↓</div>
+          <div class="wf-step"><div class="wf-dot" style="background:var(--blue)"></div>Lead Scoring</div>
+          <div class="wf-arrow">↓</div>
+          <div class="wf-step"><div class="wf-dot" style="background:var(--warning)"></div>Discovery Call</div>
+          <div class="wf-arrow">↓</div>
+          <div class="wf-step"><div class="wf-dot" style="background:var(--purple)"></div>Proposal → Negotiation</div>
+          <div class="wf-arrow">↓</div>
+          <div class="wf-step"><div class="wf-dot" style="background:var(--success)"></div>Closed Won</div>
+        </div></div>
+        <div class="rc-body">
+          <div class="rc-name">Growth Engine</div>
+          <div class="rc-desc">6-stage pipeline with lead scoring, automated nurturing, and deal rotation.</div>
+          <div class="rc-details">
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>6 pipeline stages</div>
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Lead scoring rules</div>
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>5 email sequences</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rec-card" onclick="selectRec(this,'hubspot-options','hubspot')">
+        <div class="rc-badge">Option C</div>
+        <div class="rc-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="rc-preview"><div class="wf-preview">
+          <div class="wf-step"><div class="wf-dot" style="background:var(--sky)"></div>Multi-channel Capture</div>
+          <div class="wf-arrow">↓</div>
+          <div class="wf-step"><div class="wf-dot" style="background:var(--blue)"></div>AI Scoring + Routing</div>
+          <div class="wf-arrow">↓</div>
+          <div class="wf-step"><div class="wf-dot" style="background:var(--orange)"></div>Auto Nurture Sequence</div>
+          <div class="wf-arrow">↓</div>
+          <div class="wf-step"><div class="wf-dot" style="background:var(--purple)"></div>Multi-stage Pipeline</div>
+          <div class="wf-arrow">↓</div>
+          <div class="wf-step"><div class="wf-dot" style="background:var(--success)"></div>Close + Onboard</div>
+        </div></div>
+        <div class="rc-body">
+          <div class="rc-name">Full RevOps</div>
+          <div class="rc-desc">End-to-end revenue operations with advanced automation, reporting, and customer lifecycle.</div>
+          <div class="rc-details">
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>8+ pipeline stages</div>
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Full lead lifecycle</div>
+            <div class="rc-detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>3 reporting dashboards</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-bar">
+    <div class="bottom-bar-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>Select one option to continue</div>
+    <button class="btn-primary" id="btn-hubspot-confirm" onclick="confirmCategory('hubspot')" disabled><span class="btn-text">Confirm Selection</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     PAGE 7: CONFIRM SELECTIONS
+     ═══════════════════════════════════════════ -->
+<div class="page" id="page-confirm">
+  <div class="top-bar">
+    <div class="top-bar-logo"><span class="re">re</span><span class="slash">/</span><span class="start">start</span></div>
+    <div class="avatar">AK</div>
+  </div>
+
+  <div class="container container-narrow">
+    <div class="pg-hdr" style="text-align:center">
+      <div class="badge" style="background:var(--success-light);color:#16A34A;margin:0 auto 12px">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+        All Selected
+      </div>
+      <h1>Confirm your selections</h1>
+      <p>Review your 4 choices below. Once confirmed, our team will begin building your re/start kit based on these specifications.</p>
+    </div>
+
+    <div class="confirm-grid">
+      <div class="confirm-card">
+        <div class="cf-cat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Brand Style</div>
+        <div class="cf-name" id="cf-brand-name">Digital Clarity</div>
+        <div class="cf-desc">Dark base with cyan accents. Satoshi Bold + General Sans. Minimal wordmark.</div>
+        <button class="cf-change" onclick="navigateTo('brand')">Change</button>
+      </div>
+      <div class="confirm-card">
+        <div class="cf-cat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Website Sitemap</div>
+        <div class="cf-name" id="cf-sitemap-name">Audience-Segmented</div>
+        <div class="cf-desc">8 pages with persona-based routing and two-level navigation.</div>
+        <button class="cf-change" onclick="navigateTo('sitemap')">Change</button>
+      </div>
+      <div class="confirm-card">
+        <div class="cf-cat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>UI/UX Template</div>
+        <div class="cf-name" id="cf-templates-name">Clean Editorial</div>
+        <div class="cf-desc">Generous whitespace, asymmetric layouts, subtle fade transitions.</div>
+        <button class="cf-change" onclick="navigateTo('templates')">Change</button>
+      </div>
+      <div class="confirm-card">
+        <div class="cf-cat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>HubSpot Workflows</div>
+        <div class="cf-name" id="cf-hubspot-name">Growth Engine</div>
+        <div class="cf-desc">6-stage pipeline, lead scoring, 5 email sequences, automated nurturing.</div>
+        <button class="cf-change" onclick="navigateTo('hubspot')">Change</button>
+      </div>
+    </div>
+
+    <div style="text-align:center;animation:fadeUpIn 0.5s var(--ease-out) 0.3s both">
+      <button class="btn-primary" id="btn-final-confirm" onclick="handleFinalConfirm()" style="padding:0 48px">
+        <span class="btn-text">Confirm & Begin Build</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+        <div class="spinner"></div>
+      </button>
+      <p style="font-size:12px;color:var(--text-tertiary);margin-top:12px">This will lock in your selections and notify the re/start team.</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════ SUCCESS MODAL ═══════ -->
+<div class="modal-overlay" id="success-modal">
+  <div class="modal-card">
+    <div class="modal-icon" style="background:var(--success-light)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="color:var(--success)"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <h2>You're all set!</h2>
+    <p>Your selections are confirmed. The re/start team has been notified and will begin building your brand, website, CRM, and automation — all based on your choices. You'll be redirected to your Project Dashboard.</p>
+    <button class="btn-primary" style="width:100%" onclick="document.getElementById('success-modal').classList.remove('visible')"><span class="btn-text">Go to Dashboard</span></button>
+  </div>
+</div>
+
+<!-- ═══════ TOAST ═══════ -->
+<div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span id="toast-text">Saved</span></div>
+
+<!-- ═══════ PROTO NAV ═══════ -->
+<nav class="proto-nav">
+  <button class="active" onclick="navigateTo('processing')">Processing</button>
+  <button onclick="navigateTo('hub')">Hub</button>
+  <button onclick="navigateTo('brand')">Brand</button>
+  <button onclick="navigateTo('sitemap')">Sitemap</button>
+  <button onclick="navigateTo('templates')">Templates</button>
+  <button onclick="navigateTo('hubspot')">HubSpot</button>
+  <button onclick="navigateTo('confirm')">Confirm</button>
+</nav>
+
+
+<script>
+// ═══════ STATE ═══════
+const selections = { brand: null, sitemap: null, templates: null, hubspot: null };
+
+// ═══════ NAVIGATION ═══════
+function navigateTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(`page-${page}`).classList.add('active');
+  document.querySelectorAll('.proto-nav button').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.proto-nav button').forEach(b => {
+    if (b.textContent.toLowerCase().includes(page === 'processing' ? 'process' : page)) b.classList.add('active');
+  });
+  window.scrollTo(0, 0);
+}
+
+// ═══════ RECOMMENDATION SELECTION ═══════
+function selectRec(card, gridId, category) {
+  const grid = document.getElementById(gridId);
+  grid.querySelectorAll('.rec-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  selections[category] = card.querySelector('.rc-name').textContent;
+  document.getElementById(`btn-${category}-confirm`).disabled = false;
+}
+
+// ═══════ CONFIRM CATEGORY ═══════
+function confirmCategory(category) {
+  const name = selections[category];
+  if (!name) return;
+
+  // Update hub card status
+  const statusEl = document.getElementById(`hub-${category}-status`);
+  if (statusEl) {
+    statusEl.className = 'hc-status done';
+    statusEl.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>${name}`;
+  }
+
+  // Update confirm card
+  const cfName = document.getElementById(`cf-${category}-name`);
+  if (cfName) cfName.textContent = name;
+
+  showToast(`${name} selected!`);
+  navigateTo('hub');
+
+  // Check if all selected
+  const allDone = Object.values(selections).every(v => v !== null);
+  if (allDone) {
+    setTimeout(() => showToast('All categories selected — ready to confirm!'), 800);
+  }
+}
+
+// ═══════ FINAL CONFIRM ═══════
+function handleFinalConfirm() {
+  const btn = document.getElementById('btn-final-confirm');
+  btn.classList.add('loading');
+  setTimeout(() => {
+    btn.classList.remove('loading');
+    document.getElementById('success-modal').classList.add('visible');
+  }, 2000);
+}
+
+// ═══════ TOAST ═══════
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-text').textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
